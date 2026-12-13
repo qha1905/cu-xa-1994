@@ -14,6 +14,6 @@ Layout `single-context` (`GLOSSARY.md` và `docs/adr/` ở repo root). Xem `docs
 
 ## Git workflow
 
-- Remote mặc định: `https://github.com/qha1905/Game-Kinh-Di.git` (nhánh `main`).
+- Remote mặc định: `https://github.com/qha1905/cu-xa-1994.git` (nhánh `main`).
 - Sau mỗi lần hoàn thành một công việc (một phase, một ticket hoặc đợt cập nhật docs/spec hoàn chỉnh), luôn `git commit` rõ ràng và `git push` lên GitHub.
 

@@ -1,6 +1,6 @@
-# Game Kinh Dị Việt Nam (1990–2000)
+# Cư Xá 1994
 
-Ngữ cảnh cốt lõi cho game kinh dị tâm lý giải đố góc nhìn thứ nhất lấy bối cảnh khu chung cư cũ / nhà cổ Việt Nam những năm 1990–2000.
+Ngữ cảnh cốt lõi cho game kinh dị tâm lý giải đố góc nhìn thứ nhất **Cư Xá 1994**, lấy bối cảnh khu chung cư cũ / nhà cổ Việt Nam những năm 1990–2000.
 
 ## Language
 
