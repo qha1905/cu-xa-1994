@@ -12,7 +12,7 @@ namespace HorrorGame.UI
     /// <summary>
     /// Pause menu activated by ESC in Exploring mode. Provides Resume, Save/Load, CollectedNotes browser
     /// (re-opening NoteUI), Inventory browser (launching 3D InspectionSystem), 3-channel audio & mouse
-    /// sensitivity sliders (persisted via PlayerPrefs), and Quit.
+    /// sensitivity sliders (persisted via PlayerPrefs), Back navigation to MainPanel, and Quit.
     /// </summary>
     public sealed class PauseMenu : MonoBehaviour
     {
@@ -34,13 +34,14 @@ namespace HorrorGame.UI
         [SerializeField] private GameObject inventoryPanel;
         [SerializeField] private GameObject settingsPanel;
 
-        [Header("Main Buttons")]
+        [Header("Navigation & Action Buttons")]
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button saveButton;
         [SerializeField] private Button loadButton;
         [SerializeField] private Button notesTabButton;
         [SerializeField] private Button inventoryTabButton;
         [SerializeField] private Button settingsTabButton;
+        [SerializeField] private Button[] backToMainButtons;
         [SerializeField] private Button quitButton;
 
         [Header("CollectedNotes List")]
@@ -66,7 +67,6 @@ namespace HorrorGame.UI
 
         private SubPanel _activePanel = SubPanel.Main;
         private bool _subscribed;
-        private bool _syncingSliders;
         private int _lastModeExitFrame = -1;
 
         private void Awake()
@@ -118,9 +118,20 @@ namespace HorrorGame.UI
             }
 
             PlayerMode mode = GameManager.Instance.CurrentMode;
-            if (mode == PlayerMode.Exploring || mode == PlayerMode.Paused)
+            if (mode == PlayerMode.Exploring)
             {
                 GameManager.Instance.TogglePause();
+            }
+            else if (mode == PlayerMode.Paused)
+            {
+                if (_activePanel != SubPanel.Main)
+                {
+                    ShowMainPanel();
+                }
+                else
+                {
+                    GameManager.Instance.TogglePause();
+                }
             }
         }
 
@@ -230,7 +241,18 @@ namespace HorrorGame.UI
 
         private void SetPauseVisible(bool visible)
         {
-            if (pauseRoot != null && pauseRoot.activeSelf != visible)
+            if (pauseRoot == null)
+            {
+                return;
+            }
+
+            if (pauseRoot == gameObject)
+            {
+                Debug.LogWarning("[PauseMenu] pauseRoot should reference a child panel GameObject rather than the PauseMenu controller itself.", this);
+                return;
+            }
+
+            if (pauseRoot.activeSelf != visible)
             {
                 pauseRoot.SetActive(visible);
             }
@@ -396,26 +418,24 @@ namespace HorrorGame.UI
 
         private void SyncSlidersFromSettings()
         {
-            _syncingSliders = true;
             if (AudioManager.Instance != null)
             {
-                if (masterVolumeSlider != null) masterVolumeSlider.value = AudioManager.Instance.GetVolume(AudioChannel.Master);
-                if (sfxVolumeSlider != null) sfxVolumeSlider.value = AudioManager.Instance.GetVolume(AudioChannel.SFX);
-                if (ambientVolumeSlider != null) ambientVolumeSlider.value = AudioManager.Instance.GetVolume(AudioChannel.Ambient);
+                if (masterVolumeSlider != null) masterVolumeSlider.SetValueWithoutNotify(AudioManager.Instance.GetVolume(AudioChannel.Master));
+                if (sfxVolumeSlider != null) sfxVolumeSlider.SetValueWithoutNotify(AudioManager.Instance.GetVolume(AudioChannel.SFX));
+                if (ambientVolumeSlider != null) ambientVolumeSlider.SetValueWithoutNotify(AudioManager.Instance.GetVolume(AudioChannel.Ambient));
             }
 
             if (playerController != null && mouseSensitivitySlider != null)
             {
                 float sensitivity = playerController.GetMouseSensitivity();
-                mouseSensitivitySlider.value = sensitivity;
+                mouseSensitivitySlider.SetValueWithoutNotify(sensitivity);
                 UpdateSensitivityLabel(sensitivity);
             }
-            _syncingSliders = false;
         }
 
         private void OnMasterVolumeChanged(float value)
         {
-            if (!_syncingSliders && AudioManager.Instance != null)
+            if (AudioManager.Instance != null)
             {
                 AudioManager.Instance.SetVolume(AudioChannel.Master, value);
             }
@@ -423,7 +443,7 @@ namespace HorrorGame.UI
 
         private void OnSfxVolumeChanged(float value)
         {
-            if (!_syncingSliders && AudioManager.Instance != null)
+            if (AudioManager.Instance != null)
             {
                 AudioManager.Instance.SetVolume(AudioChannel.SFX, value);
             }
@@ -431,7 +451,7 @@ namespace HorrorGame.UI
 
         private void OnAmbientVolumeChanged(float value)
         {
-            if (!_syncingSliders && AudioManager.Instance != null)
+            if (AudioManager.Instance != null)
             {
                 AudioManager.Instance.SetVolume(AudioChannel.Ambient, value);
             }
@@ -440,7 +460,7 @@ namespace HorrorGame.UI
         private void OnMouseSensitivityChanged(float value)
         {
             UpdateSensitivityLabel(value);
-            if (!_syncingSliders && playerController != null)
+            if (playerController != null)
             {
                 playerController.SetMouseSensitivity(value);
             }
@@ -483,6 +503,17 @@ namespace HorrorGame.UI
             if (inventoryTabButton != null) inventoryTabButton.onClick.AddListener(ShowInventoryPanel);
             if (settingsTabButton != null) settingsTabButton.onClick.AddListener(ShowSettingsPanel);
             if (quitButton != null) quitButton.onClick.AddListener(OnQuitClicked);
+
+            if (backToMainButtons != null)
+            {
+                for (int i = 0; i < backToMainButtons.Length; i++)
+                {
+                    if (backToMainButtons[i] != null)
+                    {
+                        backToMainButtons[i].onClick.AddListener(ShowMainPanel);
+                    }
+                }
+            }
         }
 
         private void UnwireButtons()
@@ -494,6 +525,17 @@ namespace HorrorGame.UI
             if (inventoryTabButton != null) inventoryTabButton.onClick.RemoveListener(ShowInventoryPanel);
             if (settingsTabButton != null) settingsTabButton.onClick.RemoveListener(ShowSettingsPanel);
             if (quitButton != null) quitButton.onClick.RemoveListener(OnQuitClicked);
+
+            if (backToMainButtons != null)
+            {
+                for (int i = 0; i < backToMainButtons.Length; i++)
+                {
+                    if (backToMainButtons[i] != null)
+                    {
+                        backToMainButtons[i].onClick.RemoveListener(ShowMainPanel);
+                    }
+                }
+            }
         }
 
         private void WireSliders()

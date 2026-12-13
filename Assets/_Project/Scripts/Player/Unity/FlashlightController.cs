@@ -61,6 +61,15 @@ namespace HorrorGame.Player
             ApplyLightState();
         }
 
+        private void Start()
+        {
+            if (Model != null && GameManager.Instance != null && GameManager.Instance.Events != null)
+            {
+                GameManager.Instance.Events.Publish(
+                    new FlashlightChangedEvent(Model.IsOn, Model.BatteryPercent, Model.IsLowBattery, Model.IsFlickering));
+            }
+        }
+
         private void OnEnable()
         {
             if (SaveManager.Instance != null)

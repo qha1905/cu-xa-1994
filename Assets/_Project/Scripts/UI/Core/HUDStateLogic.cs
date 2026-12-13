@@ -38,7 +38,7 @@ namespace HorrorGame.UI
 
         public bool IsFlashlightOn { get; private set; }
         public float BatteryPercent { get; private set; } = 100f;
-        public bool IsBatteryWarningActive => BatteryPercent < 20f;
+        public bool IsBatteryWarningActive { get; private set; }
         public bool IsBatteryWarningBlinkOn { get; private set; }
 
         public string ActiveToastMessage { get; private set; } = string.Empty;
@@ -205,6 +205,7 @@ namespace HorrorGame.UI
         {
             IsFlashlightOn = evt.IsOn;
             BatteryPercent = CoreMath.Clamp(evt.BatteryPercent, 0f, 100f);
+            IsBatteryWarningActive = evt.IsLowBattery || BatteryPercent <= 0f;
         }
 
         private void OnToastNotification(ToastNotificationEvent evt)

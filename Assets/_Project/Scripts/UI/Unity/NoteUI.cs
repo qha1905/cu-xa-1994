@@ -130,7 +130,18 @@ namespace HorrorGame.UI
 
         private void SetPanelVisible(bool visible)
         {
-            if (notePanelRoot != null && notePanelRoot.activeSelf != visible)
+            if (notePanelRoot == null)
+            {
+                return;
+            }
+
+            if (notePanelRoot == gameObject)
+            {
+                Debug.LogWarning("[NoteUI] notePanelRoot should reference a child panel GameObject rather than the NoteUI controller itself.", this);
+                return;
+            }
+
+            if (notePanelRoot.activeSelf != visible)
             {
                 notePanelRoot.SetActive(visible);
             }

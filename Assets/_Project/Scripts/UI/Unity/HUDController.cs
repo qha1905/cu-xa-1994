@@ -1,5 +1,4 @@
 using HorrorGame.Core;
-using HorrorGame.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,15 +6,12 @@ using UnityEngine.UI;
 namespace HorrorGame.UI
 {
     /// <summary>
-    /// Minimalist horror HUD listening to EventBus via HUDStateLogic:
-    /// Crosshair feedback, Vietnamese interaction prompt, fading Toast notifications,
+    /// Minimalist horror HUD listening passively to EventBus via HUDStateLogic:
+    /// Crosshair feedback, Vietnamese interaction prompt, non-blocking fading Toast notifications,
     /// auto-hiding Stamina bar, and low-battery flashing red warning.
     /// </summary>
     public sealed class HUDController : MonoBehaviour
     {
-        [Header("Optional Initial Sync")]
-        [SerializeField] private FlashlightController flashlightController;
-
         [Header("Gameplay HUD Root (Hidden outside Exploring)")]
         [SerializeField] private GameObject gameplayHudRoot;
 
@@ -51,6 +47,7 @@ namespace HorrorGame.UI
 
         private HUDStateLogic _logic;
         private Vector3 _crosshairBaseScale = Vector3.one;
+        private int _lastDisplayedBatteryPercent = -1;
 
         public HUDStateLogic Logic => _logic;
 
@@ -61,20 +58,14 @@ namespace HorrorGame.UI
                 _crosshairBaseScale = crosshairImage.rectTransform.localScale;
             }
 
+            ConfigureNonBlockingCanvasGroup(toastCanvasGroup);
+            ConfigureNonBlockingCanvasGroup(staminaCanvasGroup);
             EnsureLogicInitialized();
         }
 
         private void Start()
         {
             EnsureLogicInitialized();
-
-            if (flashlightController != null && flashlightController.Model != null && GameManager.Instance != null && GameManager.Instance.Events != null)
-            {
-                FlashlightModel model = flashlightController.Model;
-                GameManager.Instance.Events.Publish(
-                    new FlashlightChangedEvent(model.IsOn, model.BatteryPercent, model.IsLowBattery, model.IsFlickering));
-            }
-
             ApplyToViews();
         }
 
@@ -108,6 +99,17 @@ namespace HorrorGame.UI
             }
         }
 
+        private static void ConfigureNonBlockingCanvasGroup(CanvasGroup group)
+        {
+            if (group == null)
+            {
+                return;
+            }
+
+            group.interactable = false;
+            group.blocksRaycasts = false;
+        }
+
         private void ApplyToViews()
         {
             if (_logic == null)
@@ -115,7 +117,7 @@ namespace HorrorGame.UI
                 return;
             }
 
-            if (gameplayHudRoot != null && gameplayHudRoot.activeSelf != _logic.IsGameplayHudVisible)
+            if (gameplayHudRoot != null && gameplayHudRoot != gameObject && gameplayHudRoot.activeSelf != _logic.IsGameplayHudVisible)
             {
                 gameplayHudRoot.SetActive(_logic.IsGameplayHudVisible);
             }
@@ -196,7 +198,12 @@ namespace HorrorGame.UI
 
             if (batteryPercentText != null)
             {
-                batteryPercentText.text = Mathf.CeilToInt(_logic.BatteryPercent) + "%";
+                int displayPercent = Mathf.Clamp(Mathf.FloorToInt(_logic.BatteryPercent + 0.0001f), 0, 100);
+                if (displayPercent != _lastDisplayedBatteryPercent)
+                {
+                    _lastDisplayedBatteryPercent = displayPercent;
+                    batteryPercentText.text = displayPercent + "%";
+                }
                 batteryPercentText.color = activeColor;
             }
         }

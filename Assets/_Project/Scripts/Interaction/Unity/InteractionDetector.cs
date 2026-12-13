@@ -6,7 +6,8 @@ namespace HorrorGame.Interaction
 {
     /// <summary>
     /// Casts a center-screen ray in PlayerMode.Exploring to detect IInteractable targets,
-    /// publishes crosshair/prompt updates via EventBus, and triggers Interact on E press.
+    /// publishes crosshair/prompt updates via EventBus, and triggers Interact on E press
+    /// while ignoring the exact frame when returning from an overlay mode (NoteUI/Inspection/Puzzle).
     /// </summary>
     public sealed class InteractionDetector : MonoBehaviour
     {
@@ -21,6 +22,8 @@ namespace HorrorGame.Interaction
 
         private InteractionTargetTracker _tracker;
         private IInteractable _currentTarget;
+        private int _returnedToExploringFrame = -1;
+        private bool _subscribed;
 
         private void Awake()
         {
@@ -29,15 +32,27 @@ namespace HorrorGame.Interaction
             _tracker = new InteractionTargetTracker(events);
         }
 
+        private void OnEnable()
+        {
+            SubscribeModeEvents();
+        }
+
         private void Start()
         {
             ResolveReferences();
+            SubscribeModeEvents();
         }
 
         private void OnDisable()
         {
+            UnsubscribeModeEvents();
             _currentTarget = null;
             _tracker?.Clear();
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeModeEvents();
         }
 
         private void Update()
@@ -61,11 +76,45 @@ namespace HorrorGame.Interaction
             DetectTarget(currentMode);
 
             if (_currentTarget != null &&
+                Time.frameCount != _returnedToExploringFrame &&
                 playerController.Input != null &&
                 playerController.Input.InteractPressedThisFrame)
             {
                 _currentTarget.Interact(playerController);
             }
+        }
+
+        private void OnPlayerModeChanged(PlayerModeChangedEvent evt)
+        {
+            if (evt.CurrentMode == PlayerMode.Exploring && evt.PreviousMode != PlayerMode.Exploring)
+            {
+                _returnedToExploringFrame = Time.frameCount;
+            }
+        }
+
+        private void SubscribeModeEvents()
+        {
+            if (_subscribed || GameManager.Instance == null || GameManager.Instance.Events == null)
+            {
+                return;
+            }
+
+            GameManager.Instance.Events.Subscribe<PlayerModeChangedEvent>(OnPlayerModeChanged);
+            _subscribed = true;
+        }
+
+        private void UnsubscribeModeEvents()
+        {
+            if (!_subscribed)
+            {
+                return;
+            }
+
+            if (GameManager.Instance != null && GameManager.Instance.Events != null)
+            {
+                GameManager.Instance.Events.Unsubscribe<PlayerModeChangedEvent>(OnPlayerModeChanged);
+            }
+            _subscribed = false;
         }
 
         private void ResolveReferences()

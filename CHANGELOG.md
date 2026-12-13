@@ -102,3 +102,23 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - Bổ sung `sfx3DClip` & `sfx3DPoint` vào `ScareTrigger.TimedScareStep` để phát âm thanh 3D sau lưng trực tiếp qua Object Pool của `AudioManager`.
 - Tách `peekTimeoutSeconds` (`12s`) khỏi `flashActiveDuration` (`1.2s`) trên `GhostEventController`, dùng `Physics.RaycastNonAlloc` lọc bỏ collider của chính Player, phát `onGhostVanished` khi biến mất hẳn và dọn dẹp `GhostEventStateMachine`.
 - **Kiểm thử**: `66/66` bài test xanh.
+
+---
+
+## Phase 4b: Giao diện HUD/Note/PauseMenu, Kiểm thử Save Toàn cảnh & Hướng dẫn Vertical Slice (`2026-12-13`)
+
+### `51c8d53` — `feat(phase4b): triển khai HUDController, NoteUI, PauseMenu, bài test E2E Vertical Slice và hướng dẫn lắp ráp Unity URP`
+- **Module `HorrorGame.UI`**:
+  - `HUDStateLogic` & `HUDController`: lắng nghe `EventBus` cập nhật Crosshair + gợi ý `[E] ...`, hàng đợi Toast tự mờ, thanh Stamina ẩn ở `100%` và chỉ báo pin đèn pin chớp đỏ khi `<20%` bằng `TMPro`.
+  - `NoteUI`: hiển thị **Note** tiếng Việt có dấu cuộn được, đóng bằng nút UI hoặc `E`/`ESC` qua seam `IPlayerInput` và quay về đúng **PlayerMode** trước đó (`Exploring` hoặc `Paused`).
+  - `PauseMenu`: kích hoạt bằng `ESC` ở `Exploring`, cung cấp Resume, Save/Load, danh sách **CollectedNotes** mở lại `NoteUI`, danh sách **Inventory** mở soi 3D qua `InspectionSystem`, thanh trượt 3 kênh âm lượng (`Master`/`SFX`/`Ambient`) & độ nhạy chuột (lưu qua `PlayerPrefs`), và Quit.
+- **Kiểm thử E2E & Tài liệu**:
+  - Thêm bài test tích hợp toàn cảnh `VerticalSliceEndToEndTests` nối toàn bộ 14 hệ thống cốt lõi (nhặt đồ → nạp pin → đọc **Note** → soi 3D → giải `PadlockPuzzle` auto-save → mở cửa khóa → giải `FuseBoxPuzzle` auto-save → `FlickeringLight` & `ScareTrigger` & `GhostEvent` → Save → Reset → Load).
+  - Xuất bản tài liệu hướng dẫn lắp ráp từng bước trong Unity Editor [docs/vertical-slice-setup-guide.md](docs/vertical-slice-setup-guide.md).
+
+### `fix(phase4b)` — Khắc phục các phát hiện code review cho UI, chống mở lại cùng frame và tài liệu URP
+- Chống mở lại `NoteUI`/`Inspectable` trong cùng frame khi đóng bằng phím `E` ngay tại `InteractionDetector` (`_returnedToExploringFrame`).
+- Bổ sung điều hướng quay lại `MainPanel` trong `PauseMenu` (`backToMainButtons` + nhấn `ESC` từ panel con), dùng `Slider.SetValueWithoutNotify` và phòng thủ `panelRoot != gameObject` trên `PauseMenu`/`NoteUI`.
+- Tắt `blocksRaycasts`/`interactable` trên `ToastPanel` & `StaminaBar` của `HUDController`, chuyển việc phát trạng thái pin ban đầu sang `FlashlightController.Start()`, đồng bộ cảnh báo đỏ từ `FlashlightChangedEvent.IsLowBattery` và cache chuỗi phần trăm pin tránh cấp phát GC mỗi frame.
+- Mở rộng `VerticalSliceEndToEndTests` giữ lại **Item** tồn kho để xác minh khôi phục `Inventory` không rỗng sau Save/Load, và chuẩn hóa hướng dẫn `Directional Light` cho Layer `Inspection` trong URP.
+- **Kiểm thử**: `71/71` bài test xanh (`0 Warning(s)`, `0 Error(s)`).

@@ -30,6 +30,7 @@ namespace HorrorGame.Tests.Integration
             public InspectionLogic Inspection { get; }
 
             public PickupStateLogic BatteryPickup { get; }
+            public PickupStateLogic SpareBatteryPickup { get; }
             public PickupStateLogic CorridorKeyPickup { get; }
             public PickupStateLogic Fuse1Pickup { get; }
             public PickupStateLogic Fuse2Pickup { get; }
@@ -64,6 +65,7 @@ namespace HorrorGame.Tests.Integration
                 Inspection = new InspectionLogic(Modes, Events);
 
                 BatteryPickup = new PickupStateLogic("pickup_battery_01", "battery", "Pin Con Ó", 1, Events);
+                SpareBatteryPickup = new PickupStateLogic("pickup_battery_02", "battery", "Pin Con Ó", 1, Events);
                 CorridorKeyPickup = new PickupStateLogic("pickup_key_hall", "key_hall", "Chìa khóa hành lang", 1, Events);
                 Fuse1Pickup = new PickupStateLogic("pickup_fuse_01", "fuse", "Cầu chì sứ", 1, Events);
                 Fuse2Pickup = new PickupStateLogic("pickup_fuse_02", "fuse", "Cầu chì sứ", 1, Events);
@@ -117,6 +119,7 @@ namespace HorrorGame.Tests.Integration
                 Save.Register(Flashlight);
                 Save.Register(Inventory);
                 Save.Register(BatteryPickup);
+                Save.Register(SpareBatteryPickup);
                 Save.Register(CorridorKeyPickup);
                 Save.Register(Fuse1Pickup);
                 Save.Register(Fuse2Pickup);
@@ -164,14 +167,16 @@ namespace HorrorGame.Tests.Integration
                 world1.Events.Subscribe<SaveCompletedEvent>(e => saveEvents.Add(e));
                 var input = new FakePlayerInput();
 
-                // 1. Player turns on flashlight (drains to 15% -> low battery warning), picks up battery & reloads (+50% -> 65%).
+                // 1. Player turns on flashlight (drains to 15% -> low battery warning), picks up 2 batteries & uses 1 (+50% -> 65%).
                 Assert.True(world1.Flashlight.TryToggle(world1.Modes.CurrentMode));
                 world1.Flashlight.Tick(5.0f, world1.Modes.CurrentMode); // 25 - 10 = 15%
                 Assert.True(world1.Hud.IsBatteryWarningActive);
 
                 Assert.True(world1.BatteryPickup.TryCollect(world1.Inventory));
+                Assert.True(world1.SpareBatteryPickup.TryCollect(world1.Inventory));
                 Assert.Equal(BatteryReloadResult.Recharged, world1.BatteryReloader.TryReload(world1.Modes.CurrentMode));
                 Assert.Equal(65f, world1.Flashlight.BatteryPercent, 3);
+                Assert.Equal(1, world1.Inventory.GetItemCount("battery"));
                 Assert.False(world1.Hud.IsBatteryWarningActive);
 
                 // 2. Player reads diary Note -> enters ReadingNote, archives copy in CollectedNotes, exits to Exploring.
@@ -263,12 +268,14 @@ namespace HorrorGame.Tests.Integration
                 Assert.Equal(65f, world2.Flashlight.BatteryPercent, 3);
                 Assert.True(world2.Flashlight.IsOn);
 
-                // Pickups stay collected; Inventory & CollectedNotes restored cleanly
+                // Pickups stay collected; remaining Inventory items & CollectedNotes restored cleanly
                 Assert.True(world2.BatteryPickup.IsCollected);
+                Assert.True(world2.SpareBatteryPickup.IsCollected);
                 Assert.True(world2.CorridorKeyPickup.IsCollected);
                 Assert.True(world2.Fuse1Pickup.IsCollected);
                 Assert.True(world2.Fuse2Pickup.IsCollected);
-                Assert.Empty(world2.Inventory.GetOwnedItemIds());
+                Assert.Equal(new[] { "battery" }, world2.Inventory.GetOwnedItemIds());
+                Assert.Equal(1, world2.Inventory.GetItemCount("battery"));
                 Assert.Equal(new[] { "note_diary_1994" }, world2.Inventory.CollectedNoteIds);
 
                 // Doors & Puzzles remain unlocked/solved (no soft-lock!)

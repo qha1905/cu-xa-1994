@@ -43,7 +43,7 @@ Mở **Edit → Project Settings → Tags and Layers**:
      - **Culling Mask**: chỉ tick duy nhất `Inspection` (`InspectionSystem` cũng tự ép `cullingMask` ở `Awake()`).
      - **Clipping Planes**: `Near = 0.05`, `Far = 10`.
    - Tạo con của `InspectionCamera` tên `ObjectAnchor` tại `Local Position = (0, 0, 0.95)`.
-   - Tạo con của `InspectionCamera` tên `InspectionLight` gắn component `Light` (`Type = Point` hoặc `Directional`, `Intensity = 1.5`, **Culling Mask** chỉ tick `Inspection`, vị trí `(0.4, 0.5, 0.2)`).
+   - Tạo con của `InspectionCamera` tên `InspectionLight` gắn component `Light`: đặt **`Type = Directional`** (`Intensity = 1.5`, xoay nhẹ `(35, -30, 0)`, **Culling Mask** chỉ tick `Inspection`). *(Lưu ý URP: trong URP 2022.3/Unity 6, `Point Light` không lọc theo Layer `Culling Mask`, nên dùng `Directional Light` riêng cho Layer `Inspection` hoặc bật URP Rendering Layers).*
 3. Quay lại **Main Camera → Stack** (trong Inspector của Universal Additional Camera Data), nhấn **`+`** và thêm `InspectionCamera` vào danh sách **Stack**.
 
 ---
@@ -217,8 +217,7 @@ Tạo một `Canvas` (`Render Mode = Screen Space - Overlay`, `Canvas Scaler = S
 
 1. **`HUD_Root`** — gắn [`HUDController`](../Assets/_Project/Scripts/UI/Unity/HUDController.cs):
    - Con `GameplayHUD`: chứa `Crosshair` (`Image` giữa màn hình), `PromptText` (`TMP_Text` ngay dưới tâm ngắm), `StaminaBar` (`CanvasGroup` + `Image` Fill Horizontal), `BatteryIndicator` (`Image` icon + fill + `TMP_Text` phần trăm pin).
-   - Con `ToastPanel` (đặt **ngang cấp** với `GameplayHUD`, KHÔNG đặt bên trong `GameplayHUD` để vẫn hiện khi `Paused`): `CanvasGroup` + `TMP_Text`.
-   - Kéo `FlashlightController` của Player vào `Flashlight Controller` để đồng bộ mức pin ban đầu.
+   - Con `ToastPanel` (đặt **ngang cấp** với `GameplayHUD`, KHÔNG đặt bên trong `GameplayHUD` để vẫn hiện khi `Paused`): gắn `CanvasGroup` (tắt `Interactable` & `Blocks Raycasts` để không chắn nút trong `PauseMenu`; `HUDController` cũng tự ép ở `Awake()`) + `TMP_Text`.
 2. **`NoteUI_Root`** — gắn [`NoteUI`](../Assets/_Project/Scripts/UI/Unity/NoteUI.cs):
    - `Player Controller` → kéo `Player`.
    - Con `NotePanel` (tắt mặc định): gồm `TitleText` (`TMP_Text`), `ScrollView` (`ScrollRect` chứa `ContentText` `TMP_Text` hỗ trợ cuộn), và nút `CloseButton` (`Đóng [E / ESC]`).
@@ -226,9 +225,10 @@ Tạo một `Canvas` (`Render Mode = Screen Space - Overlay`, `Canvas Scaler = S
    - `Player Controller` → kéo `Player`.
    - Con `PausePanel` (tắt mặc định) chứa 4 panel con:
      - `MainPanel`: các nút `Tiếp tục` (`Resume`), `Lưu trò chơi` (`Save`), `Tải bản lưu` (`Load`), `Tài liệu đã đọc` (`CollectedNotes`), `Hành trang` (`Inventory`), `Cài đặt` (`Settings`), `Thoát` (`Quit`).
-     - `NotesPanel`: `ScrollView` với `Content` kéo vào `Notes List Container`, 1 nút mẫu kéo vào `Note Entry Prefab` (có `TMP_Text` con), và `Notes Empty Text`.
-     - `InventoryPanel`: `ScrollView` với `Inventory List Container`, `Inventory Entry Prefab`, `Inventory Empty Text`, và `Item Description Text`.
-     - `SettingsPanel`: 3 `Slider` (`Min = 0, Max = 1`) cho `Master`, `SFX`, `Ambient` và 1 `Slider` (`Min = 0.02, Max = 1.0`) cho `Độ nhạy chuột` kèm `TMP_Text` hiển thị giá trị.
+     - `NotesPanel`: `ScrollView` với `Content` kéo vào `Notes List Container`, 1 nút mẫu kéo vào `Note Entry Prefab` (có `TMP_Text` con), `Notes Empty Text`, và 1 nút `Quay lại`.
+     - `InventoryPanel`: `ScrollView` với `Inventory List Container`, `Inventory Entry Prefab`, `Inventory Empty Text`, `Item Description Text`, và 1 nút `Quay lại`.
+     - `SettingsPanel`: 3 `Slider` (`Min = 0, Max = 1`) cho `Master`, `SFX`, `Ambient`, 1 `Slider` (`Min = 0.02, Max = 1.0`) cho `Độ nhạy chuột` kèm `TMP_Text` hiển thị giá trị, và 1 nút `Quay lại`.
+   - Kéo tất cả các nút `Quay lại` trên 3 panel con vào mảng **`Back To Main Buttons`** của `PauseMenu` (ngoài ra nhấn `ESC` khi đang ở panel con cũng sẽ tự quay về `MainPanel`).
 
 ---
 
