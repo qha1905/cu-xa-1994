@@ -5,20 +5,36 @@ namespace HorrorGame.Core
 {
     /// <summary>
     /// Coordinates JSON persistence across all registered ISaveable objects using an injected ISaveStorage seam.
+    /// Automatically saves when PuzzleSolvedEvent is published on the EventBus.
     /// </summary>
-    public sealed class SaveSystem
+    public sealed class SaveSystem : IDisposable
     {
         public const string DefaultSlot = "default";
         public const int CurrentFormatVersion = 1;
 
         private readonly ISaveStorage _storage;
         private readonly EventBus _eventBus;
+        private readonly string _autoSaveSlot;
         private readonly Dictionary<string, ISaveable> _saveables = new Dictionary<string, ISaveable>();
+        private bool _disposed;
 
-        public SaveSystem(ISaveStorage storage, EventBus eventBus = null)
+        public SaveSystem(ISaveStorage storage, EventBus eventBus = null, string autoSaveSlot = DefaultSlot)
         {
             _storage = storage ?? throw new ArgumentNullException(nameof(storage));
             _eventBus = eventBus;
+            _autoSaveSlot = string.IsNullOrWhiteSpace(autoSaveSlot) ? DefaultSlot : autoSaveSlot;
+            _eventBus?.Subscribe<PuzzleSolvedEvent>(OnPuzzleSolved);
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _eventBus?.Unsubscribe<PuzzleSolvedEvent>(OnPuzzleSolved);
         }
 
         public void Register(ISaveable saveable)
@@ -115,10 +131,9 @@ namespace HorrorGame.Core
             return _storage.Exists(normalizedSlot);
         }
 
-        public void DeleteSave(string slotName = DefaultSlot)
+        private void OnPuzzleSolved(PuzzleSolvedEvent _)
         {
-            string normalizedSlot = string.IsNullOrWhiteSpace(slotName) ? DefaultSlot : slotName;
-            _storage.Delete(normalizedSlot);
+            Save(_autoSaveSlot);
         }
     }
 }

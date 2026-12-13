@@ -30,13 +30,14 @@ namespace HorrorGame.Core
             }
 
             EventBus events = GameManager.Instance != null ? GameManager.Instance.Events : null;
-            System = new SaveSystem(new FileSaveStorage(), events);
+            System = new SaveSystem(new FileSaveStorage(), events, defaultSlotName);
         }
 
         private void OnDestroy()
         {
             if (Instance == this)
             {
+                System?.Dispose();
                 Instance = null;
             }
         }

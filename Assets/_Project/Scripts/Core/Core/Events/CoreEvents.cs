@@ -79,4 +79,14 @@ namespace HorrorGame.Core
             Success = success;
         }
     }
+
+    public readonly struct PuzzleSolvedEvent
+    {
+        public readonly string PuzzleId;
+
+        public PuzzleSolvedEvent(string puzzleId)
+        {
+            PuzzleId = puzzleId ?? string.Empty;
+        }
+    }
 }
