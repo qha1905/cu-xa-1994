@@ -7,20 +7,21 @@ using UnityEngine.Events;
 namespace HorrorGame.Puzzles
 {
     /// <summary>
-    /// Abstract modular Puzzle base providing ISaveable registration, PlayerMode.SolvingPuzzle hooks,
-    /// UnityEvent OnPuzzleSolved for scene designers, and EventBus PuzzleSolvedEvent auto-save support.
+    /// Abstract modular Puzzle base managing IsSolved, ISaveable registration, PlayerMode.SolvingPuzzle
+    /// hooks (EnterPuzzle/ExitPuzzle/MarkSolved), UnityEvent OnPuzzleSolved, and optional collider disabling once solved.
     /// </summary>
     public abstract class BasePuzzle : MonoBehaviour, IInteractable, ISaveable
     {
         [Header("Puzzle Persistence & Events")]
         [SerializeField] private string saveUniqueId;
+        [SerializeField] private bool disableCollidersWhenSolved = true;
         [SerializeField] private UnityEvent onPuzzleSolved = new UnityEvent();
 
         private bool _subscribedToModeEvents;
 
         public string UniqueId => string.IsNullOrWhiteSpace(saveUniqueId) ? gameObject.name : saveUniqueId;
         public UnityEvent OnPuzzleSolved => onPuzzleSolved;
-        public abstract bool IsSolved { get; }
+        public bool IsSolved { get; protected set; }
 
         protected virtual void Awake()
         {
@@ -62,7 +63,7 @@ namespace HorrorGame.Puzzles
         public abstract string CaptureStateJson();
         public abstract void RestoreStateJson(string stateJson);
 
-        protected bool TryEnterPuzzleMode()
+        protected bool EnterPuzzle()
         {
             if (IsSolved || GameManager.Instance == null)
             {
@@ -72,7 +73,7 @@ namespace HorrorGame.Puzzles
             return GameManager.Instance.TrySetMode(PlayerMode.SolvingPuzzle);
         }
 
-        protected void ExitPuzzleMode()
+        protected void ExitPuzzle()
         {
             if (GameManager.Instance != null && GameManager.Instance.CurrentMode == PlayerMode.SolvingPuzzle)
             {
@@ -81,30 +82,70 @@ namespace HorrorGame.Puzzles
         }
 
         /// <summary>
-        /// Fires local scene UnityEvents (doors, lights, scare triggers).
-        /// Pure C# puzzle logics invoke this right before publishing PuzzleSolvedEvent for auto-save.
+        /// Updates IsSolved, collider state, and invokes local scene UnityEvents.
+        /// Used by subclasses whose Core logic publishes PuzzleSolvedEvent immediately afterward.
         /// </summary>
-        protected void InvokeLocalSolvedEvent()
+        protected void ApplyLocalSolvedState()
         {
+            if (IsSolved)
+            {
+                return;
+            }
+
+            IsSolved = true;
+            ApplySolvedColliderState();
             onPuzzleSolved?.Invoke();
         }
 
         /// <summary>
-        /// Helper for custom subclasses without a dedicated Core logic class to mark solved,
-        /// run scene UnityEvents, publish PuzzleSolvedEvent (auto-save), and exit SolvingPuzzle mode.
+        /// Marks the puzzle solved, fires local scene UnityEvents, publishes PuzzleSolvedEvent (auto-save),
+        /// and exits SolvingPuzzle mode. Safe to call directly from custom subclasses.
         /// </summary>
         protected void MarkSolved()
         {
-            InvokeLocalSolvedEvent();
+            if (IsSolved)
+            {
+                return;
+            }
+
+            ApplyLocalSolvedState();
             if (GameManager.Instance != null && GameManager.Instance.Events != null)
             {
                 GameManager.Instance.Events.Publish(new PuzzleSolvedEvent(UniqueId));
             }
-            ExitPuzzleMode();
+            ExitPuzzle();
+        }
+
+        protected void SyncSolvedStateFromRestore(bool solved)
+        {
+            IsSolved = solved;
+            ApplySolvedColliderState();
+        }
+
+        protected void Play3D(AudioClip clip)
+        {
+            if (clip != null && AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySfx3D(clip, transform.position);
+            }
         }
 
         protected virtual void OnExternalModeExit()
         {
+        }
+
+        private void ApplySolvedColliderState()
+        {
+            if (!disableCollidersWhenSolved)
+            {
+                return;
+            }
+
+            Collider[] colliders = GetComponentsInChildren<Collider>(includeInactive: true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                colliders[i].enabled = !IsSolved;
+            }
         }
 
         private void OnPlayerModeChanged(PlayerModeChangedEvent evt)

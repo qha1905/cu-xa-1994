@@ -131,6 +131,12 @@ namespace HorrorGame.Core
             return _storage.Exists(normalizedSlot);
         }
 
+        public void DeleteSave(string slotName = DefaultSlot)
+        {
+            string normalizedSlot = string.IsNullOrWhiteSpace(slotName) ? DefaultSlot : slotName;
+            _storage.Delete(normalizedSlot);
+        }
+
         private void OnPuzzleSolved(PuzzleSolvedEvent _)
         {
             Save(_autoSaveSlot);

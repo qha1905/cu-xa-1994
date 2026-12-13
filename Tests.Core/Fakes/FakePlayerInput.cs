@@ -17,6 +17,8 @@ namespace HorrorGame.Tests.Fakes
         public bool PauseOrBackPressedThisFrame { get; set; }
         public bool InspectRotateHeld { get; set; }
         public float InspectZoomDelta { get; set; }
+        public float PointerX { get; set; }
+        public float PointerY { get; set; }
 
         public void ClearFrameButtons()
         {

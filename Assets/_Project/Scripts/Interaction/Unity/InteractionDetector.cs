@@ -94,9 +94,13 @@ namespace HorrorGame.Interaction
                 IInteractable interactable = hit.collider.GetComponentInParent<IInteractable>();
                 if (interactable != null)
                 {
-                    _currentTarget = interactable;
-                    _tracker.UpdateTarget(currentMode, hasTarget: true, promptText: interactable.GetInteractionPrompt());
-                    return;
+                    string prompt = interactable.GetInteractionPrompt();
+                    if (!string.IsNullOrWhiteSpace(prompt))
+                    {
+                        _currentTarget = interactable;
+                        _tracker.UpdateTarget(currentMode, hasTarget: true, promptText: prompt);
+                        return;
+                    }
                 }
             }
 

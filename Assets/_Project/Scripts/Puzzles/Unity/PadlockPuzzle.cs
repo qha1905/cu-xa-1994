@@ -1,14 +1,14 @@
+using System;
 using System.Collections;
 using HorrorGame.Core;
 using HorrorGame.Player;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace HorrorGame.Puzzles
 {
     /// <summary>
     /// 4-digit combination padlock puzzle with smooth camera focus Lerp, mouse click/scroll wheel input,
-    /// keyboard A/D/W/S/ESC controls, preserved digits on exit, and automatic unlock/auto-save on solve.
+    /// keyboard A/D/W/S/ESC controls via IPlayerInput, preserved digits on exit, and auto-save on solve.
     /// </summary>
     public sealed class PadlockPuzzle : BasePuzzle
     {
@@ -52,13 +52,13 @@ namespace HorrorGame.Puzzles
         private int _prevVerticalDir;
         private bool _prevLeftClickHeld;
 
-        public override bool IsSolved => _logic != null && _logic.IsSolved;
         public PadlockLogic Logic => _logic;
 
         protected override void InitializePuzzle()
         {
-            _wheelBaseRotations = new Quaternion[wheelTransforms.Length];
-            for (int i = 0; i < wheelTransforms.Length; i++)
+            int wheelCount = wheelTransforms != null ? wheelTransforms.Length : 0;
+            _wheelBaseRotations = new Quaternion[wheelCount];
+            for (int i = 0; i < wheelCount; i++)
             {
                 _wheelBaseRotations[i] = wheelTransforms[i] != null
                     ? wheelTransforms[i].localRotation
@@ -76,13 +76,18 @@ namespace HorrorGame.Puzzles
                 targetCode,
                 events,
                 onSolvedLocal: HandleLocalSolved,
-                onRestored: SnapVisualsToCurrentState);
+                onRestored: HandleRestored);
         }
 
         protected override void OnDisable()
         {
+            bool wasActive = _isFocused || _isExiting;
             base.OnDisable();
             RestoreCameraImmediate();
+            if (wasActive)
+            {
+                ExitPuzzle();
+            }
         }
 
         private void Update()
@@ -127,9 +132,16 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
-            if (!TryEnterPuzzleMode())
+            if (!EnterPuzzle())
             {
                 return;
+            }
+
+            // Clear any transient HeadBob offset before capturing the camera's rest pose.
+            HeadBob headBob = player.GetComponentInChildren<HeadBob>();
+            if (headBob != null)
+            {
+                headBob.ResetBobImmediate();
             }
 
             _activePlayer = player;
@@ -202,7 +214,7 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
-            int hoveredWheel = RaycastHoveredWheelIndex();
+            int hoveredWheel = RaycastHoveredWheelIndex(new Vector2(input.PointerX, input.PointerY));
             if (hoveredWheel < 0)
             {
                 return;
@@ -218,14 +230,13 @@ namespace HorrorGame.Puzzles
             }
         }
 
-        private int RaycastHoveredWheelIndex()
+        private int RaycastHoveredWheelIndex(Vector2 pointerPos)
         {
-            if (_activeCamera == null || Mouse.current == null)
+            if (_activeCamera == null || wheelTransforms == null)
             {
                 return -1;
             }
 
-            Vector2 pointerPos = Mouse.current.position.ReadValue();
             Ray ray = _activeCamera.ScreenPointToRay(pointerPos);
             if (!Physics.Raycast(ray, out RaycastHit hit, 5f, wheelRaycastMask, QueryTriggerInteraction.Collide))
             {
@@ -263,7 +274,13 @@ namespace HorrorGame.Puzzles
             {
                 shackleTransform.localPosition = _shackleClosedLocalPos + shackleOpenLocalOffset;
             }
-            InvokeLocalSolvedEvent();
+            ApplyLocalSolvedState();
+        }
+
+        private void HandleRestored()
+        {
+            SyncSolvedStateFromRestore(_logic != null && _logic.IsSolved);
+            SnapVisualsToCurrentState();
         }
 
         private void BeginExitSequence(bool solvedExit)
@@ -297,19 +314,9 @@ namespace HorrorGame.Puzzles
 
         private void CompleteExit()
         {
-            if (_activeCamera != null)
-            {
-                _activeCamera.transform.localPosition = _originalCameraLocalPos;
-                _activeCamera.transform.localRotation = _originalCameraLocalRot;
-            }
-
-            _cameraCoroutine = null;
-            _isFocused = false;
-            _isExiting = false;
-            _activePlayer = null;
-            _activeCamera = null;
+            RestoreCameraImmediate();
             _closedFrame = Time.frameCount;
-            ExitPuzzleMode();
+            ExitPuzzle();
         }
 
         private void RestoreCameraImmediate()
@@ -335,7 +342,7 @@ namespace HorrorGame.Puzzles
         private void StartCameraTransition(
             Vector3 targetWorldPos,
             Quaternion targetWorldRot,
-            System.Action onComplete,
+            Action onComplete,
             float durationOverride = -1f)
         {
             if (_cameraCoroutine != null)
@@ -351,10 +358,11 @@ namespace HorrorGame.Puzzles
             Vector3 targetWorldPos,
             Quaternion targetWorldRot,
             float duration,
-            System.Action onComplete)
+            Action onComplete)
         {
             if (_activeCamera == null)
             {
+                _cameraCoroutine = null;
                 onComplete?.Invoke();
                 yield break;
             }
@@ -374,6 +382,12 @@ namespace HorrorGame.Puzzles
             float elapsed = 0f;
             while (elapsed < duration)
             {
+                if (cam == null)
+                {
+                    _cameraCoroutine = null;
+                    yield break;
+                }
+
                 elapsed += Time.deltaTime;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
                 cam.SetPositionAndRotation(
@@ -382,7 +396,10 @@ namespace HorrorGame.Puzzles
                 yield return null;
             }
 
-            cam.SetPositionAndRotation(targetWorldPos, targetWorldRot);
+            if (cam != null)
+            {
+                cam.SetPositionAndRotation(targetWorldPos, targetWorldRot);
+            }
             _cameraCoroutine = null;
             onComplete?.Invoke();
         }
@@ -394,18 +411,16 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
-            Vector3 axis = wheelRotationAxis.sqrMagnitude > 0.0001f ? wheelRotationAxis.normalized : Vector3.right;
             float t = Mathf.Clamp01(wheelRotateSpeed * Time.deltaTime);
-
             for (int i = 0; i < wheelTransforms.Length && i < PadlockLogic.WheelCount; i++)
             {
-                if (wheelTransforms[i] == null)
+                if (wheelTransforms[i] != null)
                 {
-                    continue;
+                    wheelTransforms[i].localRotation = Quaternion.Slerp(
+                        wheelTransforms[i].localRotation,
+                        GetTargetWheelRotation(i),
+                        t);
                 }
-
-                Quaternion targetRot = _wheelBaseRotations[i] * Quaternion.AngleAxis(_logic.GetDigit(i) * degreesPerDigit, axis);
-                wheelTransforms[i].localRotation = Quaternion.Slerp(wheelTransforms[i].localRotation, targetRot, t);
             }
         }
 
@@ -416,13 +431,14 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
-            Vector3 axis = wheelRotationAxis.sqrMagnitude > 0.0001f ? wheelRotationAxis.normalized : Vector3.right;
-            for (int i = 0; i < wheelTransforms.Length && i < PadlockLogic.WheelCount; i++)
+            if (wheelTransforms != null && _wheelBaseRotations != null)
             {
-                if (wheelTransforms[i] != null && _wheelBaseRotations != null)
+                for (int i = 0; i < wheelTransforms.Length && i < PadlockLogic.WheelCount; i++)
                 {
-                    wheelTransforms[i].localRotation =
-                        _wheelBaseRotations[i] * Quaternion.AngleAxis(_logic.GetDigit(i) * degreesPerDigit, axis);
+                    if (wheelTransforms[i] != null)
+                    {
+                        wheelTransforms[i].localRotation = GetTargetWheelRotation(i);
+                    }
                 }
             }
 
@@ -434,12 +450,10 @@ namespace HorrorGame.Puzzles
             }
         }
 
-        private void Play3D(AudioClip clip)
+        private Quaternion GetTargetWheelRotation(int index)
         {
-            if (clip != null && AudioManager.Instance != null)
-            {
-                AudioManager.Instance.PlaySfx3D(clip, transform.position);
-            }
+            Vector3 axis = wheelRotationAxis.sqrMagnitude > 0.0001f ? wheelRotationAxis.normalized : Vector3.right;
+            return _wheelBaseRotations[index] * Quaternion.AngleAxis(_logic.GetDigit(index) * degreesPerDigit, axis);
         }
     }
 }

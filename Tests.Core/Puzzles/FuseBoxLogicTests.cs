@@ -76,10 +76,12 @@ namespace HorrorGame.Tests.Puzzles
             Assert.Equal(1, fuseBox1.InstalledCount);
 
             // Save & Load mid-progress -> slot 1 remains filled!
-            var save1 = new SaveSystem(storage, bus);
-            save1.Register(fuseBox1);
-            save1.Register(inv1);
-            Assert.True(save1.Save());
+            using (var save1 = new SaveSystem(storage, bus))
+            {
+                save1.Register(fuseBox1);
+                save1.Register(inv1);
+                Assert.True(save1.Save());
+            }
 
             var fuseBox2 = new FuseBoxLogic(
                 uniqueId: "fusebox_distinct",
@@ -87,21 +89,34 @@ namespace HorrorGame.Tests.Puzzles
                 eventBus: bus);
             var inv2 = new InventoryModel(bus);
 
-            var save2 = new SaveSystem(storage, bus);
-            save2.Register(fuseBox2);
-            save2.Register(inv2);
-            Assert.True(save2.Load());
+            using (var save2 = new SaveSystem(storage, bus))
+            {
+                save2.Register(fuseBox2);
+                save2.Register(inv2);
+                Assert.True(save2.Load());
 
-            Assert.False(fuseBox2.IsSlotFilled(0));
-            Assert.True(fuseBox2.IsSlotFilled(1));
-            Assert.False(fuseBox2.IsSolved);
+                Assert.False(fuseBox2.IsSlotFilled(0));
+                Assert.True(fuseBox2.IsSlotFilled(1));
+                Assert.False(fuseBox2.IsSolved);
 
-            // Adding the missing fuse_15a completes the puzzle and triggers auto-save.
-            inv2.AddItem("fuse_15a", 1);
-            Assert.Equal(FuseBoxInteractOutcome.Solved, fuseBox2.TryInteract(inv2));
-            Assert.True(fuseBox2.IsSolved);
-            Assert.True(fuseBox2.IsSlotFilled(0));
-            Assert.True(fuseBox2.IsSlotFilled(1));
+                // Adding the missing fuse_15a completes the puzzle and triggers auto-save.
+                inv2.AddItem("fuse_15a", 1);
+                Assert.Equal(FuseBoxInteractOutcome.Solved, fuseBox2.TryInteract(inv2));
+                Assert.True(fuseBox2.IsSolved);
+                Assert.True(fuseBox2.IsSlotFilled(0));
+                Assert.True(fuseBox2.IsSlotFilled(1));
+            }
+        }
+
+        [Fact]
+        public void RestoreStateJson_MarksSolvedWhenAllSlotsAreFilledToPreventSoftLock()
+        {
+            var fuseBox = new FuseBoxLogic("fusebox_corrupt", new[] { "fuse", "fuse" });
+            fuseBox.RestoreStateJson("{\"isSolved\":false,\"filledSlots\":[0,1]}");
+
+            Assert.True(fuseBox.IsSolved);
+            Assert.Equal(2, fuseBox.InstalledCount);
+            Assert.Equal(FuseBoxInteractOutcome.AlreadySolved, fuseBox.TryInteract(new InventoryModel()));
         }
     }
 }

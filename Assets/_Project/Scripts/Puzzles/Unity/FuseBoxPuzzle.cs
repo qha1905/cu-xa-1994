@@ -37,7 +37,6 @@ namespace HorrorGame.Puzzles
         private FuseBoxLogic _logic;
         private Quaternion _leverBaseRotation;
 
-        public override bool IsSolved => _logic != null && _logic.IsSolved;
         public FuseBoxLogic Logic => _logic;
 
         protected override void InitializePuzzle()
@@ -54,7 +53,7 @@ namespace HorrorGame.Puzzles
                 requiredIds,
                 events,
                 onSolvedLocal: HandleLocalSolved,
-                onRestored: RefreshVisuals);
+                onRestored: HandleRestored);
 
             RefreshVisuals();
         }
@@ -83,7 +82,6 @@ namespace HorrorGame.Puzzles
                     Play3D(insertFuseSfx);
                     break;
                 case FuseBoxInteractOutcome.Solved:
-                    RefreshVisuals();
                     Play3D(powerRestoredSfx != null ? powerRestoredSfx : insertFuseSfx);
                     break;
                 case FuseBoxInteractOutcome.MissingFuse:
@@ -105,7 +103,13 @@ namespace HorrorGame.Puzzles
         private void HandleLocalSolved()
         {
             RefreshVisuals();
-            InvokeLocalSolvedEvent();
+            ApplyLocalSolvedState();
+        }
+
+        private void HandleRestored()
+        {
+            SyncSolvedStateFromRestore(_logic != null && _logic.IsSolved);
+            RefreshVisuals();
         }
 
         private void RefreshVisuals()
@@ -158,14 +162,6 @@ namespace HorrorGame.Puzzles
                 }
             }
             return ids;
-        }
-
-        private void Play3D(AudioClip clip)
-        {
-            if (clip != null && AudioManager.Instance != null)
-            {
-                AudioManager.Instance.PlaySfx3D(clip, transform.position);
-            }
         }
     }
 }

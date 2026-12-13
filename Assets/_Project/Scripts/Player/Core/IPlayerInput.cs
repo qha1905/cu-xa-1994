@@ -18,5 +18,7 @@ namespace HorrorGame.Player
         bool PauseOrBackPressedThisFrame { get; }
         bool InspectRotateHeld { get; }
         float InspectZoomDelta { get; }
+        float PointerX { get; }
+        float PointerY { get; }
     }
 }

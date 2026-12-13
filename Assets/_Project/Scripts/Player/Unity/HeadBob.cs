@@ -81,6 +81,11 @@ namespace HorrorGame.Player
 
         private void OnDisable()
         {
+            ResetBobImmediate();
+        }
+
+        public void ResetBobImmediate()
+        {
             if (bobTarget != null && _appliedOffset != Vector3.zero)
             {
                 bobTarget.localPosition -= _appliedOffset;
@@ -98,6 +103,13 @@ namespace HorrorGame.Player
             PlayerMode currentMode = GameManager.Instance != null
                 ? GameManager.Instance.CurrentMode
                 : PlayerMode.Exploring;
+
+            // Yield camera control completely while a Puzzle (e.g. PadlockPuzzle) is animating camera focus.
+            if (currentMode == PlayerMode.SolvingPuzzle)
+            {
+                ResetBobImmediate();
+                return;
+            }
 
             FootstepSurface surface = DetectSurfaceUnderPlayer();
             HeadBobStepResult step = _logic.Tick(

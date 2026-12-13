@@ -173,6 +173,11 @@ namespace HorrorGame.Puzzles
                 }
             }
 
+            if (InstalledCount >= TotalSlots)
+            {
+                IsSolved = true;
+            }
+
             _onRestored?.Invoke();
         }
     }
