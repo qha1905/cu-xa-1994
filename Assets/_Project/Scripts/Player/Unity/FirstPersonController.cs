@@ -1,4 +1,6 @@
 using HorrorGame.Core;
+using HorrorGame.Interaction;
+using HorrorGame.Inventory;
 using UnityEngine;
 
 namespace HorrorGame.Player
@@ -17,6 +19,8 @@ namespace HorrorGame.Player
         [SerializeField] private Camera playerCamera;
         [SerializeField] private MonoBehaviour inputAdapterBehaviour;
         [SerializeField] private FlashlightController flashlightController;
+        [SerializeField] private InventoryManager inventoryManager;
+        [SerializeField] private InspectionSystem inspectionSystem;
 
         [Header("Movement Speeds")]
         [SerializeField] private float walkSpeed = 3.5f;
@@ -59,6 +63,8 @@ namespace HorrorGame.Player
 
         public PlayerLocomotionLogic Locomotion => _locomotion;
         public FlashlightController FlashlightController => flashlightController;
+        public InventoryManager InventoryManager => inventoryManager;
+        public InspectionSystem InspectionSystem => inspectionSystem;
         public Camera PlayerCamera => playerCamera;
         public IPlayerInput Input => _input;
 
@@ -80,6 +86,16 @@ namespace HorrorGame.Player
             if (flashlightController == null)
             {
                 flashlightController = GetComponentInChildren<FlashlightController>();
+            }
+
+            if (inventoryManager == null)
+            {
+                inventoryManager = GetComponentInChildren<InventoryManager>();
+            }
+
+            if (inspectionSystem == null)
+            {
+                inspectionSystem = GetComponentInChildren<InspectionSystem>();
             }
 
             ResolveInput();
