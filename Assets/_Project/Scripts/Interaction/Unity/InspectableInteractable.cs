@@ -5,7 +5,7 @@ using UnityEngine;
 namespace HorrorGame.Interaction
 {
     /// <summary>
-    /// World Inspectable adapter allowing the player to examine a 3D prop directly in the scene.
+    /// World Inspectable adapter allowing the player to examine a 3D Inspectable directly in the scene.
     /// </summary>
     public sealed class InspectableInteractable : MonoBehaviour, IInteractable
     {

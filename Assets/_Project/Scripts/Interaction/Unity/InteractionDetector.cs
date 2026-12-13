@@ -17,24 +17,21 @@ namespace HorrorGame.Interaction
         [Header("Detection Settings")]
         [SerializeField] private float interactionDistance = 2.8f;
         [SerializeField] private LayerMask interactableMask = ~0;
+        [SerializeField] private QueryTriggerInteraction triggerInteraction = QueryTriggerInteraction.Ignore;
 
         private InteractionTargetTracker _tracker;
         private IInteractable _currentTarget;
 
         private void Awake()
         {
-            if (playerController == null)
-            {
-                playerController = GetComponentInParent<FirstPersonController>();
-            }
-
-            if (raycastCamera == null && playerController != null)
-            {
-                raycastCamera = playerController.PlayerCamera;
-            }
-
+            ResolveReferences();
             EventBus events = GameManager.Instance != null ? GameManager.Instance.Events : null;
             _tracker = new InteractionTargetTracker(events);
+        }
+
+        private void Start()
+        {
+            ResolveReferences();
         }
 
         private void OnDisable()
@@ -71,10 +68,28 @@ namespace HorrorGame.Interaction
             }
         }
 
+        private void ResolveReferences()
+        {
+            if (playerController == null)
+            {
+                playerController = GetComponentInParent<FirstPersonController>();
+            }
+
+            if (raycastCamera == null && playerController != null)
+            {
+                raycastCamera = playerController.PlayerCamera;
+            }
+
+            if (raycastCamera == null)
+            {
+                raycastCamera = Camera.main;
+            }
+        }
+
         private void DetectTarget(PlayerMode currentMode)
         {
             Ray ray = raycastCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance, interactableMask, QueryTriggerInteraction.Collide))
+            if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance, interactableMask, triggerInteraction))
             {
                 IInteractable interactable = hit.collider.GetComponentInParent<IInteractable>();
                 if (interactable != null)

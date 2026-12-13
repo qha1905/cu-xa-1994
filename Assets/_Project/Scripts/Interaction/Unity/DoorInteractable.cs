@@ -73,14 +73,16 @@ namespace HorrorGame.Interaction
                 consumeKeyOnUse,
                 events,
                 SnapToCurrentState);
-        }
 
-        private void Start()
-        {
             if (SaveManager.Instance != null)
             {
                 SaveManager.Instance.Register(_logic);
             }
+        }
+
+        private void OnDisable()
+        {
+            _swingCoroutine = null;
         }
 
         private void OnDestroy()

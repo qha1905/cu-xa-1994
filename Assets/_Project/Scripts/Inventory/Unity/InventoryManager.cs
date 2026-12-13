@@ -18,8 +18,6 @@ namespace HorrorGame.Inventory
 
         [Header("Battery Reload Settings")]
         [SerializeField] private string batteryItemId = BatteryReloadLogic.DefaultBatteryItemId;
-        [SerializeField] private float batteryRechargeAmount = FlashlightModel.DefaultRechargeAmount;
-        [SerializeField] private AudioClip rechargeSfx;
 
         [Header("Catalog (for restoring UI data after Save/Load)")]
         [SerializeField] private ItemData[] itemCatalog;
@@ -51,6 +49,11 @@ namespace HorrorGame.Inventory
             Model = new InventoryModel(events, saveUniqueId);
 
             IndexCatalogs();
+
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.Register(Model);
+            }
         }
 
         private void Start()
@@ -68,12 +71,7 @@ namespace HorrorGame.Inventory
                     flashlightController.Model,
                     events,
                     batteryItemId,
-                    batteryRechargeAmount);
-            }
-
-            if (SaveManager.Instance != null)
-            {
-                SaveManager.Instance.Register(Model);
+                    flashlightController.RechargeAmount);
             }
         }
 
@@ -102,9 +100,9 @@ namespace HorrorGame.Inventory
                 : PlayerMode.Exploring;
 
             BatteryReloadResult result = _batteryReloadLogic.TryReload(currentMode);
-            if (result == BatteryReloadResult.Recharged && AudioManager.Instance != null && rechargeSfx != null)
+            if (result == BatteryReloadResult.Recharged && flashlightController != null)
             {
-                AudioManager.Instance.PlaySfx2D(rechargeSfx);
+                flashlightController.PlayRechargeFeedback();
             }
         }
 

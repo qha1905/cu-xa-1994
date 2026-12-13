@@ -21,6 +21,8 @@ namespace HorrorGame.Player
         private InputAction _reloadBatteryAction;
         private InputAction _interactAction;
         private InputAction _pauseAction;
+        private InputAction _inspectRotateAction;
+        private InputAction _inspectZoomAction;
 
         public float MoveX => _moveAction != null ? _moveAction.ReadValue<Vector2>().x : 0f;
         public float MoveY => _moveAction != null ? _moveAction.ReadValue<Vector2>().y : 0f;
@@ -33,6 +35,8 @@ namespace HorrorGame.Player
         public bool ReloadBatteryPressedThisFrame => _reloadBatteryAction != null && _reloadBatteryAction.WasPressedThisFrame();
         public bool InteractPressedThisFrame => _interactAction != null && _interactAction.WasPressedThisFrame();
         public bool PauseOrBackPressedThisFrame => _pauseAction != null && _pauseAction.WasPressedThisFrame();
+        public bool InspectRotateHeld => _inspectRotateAction != null && _inspectRotateAction.IsPressed();
+        public float InspectZoomDelta => _inspectZoomAction != null ? _inspectZoomAction.ReadValue<Vector2>().y : 0f;
 
         private void Awake()
         {
@@ -77,6 +81,8 @@ namespace HorrorGame.Player
             _reloadBatteryAction = _playerMap.FindAction("ReloadBattery", throwIfNotFound: false);
             _interactAction = _playerMap.FindAction("Interact", throwIfNotFound: false);
             _pauseAction = _playerMap.FindAction("Pause", throwIfNotFound: false);
+            _inspectRotateAction = _playerMap.FindAction("InspectRotate", throwIfNotFound: false);
+            _inspectZoomAction = _playerMap.FindAction("InspectZoom", throwIfNotFound: false);
         }
     }
 }

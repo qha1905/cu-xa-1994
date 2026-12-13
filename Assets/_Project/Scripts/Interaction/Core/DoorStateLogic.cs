@@ -28,6 +28,7 @@ namespace HorrorGame.Interaction
         public bool IsLocked { get; private set; }
         public bool IsOpen { get; private set; }
         public bool LockedByPuzzle { get; private set; }
+        public bool IsForceLocked { get; private set; }
         public string RequiredKeyId { get; }
         public string RequiredKeyDisplayName { get; }
         public bool ConsumeKeyOnUse { get; }
@@ -45,6 +46,7 @@ namespace HorrorGame.Interaction
             UniqueId = string.IsNullOrWhiteSpace(uniqueId) ? "door_unnamed" : uniqueId;
             IsLocked = isLocked || lockedByPuzzle;
             LockedByPuzzle = lockedByPuzzle;
+            IsForceLocked = false;
             RequiredKeyId = requiredKeyId ?? string.Empty;
             RequiredKeyDisplayName = string.IsNullOrWhiteSpace(requiredKeyDisplayName)
                 ? RequiredKeyId
@@ -65,6 +67,12 @@ namespace HorrorGame.Interaction
             {
                 IsOpen = !IsOpen;
                 return IsOpen ? DoorInteractionOutcome.Opened : DoorInteractionOutcome.Closed;
+            }
+
+            if (IsForceLocked)
+            {
+                _eventBus?.Publish(new ToastNotificationEvent("Cửa đã bị khóa chặt."));
+                return DoorInteractionOutcome.Locked;
             }
 
             if (LockedByPuzzle)
@@ -100,6 +108,7 @@ namespace HorrorGame.Interaction
         {
             IsLocked = false;
             LockedByPuzzle = false;
+            IsForceLocked = false;
         }
 
         public void SlamShut()
@@ -111,6 +120,7 @@ namespace HorrorGame.Interaction
         {
             IsOpen = false;
             IsLocked = true;
+            IsForceLocked = true;
         }
 
         public string CaptureStateJson()
@@ -119,7 +129,8 @@ namespace HorrorGame.Interaction
             {
                 { "isLocked", IsLocked },
                 { "isOpen", IsOpen },
-                { "lockedByPuzzle", LockedByPuzzle }
+                { "lockedByPuzzle", LockedByPuzzle },
+                { "isForceLocked", IsForceLocked }
             };
             return SimpleJson.Serialize(data);
         }
@@ -130,6 +141,7 @@ namespace HorrorGame.Interaction
             IsLocked = SimpleJson.GetBool(data, "isLocked", IsLocked);
             IsOpen = SimpleJson.GetBool(data, "isOpen", false);
             LockedByPuzzle = SimpleJson.GetBool(data, "lockedByPuzzle", LockedByPuzzle);
+            IsForceLocked = SimpleJson.GetBool(data, "isForceLocked", false);
             _onRestored?.Invoke();
         }
     }

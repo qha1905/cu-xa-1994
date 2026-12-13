@@ -31,6 +31,7 @@ namespace HorrorGame.Player
         public FlashlightModel Model { get; private set; }
         public bool IsOn => Model != null && Model.IsOn;
         public float BatteryPercent => Model != null ? Model.BatteryPercent : 0f;
+        public float RechargeAmount => rechargeAmount;
 
         private void Awake()
         {
@@ -125,13 +126,18 @@ namespace HorrorGame.Player
             bool recharged = Model.TryRecharge(charge);
             if (recharged)
             {
-                if (AudioManager.Instance != null)
-                {
-                    AudioManager.Instance.PlaySfx2D(rechargeSfx);
-                }
-                ApplyLightState();
+                PlayRechargeFeedback();
             }
             return recharged;
+        }
+
+        public void PlayRechargeFeedback()
+        {
+            if (AudioManager.Instance != null && rechargeSfx != null)
+            {
+                AudioManager.Instance.PlaySfx2D(rechargeSfx);
+            }
+            ApplyLightState();
         }
 
         private void ApplyLightState()

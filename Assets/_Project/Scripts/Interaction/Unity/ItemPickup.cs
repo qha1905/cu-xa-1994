@@ -29,10 +29,7 @@ namespace HorrorGame.Interaction
 
             EventBus events = GameManager.Instance != null ? GameManager.Instance.Events : null;
             _state = new PickupStateLogic(uniqueId, itemId, displayName, quantity, events, ApplyVisibility);
-        }
 
-        private void Start()
-        {
             if (SaveManager.Instance != null)
             {
                 SaveManager.Instance.Register(_state);

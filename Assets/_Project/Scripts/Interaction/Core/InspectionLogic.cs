@@ -3,6 +3,18 @@ using HorrorGame.Core;
 
 namespace HorrorGame.Interaction
 {
+    public readonly struct InspectionRotationStep
+    {
+        public readonly float YawDelta;
+        public readonly float PitchDelta;
+
+        public InspectionRotationStep(float yawDelta, float pitchDelta)
+        {
+            YawDelta = yawDelta;
+            PitchDelta = pitchDelta;
+        }
+    }
+
     /// <summary>
     /// Pure C# controller for 3D Inspectable rotation, clamped zoom, and PlayerMode lifecycle.
     /// </summary>
@@ -65,15 +77,18 @@ namespace HorrorGame.Interaction
             return true;
         }
 
-        public void ApplyRotationDelta(float deltaX, float deltaY)
+        public InspectionRotationStep ApplyRotationDelta(float deltaX, float deltaY)
         {
             if (!IsInspecting)
             {
-                return;
+                return default;
             }
 
-            Yaw += deltaX * _rotationSpeed;
-            Pitch += deltaY * _rotationSpeed;
+            float yawDelta = deltaX * _rotationSpeed;
+            float pitchDelta = deltaY * _rotationSpeed;
+            Yaw += yawDelta;
+            Pitch += pitchDelta;
+            return new InspectionRotationStep(yawDelta, pitchDelta);
         }
 
         public void ApplyZoomDelta(float scrollDelta)
@@ -93,12 +108,29 @@ namespace HorrorGame.Interaction
                 return false;
             }
 
-            IsInspecting = false;
-            CurrentDisplayName = string.Empty;
-            CurrentDescription = string.Empty;
+            ClearActiveState();
             _modeMachine.ReturnToPreviousMode();
             _eventBus?.Publish(new InspectionStateChangedEvent(false, string.Empty, string.Empty));
             return true;
+        }
+
+        public bool HandleExternalModeChanged(PlayerMode newMode)
+        {
+            if (!IsInspecting || newMode == PlayerMode.InspectingItem)
+            {
+                return false;
+            }
+
+            ClearActiveState();
+            _eventBus?.Publish(new InspectionStateChangedEvent(false, string.Empty, string.Empty));
+            return true;
+        }
+
+        private void ClearActiveState()
+        {
+            IsInspecting = false;
+            CurrentDisplayName = string.Empty;
+            CurrentDescription = string.Empty;
         }
     }
 }

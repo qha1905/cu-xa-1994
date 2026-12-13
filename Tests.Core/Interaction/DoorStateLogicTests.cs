@@ -124,5 +124,56 @@ namespace HorrorGame.Tests.Interaction
             Assert.False(door2.IsLocked);
             Assert.True(door2.IsOpen);
         }
+
+        [Fact]
+        public void ForceLock_OverridesRequiredKeyEvenWhenOwnedAndPersistsAcrossSaveLoad()
+        {
+            var storage = new InMemorySaveStorage();
+            var bus = new EventBus();
+            var toasts = new List<ToastNotificationEvent>();
+            bus.Subscribe<ToastNotificationEvent>(e => toasts.Add(e));
+
+            var inventory = new InventoryModel(bus);
+            inventory.AddItem("key_102", 1);
+
+            var door1 = new DoorStateLogic(
+                uniqueId: "door_force_locked",
+                isLocked: true,
+                requiredKeyId: "key_102",
+                requiredKeyDisplayName: "Chìa khóa phòng 102",
+                consumeKeyOnUse: false,
+                eventBus: bus);
+
+            // Unlock normally with reusable key, then ScareTrigger calls ForceLock().
+            Assert.Equal(DoorInteractionOutcome.UnlockedAndOpened, door1.TryInteract(inventory));
+            door1.ForceLock();
+
+            // Even with key still in Inventory, ForceLock must block opening and show locked-tight toast.
+            toasts.Clear();
+            Assert.Equal(DoorInteractionOutcome.Locked, door1.TryInteract(inventory));
+            Assert.True(door1.IsLocked);
+            Assert.True(door1.IsForceLocked);
+            Assert.Single(toasts);
+            Assert.Contains("khóa chặt", toasts[0].Message);
+
+            // Save & Load preserves ForceLock state.
+            var save1 = new SaveSystem(storage, bus);
+            save1.Register(door1);
+            Assert.True(save1.Save());
+
+            var door2 = new DoorStateLogic(
+                uniqueId: "door_force_locked",
+                isLocked: true,
+                requiredKeyId: "key_102",
+                requiredKeyDisplayName: "Chìa khóa phòng 102",
+                consumeKeyOnUse: false,
+                eventBus: bus);
+            var save2 = new SaveSystem(storage, bus);
+            save2.Register(door2);
+            Assert.True(save2.Load());
+
+            Assert.True(door2.IsForceLocked);
+            Assert.Equal(DoorInteractionOutcome.Locked, door2.TryInteract(inventory));
+        }
     }
 }

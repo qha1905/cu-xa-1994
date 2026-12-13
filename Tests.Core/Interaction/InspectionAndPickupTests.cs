@@ -110,5 +110,26 @@ namespace HorrorGame.Tests.Interaction
             Assert.Equal(PlayerMode.Paused, modeMachine.CurrentMode);
             Assert.Equal(4, events.Count);
         }
+
+        [Fact]
+        public void ExternalModeReset_EndsInspectionCleanlyWithoutStickingActive()
+        {
+            var bus = new EventBus();
+            var modeMachine = new PlayerModeStateMachine(bus);
+            var events = new List<InspectionStateChangedEvent>();
+            bus.Subscribe<InspectionStateChangedEvent>(e => events.Add(e));
+
+            var inspection = new InspectionLogic(modeMachine, bus);
+            Assert.True(inspection.TryBeginInspection("Bức tượng cũ", "Mô tả"));
+            Assert.True(inspection.IsInspecting);
+
+            // Simulates SaveManager.LoadGame() resetting PlayerMode to Exploring while inspecting.
+            modeMachine.ResetToExploring();
+            inspection.HandleExternalModeChanged(modeMachine.CurrentMode);
+
+            Assert.False(inspection.IsInspecting);
+            Assert.Equal(2, events.Count);
+            Assert.False(events[1].IsInspecting);
+        }
     }
 }

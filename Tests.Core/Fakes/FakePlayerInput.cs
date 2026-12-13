@@ -15,6 +15,8 @@ namespace HorrorGame.Tests.Fakes
         public bool ReloadBatteryPressedThisFrame { get; set; }
         public bool InteractPressedThisFrame { get; set; }
         public bool PauseOrBackPressedThisFrame { get; set; }
+        public bool InspectRotateHeld { get; set; }
+        public float InspectZoomDelta { get; set; }
 
         public void ClearFrameButtons()
         {
@@ -25,6 +27,7 @@ namespace HorrorGame.Tests.Fakes
             ReloadBatteryPressedThisFrame = false;
             InteractPressedThisFrame = false;
             PauseOrBackPressedThisFrame = false;
+            InspectZoomDelta = 0f;
         }
     }
 }
