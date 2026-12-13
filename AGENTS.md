@@ -15,5 +15,6 @@ Layout `single-context` (`GLOSSARY.md` và `docs/adr/` ở repo root). Xem `docs
 ## Git workflow
 
 - Remote mặc định: `https://github.com/qha1905/cu-xa-1994.git` (nhánh `main`).
-- Sau mỗi lần hoàn thành một công việc (một phase, một ticket hoặc đợt cập nhật docs/spec hoàn chỉnh), luôn `git commit` rõ ràng và `git push` lên GitHub.
+- Mọi commit message phải viết bằng **tiếng Việt** rõ ràng (giữ nguyên prefix chuẩn như `feat(...)`, `fix(...)`, `docs:`, `chore:` và các tên kỹ thuật/symbol).
+- Sau mỗi lần hoàn thành một công việc (một phase, một ticket hoặc đợt cập nhật docs/spec hoàn chỉnh), cập nhật lịch sử vào `CHANGELOG.md`, `git commit` rõ ràng và `git push` lên GitHub.
 

@@ -1,0 +1,104 @@
+# Lịch sử chỉnh sửa — Cư Xá 1994
+
+Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau code review và tiến độ kiểm thử của dự án **Cư Xá 1994**.
+
+---
+
+## Khởi tạo & Đặc tả kiến trúc (`2026-12-13`)
+
+### `1a39082` — `chore: thiết lập agent skills, GLOSSARY và các tài liệu ADR kiến trúc`
+- Khởi tạo `.gitignore` chuẩn Unity + giữ theo dõi `Tests.Core/*.csproj`.
+- Thiết lập tài liệu ngôn ngữ miền [GLOSSARY.md](GLOSSARY.md) và cấu hình issue tracker cục bộ trong `docs/agents/`.
+- Chốt 2 quyết định kiến trúc cốt lõi:
+  - `ADR-0001`: Tách Pure C# Core Logic khỏi `MonoBehaviour` adapter mỏng.
+  - `ADR-0002`: Dùng Typed C# `EventBus` cho giao tiếp liên-module kết hợp `UnityEvent` cục bộ trong Scene.
+
+### `bcb3227` — `chore: đặt tên dự án và cấu hình GitHub remote cho Cư Xá 1994`
+- Chốt tên dự án **Cư Xá 1994** trong `GLOSSARY.md` và cấu hình GitHub remote `https://github.com/qha1905/cu-xa-1994.git` trong `AGENTS.md`.
+
+### `424773a` — `docs: xuất bản tài liệu spec cho Vertical Slice Cư Xá 1994`
+- Xuất bản bản đặc tả tổng thể `.scratch/cu-xa-1994/spec.md` gồm 43 User Stories, kiến trúc chi tiết 7 module và chiến lược kiểm thử TDD theo 2 boundary seam (`IPlayerInput`, `ISaveStorage`).
+
+### `81e6079` — `docs: tách spec Cư Xá 1994 thành 5 ticket triển khai theo vertical slice`
+- Chia nhỏ spec thành 5 ticket độc lập trong `.scratch/cu-xa-1994/issues/` (`01` → `05`) tương ứng với các Phase 1, 2, 3, 4a và 4b.
+
+---
+
+## Phase 1: Nền tảng Core, Điều khiển Người chơi & Đèn pin (`2026-12-13`)
+
+### `f6623e8` — `feat(phase1): triển khai nền tảng Core, FirstPersonController, HeadBob, đèn pin và bộ test Tests.Core`
+- **Test suite `.NET`**: khởi tạo `Tests.Core/Tests.Core.csproj` (`LangVersion 9.0`, xUnit) cùng 2 boundary fake `FakePlayerInput` và `InMemorySaveStorage`.
+- **Module `HorrorGame.Core`**:
+  - `EventBus` & `CoreEvents`: Pub/Sub kiểu tĩnh an toàn khi `Subscribe`/`Unsubscribe` ngay trong lúc `Publish`.
+  - `PlayerMode`, `PlayerModeStateMachine` & `GameManager`: điều phối 5 **PlayerMode** loại trừ nhau (`Exploring`, `ReadingNote`, `InspectingItem`, `SolvingPuzzle`, `Paused`), tự đồng bộ khóa/hiện con trỏ chuột và `Time.timeScale`.
+  - `AudioVolumeSettings` & `AudioManager`: 3 kênh (`Master`, `SFX`, `Ambient`), phát 2D SFX, Object Pool cho 3D Spatial SFX và crossfade mượt cho Ambient Loop.
+  - `ISaveable`, `ISaveStorage`, `SimpleJson` (thuần C# dùng `InvariantCulture`), `SaveSystem`, `FileSaveStorage` & `SaveManager`.
+- **Module `HorrorGame.Player`**:
+  - `IPlayerInput`, `UnityInputSystemAdapter` và asset New Unity Input System `HorrorGameInputActions.inputactions`.
+  - `StaminaModel`, `PlayerLocomotionLogic`, `PlayerPoseSaveable` & `FirstPersonController`: WASD chuẩn hóa đi chéo, xoay chuột clamp pitch, Shift tiêu hao Stamina (delay hồi `1.0s`, *exhausted* mở lại ở `20%`), ngồi Toggle/Hold nội suy mượt kèm kiểm tra vướng trần.
+  - `FootstepSurface`, `HeadBobLogic`, `FootstepSurfaceMarker` & `HeadBob`: nhấp nhô camera theo trạng thái và phát bước chân 3D theo vật liệu sàn (`Wood`, `Tile`, `Concrete`, `Carpet`, `Metal`, fallback `Default`).
+  - `FlashlightModel` & `FlashlightController`: bật/tắt `F`, hao pin ở `Exploring`, nhấp nháy dưới `20%`, tắt hẳn ở `0%`, nạp pin `+50%` (tối đa `100%`), đóng băng hao pin và khóa phím `F` ngoài `Exploring`.
+
+### `80c497a` — `fix(phase1): khắc phục các phát hiện code review cho HeadBob, ceiling check, Stamina events và AudioManager`
+- Sửa lỗi giật ngang camera ở `HeadBobLogic` bằng chu kỳ wrap `4π` cho `Cos(phase * 0.5)`, đưa `actualPlanarSpeed` vào tính toán để đâm vào tường không phát bước chân, và đổi `HeadBob` sang áp dụng delta offset ở `LateUpdate()` tránh xung đột với nội suy chiều cao ngồi.
+- Cải thiện ceiling check trên `PlayerLocomotionLogic` & `FirstPersonController`: kiểm tra liên tục kể cả khi đang đứng dậy nửa chừng và chuyển sang `OverlapCapsuleNonAlloc` có lọc bỏ hierarchy của Player.
+- Chuyển việc phát `StaminaChangedEvent` vào lớp Pure C# `StaminaModel` đúng `ADR-0001`.
+- Thêm pool 2D SFX trên `AudioManager` tránh ảnh hưởng pitch âm phát chồng, lưu trọng số thực tế 2 nguồn Ambient để ngắt ngang crossfade không nhảy âm lượng, thay `?.` bằng kiểm tra `!= null` trên các `MonoBehaviour` Singleton và gộp helper vào `CoreMath`.
+- **Kiểm thử**: `34/34` bài test xanh.
+
+---
+
+## Phase 2: Tương tác Raycast, Cửa khóa, Inventory, Note & Soi 3D (`2026-12-13`)
+
+### `a1907be` — `feat(phase2): triển khai hệ thống tương tác, cửa khóa, Inventory, CollectedNotes, Note và soi 3D`
+- **Module `HorrorGame.Inventory`**:
+  - ScriptableObject `ItemData` & `NoteData`.
+  - `InventoryModel` & `InventoryEvents`: tách biệt **Inventory** (thêm/đếm/kiểm tra/tiêu hao theo `ItemId`) với **CollectedNotes** (chống trùng theo `NoteId`, giữ thứ tự thu thập), tích hợp `ISaveable`.
+  - `BatteryReloadLogic` & `InventoryManager`: nối phím `R` ở `Exploring` nạp `+50%` pin đèn pin, tiêu hao 1 viên `Battery`, báo Toast khi đầy hoặc hết pin dự phòng.
+- **Module `HorrorGame.Interaction`**:
+  - Hợp đồng `IInteractable` và kết nối getter `InventoryManager`, `InspectionSystem`, `FlashlightController` trên `FirstPersonController`.
+  - `InteractionTargetTracker` & `InteractionDetector`: Raycast tâm Camera ở `Exploring`, phát `InteractionPromptChangedEvent` và gọi `Interact` khi nhấn `E`.
+  - `PickupStateLogic` & `ItemPickup`: nhặt **Item**, SFX/Toast, ẩn khỏi Scene và lưu trạng thái không hồi sinh sau Save/Load.
+  - `DoorStateLogic` & `DoorInteractable`: xoay bản lề mượt chống giật góc khi bấm liên tục, tự dùng/tiêu hao chìa khóa (`consumeKeyOnUse`), hỗ trợ khóa bởi **Puzzle** (`Unlock()`) và lệnh kinh dị (`SlamShut()`, `ForceLock()`), tích hợp `ISaveable`.
+  - `NoteReadLogic` & `NoteInteractable`: mở **Note** ở `ReadingNote`, tự lưu bản sao vào **CollectedNotes** và phát `NoteOpenRequestedEvent`.
+  - `InspectionLogic`, `InspectableInteractable` & `InspectionSystem`: sân khấu soi 3D dùng URP Overlay Camera + đèn chiếu riêng trên Layer `Inspection`, xoay 360°, zoom min/max, thoát `ESC`/`E` về đúng **PlayerMode** trước đó.
+
+### `a3f2ea8` — `fix(phase2): khắc phục các phát hiện code review cho ForceLock, InspectionSystem, InteractionDetector và vòng đời Save`
+- Thêm cờ `IsForceLocked` (có lưu/khôi phục qua `ISaveable`) trong `DoorStateLogic` để cửa bị cưỡng bức khóa bởi **ScareTrigger** không thể bị mở lại bằng chìa khóa.
+- Chuyển toàn bộ input của `InspectionSystem` (`InspectRotate`, `InspectZoom`, `Interact`, `Pause`) qua seam `IPlayerInput` và `HorrorGameInputActions.inputactions`; ép `cullingMask` của `inspectionCamera`/`inspectionLight` đúng Layer `Inspection`; subscribe `PlayerModeChangedEvent` chống kẹt sân khấu khi `LoadGame()` reset mode; chống tự đóng/mở lại cùng frame bằng `Time.frameCount`.
+- Thêm fallback lấy camera ở `Start()` trên `InteractionDetector` và mặc định `QueryTriggerInteraction.Ignore` để không bị **ScareTrigger** chắn raycast.
+- Chuyển `SaveManager.Register()` lên `Awake()` trên `InventoryManager`/`ItemPickup`/`DoorInteractable`, thêm `OnDisable()` reset `_swingCoroutine` trên `DoorInteractable`, và loại bỏ trùng lặp cấu hình/SFX nạp pin giữa `InventoryManager` và `FlashlightController`.
+- **Kiểm thử**: `50/50` bài test xanh.
+
+---
+
+## Phase 3: Khung Giải đố Modular — PadlockPuzzle & FuseBoxPuzzle (`2026-12-13`)
+
+### `95f577d` — `feat(phase3): triển khai BasePuzzle, PadlockPuzzle, FuseBoxPuzzle và tự động lưu khi giải Puzzle`
+- **Auto-Save**: thêm `PuzzleSolvedEvent` trong `CoreEvents`, kết nối `SaveSystem` (`IDisposable`) tự động lưu game mỗi khi có **Puzzle** được giải.
+- **Module `HorrorGame.Puzzles`**:
+  - `BasePuzzle`: lớp trừu tượng triển khai `IInteractable` & `ISaveable`, gắn `UnityEvent OnPuzzleSolved` và phát `PuzzleSolvedEvent` sau khi các phản ứng cục bộ trong Scene hoàn tất (chống soft-lock).
+  - `PadlockLogic` & `PadlockPuzzle`: ổ khóa 4 vòng số `0..9` wrap-around, Lerp camera mượt vào cận cảnh ở `SolvingPuzzle`, xoay bằng cả chuột (click/scroll từng bánh) lẫn bàn phím (`A/D`, `W/S`, `ESC`), bảo toàn dãy số khi thoát và lưu/khôi phục qua `SaveSystem`.
+  - `FuseBoxLogic` & `FuseBoxPuzzle`: hỗ trợ `N` khe cầu chì (dùng chung hoặc phân biệt theo khe), tự lắp từ **Inventory**, Toast tiến độ tiếng Việt (`Đã lắp X/N cầu chì.`), gạt cần cầu dao và bảo toàn tiến độ lắp dở qua Save/Load.
+
+### `d132123` — `fix(phase3): khắc phục các phát hiện code review cho BasePuzzle, camera/input seam PadlockPuzzle, FuseBox và SaveSystem`
+- Giải quyết xung đột camera `PadlockPuzzle` ↔ `HeadBob` bằng `HeadBob.ResetBobImmediate()` và tạm nhường camera khi ở `SolvingPuzzle`; bổ sung `ExitPuzzle()` trong `PadlockPuzzle.OnDisable()`, null-check trong coroutine Lerp & `wheelTransforms`.
+- Bổ sung `PointerX`/`PointerY` (`PointerPosition`) vào seam `IPlayerInput` và `HorrorGameInputActions.inputactions` để `PadlockPuzzle` không gọi trực tiếp `Mouse.current`.
+- Chuẩn hóa `BasePuzzle` trực tiếp sở hữu `IsSolved`, đúng tên hook `EnterPuzzle()`/`ExitPuzzle()`/`MarkSolved()`, tự tắt collider khi đã giải và cung cấp `Play3D()` dùng chung; `InteractionDetector` bỏ qua target có prompt rỗng.
+- Sửa `FuseBoxLogic.RestoreStateJson` tự đánh dấu `IsSolved = true` nếu toàn bộ khe đã đầy (chống soft-lock); khôi phục `SaveSystem.DeleteSave` và `using` dispose sạch trong test.
+- **Kiểm thử**: `58/58` bài test xanh.
+
+---
+
+## Phase 4a: Horror Director — FlickeringLight, ScareTrigger & GhostEvent (`2026-12-13`)
+
+### `58cebef` — `feat(phase4a): triển khai FlickeringLight, ScareTrigger và GhostEventController`
+- `FlickerLogic` & `FlickeringLight`: nhấp nháy ngẫu nhiên trong biên độ cấu hình với seed xác định, đồng bộ URP `Light`, Emissive Material qua `MaterialPropertyBlock` (0 cấp phát material thừa), âm thanh rè điện 3D, hỗ trợ `SetPowerState(bool)` và `ISaveable`.
+- `ScareSequenceLogic` & `ScareTrigger`: yêu cầu `BoxCollider` dạng `IsTrigger`, chạy tuần tự mảng `TimedScareStep`, hỗ trợ `triggerOnce` và `ISaveable` chống hù lặp sau Save/Load.
+- `GhostEventStateMachine` & `GhostEventController`: máy trạng thái 4 bước (`Dormant` → `Appearing` → `Active` → `Vanishing`) hỗ trợ 2 kịch bản `FlashAppear` (có tùy chọn lướt) và `PeekAndVanish` (kiểm tra góc nhìn camera + raycast tầm nhìn, tích lũy `lookDetectTime`, reset khi quay mặt đi, và có timeout).
+
+### `c3d085b` — `fix(phase4a): khắc phục các phát hiện code review cho FlickeringLight, âm thanh 3D ScareTrigger và tầm nhìn/timeout GhostEvent`
+- Sửa vòng đời `FlickeringLight` (`OnEnable`/`OnDisable` dừng `buzzAudioSource`, hỗ trợ `SetPowerState()` trước `Awake()`, bỏ qua cập nhật `MaterialPropertyBlock` thừa khi không đổi).
+- Bổ sung `sfx3DClip` & `sfx3DPoint` vào `ScareTrigger.TimedScareStep` để phát âm thanh 3D sau lưng trực tiếp qua Object Pool của `AudioManager`.
+- Tách `peekTimeoutSeconds` (`12s`) khỏi `flashActiveDuration` (`1.2s`) trên `GhostEventController`, dùng `Physics.RaycastNonAlloc` lọc bỏ collider của chính Player, phát `onGhostVanished` khi biến mất hẳn và dọn dẹp `GhostEventStateMachine`.
+- **Kiểm thử**: `66/66` bài test xanh.
