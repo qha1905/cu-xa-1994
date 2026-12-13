@@ -6,7 +6,7 @@ namespace HorrorGame.Horror
 {
     /// <summary>
     /// Thin Unity MonoBehaviour adapter for GhostEventStateMachine supporting FlashAppear (with optional glide)
-    /// and PeekAndVanish (camera angle + unobstructed raycast look detection).
+    /// and PeekAndVanish (camera angle + unobstructed raycast ignoring the player's own colliders).
     /// </summary>
     public sealed class GhostEventController : MonoBehaviour
     {
@@ -18,7 +18,8 @@ namespace HorrorGame.Horror
         [Header("Scenario & Timings")]
         [SerializeField] private GhostScenarioType scenario = GhostScenarioType.FlashAppear;
         [SerializeField, Min(0f)] private float appearDuration = 0.2f;
-        [SerializeField, Min(0f)] private float activeDuration = 1.2f;
+        [SerializeField, Min(0f)] private float flashActiveDuration = 1.2f;
+        [SerializeField, Min(0f)] private float peekTimeoutSeconds = 12.0f;
         [SerializeField, Min(0f)] private float vanishDuration = 0.2f;
         [SerializeField, Min(0.05f)] private float lookDetectTime = 0.35f;
         [SerializeField] private bool triggerOnce = true;
@@ -39,6 +40,8 @@ namespace HorrorGame.Horror
 
         [Header("Persistence")]
         [SerializeField] private string saveUniqueId;
+
+        private readonly RaycastHit[] _losHitBuffer = new RaycastHit[8];
 
         private GhostEventStateMachine _stateMachine;
         private Vector3 _initialVisualLocalPos;
@@ -66,6 +69,10 @@ namespace HorrorGame.Horror
             CacheRenderers();
 
             string uniqueId = string.IsNullOrWhiteSpace(saveUniqueId) ? gameObject.name : saveUniqueId;
+            float activeDuration = scenario == GhostScenarioType.FlashAppear
+                ? flashActiveDuration
+                : peekTimeoutSeconds;
+
             _stateMachine = new GhostEventStateMachine(
                 uniqueId,
                 scenario,
@@ -121,12 +128,12 @@ namespace HorrorGame.Horror
             if (step.JustStartedVanishing)
             {
                 Play3D(vanishSfx);
-                onGhostVanished?.Invoke();
             }
 
             if (step.JustCompleted)
             {
                 ResetVisualToDormant();
+                onGhostVanished?.Invoke();
             }
         }
 
@@ -175,14 +182,57 @@ namespace HorrorGame.Horror
                 return false;
             }
 
-            if (Physics.Raycast(camPos, dir, out RaycastHit hit, distance, lineOfSightMask, QueryTriggerInteraction.Ignore))
+            int hitCount = Physics.RaycastNonAlloc(
+                camPos,
+                dir,
+                _losHitBuffer,
+                distance,
+                lineOfSightMask,
+                QueryTriggerInteraction.Ignore);
+
+            Transform playerRoot = playerCameraTransform.root;
+            float nearestObstacleDist = float.MaxValue;
+            bool hitGhostBeforeObstacle = false;
+            float ghostHitDist = float.MaxValue;
+
+            for (int i = 0; i < hitCount; i++)
             {
-                bool hitGhost = hit.transform.IsChildOf(transform)
-                    || (ghostVisualRoot != null && hit.transform.IsChildOf(ghostVisualRoot.transform));
-                return hitGhost;
+                Transform hitTransform = _losHitBuffer[i].transform;
+                if (hitTransform == null)
+                {
+                    continue;
+                }
+
+                // Ignore the player's own hierarchy colliders.
+                if (playerRoot != null && hitTransform.IsChildOf(playerRoot))
+                {
+                    continue;
+                }
+
+                float hitDist = _losHitBuffer[i].distance;
+                bool isGhostCollider = hitTransform.IsChildOf(transform)
+                    || (ghostVisualRoot != null && hitTransform.IsChildOf(ghostVisualRoot.transform));
+
+                if (isGhostCollider)
+                {
+                    if (hitDist < ghostHitDist)
+                    {
+                        ghostHitDist = hitDist;
+                        hitGhostBeforeObstacle = true;
+                    }
+                }
+                else if (hitDist < nearestObstacleDist)
+                {
+                    nearestObstacleDist = hitDist;
+                }
             }
 
-            return true;
+            if (hitGhostBeforeObstacle)
+            {
+                return ghostHitDist <= nearestObstacleDist;
+            }
+
+            return nearestObstacleDist == float.MaxValue;
         }
 
         private void ResolvePlayerCamera()

@@ -10,6 +10,8 @@ namespace HorrorGame.Horror
     /// </summary>
     public sealed class ScareSequenceLogic : ISaveable
     {
+        private const float Epsilon = 0.00001f;
+
         private readonly float[] _stepDelays;
         private float _stepElapsed;
 
@@ -72,7 +74,7 @@ namespace HorrorGame.Horror
             while (IsRunning && CurrentStepIndex < _stepDelays.Length)
             {
                 float requiredDelay = _stepDelays[CurrentStepIndex];
-                if (_stepElapsed + 0.00001f < requiredDelay)
+                if (_stepElapsed + Epsilon < requiredDelay)
                 {
                     break;
                 }

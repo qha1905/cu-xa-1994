@@ -7,8 +7,8 @@ using UnityEngine.Events;
 namespace HorrorGame.Horror
 {
     /// <summary>
-    /// BoxCollider trigger zone orchestrating sequential TimedScareStep UnityEvents
-    /// with triggerOnce protection persisted across Save/Load.
+    /// BoxCollider trigger zone orchestrating sequential TimedScareStep events (with optional
+    /// pooled 3D SFX playback through AudioManager) and triggerOnce persistence across Save/Load.
     /// </summary>
     [RequireComponent(typeof(BoxCollider))]
     public sealed class ScareTrigger : MonoBehaviour
@@ -19,6 +19,11 @@ namespace HorrorGame.Horror
             [Tooltip("Độ trễ (giây) chờ tuần tự sau bước trước trước khi chạy sự kiện này.")]
             [Min(0f)]
             public float delaySeconds;
+
+            [Tooltip("Tùy chọn: phát âm thanh 3D qua Object Pool của AudioManager tại vị trí sfx3DPoint (hoặc vị trí ScareTrigger nếu để trống).")]
+            public AudioClip sfx3DClip;
+            public Transform sfx3DPoint;
+
             public UnityEvent onStepTriggered;
         }
 
@@ -36,20 +41,12 @@ namespace HorrorGame.Horror
 
         private void Reset()
         {
-            var box = GetComponent<BoxCollider>();
-            if (box != null)
-            {
-                box.isTrigger = true;
-            }
+            EnsureTriggerCollider();
         }
 
         private void Awake()
         {
-            var box = GetComponent<BoxCollider>();
-            if (box != null)
-            {
-                box.isTrigger = true;
-            }
+            EnsureTriggerCollider();
 
             string uniqueId = string.IsNullOrWhiteSpace(saveUniqueId) ? gameObject.name : saveUniqueId;
             float[] delays = ExtractStepDelays();
@@ -76,8 +73,8 @@ namespace HorrorGame.Horror
                 return;
             }
 
-            bool isPlayer = (!string.IsNullOrWhiteSpace(playerTag) && other.CompareTag(playerTag))
-                         || other.GetComponentInParent<FirstPersonController>() != null;
+            bool isPlayer = other.GetComponentInParent<FirstPersonController>() != null
+                         || (!string.IsNullOrWhiteSpace(playerTag) && other.CompareTag(playerTag));
 
             if (isPlayer)
             {
@@ -109,6 +106,15 @@ namespace HorrorGame.Horror
             _logic.Tick(0f, ExecuteStep);
         }
 
+        private void EnsureTriggerCollider()
+        {
+            var box = GetComponent<BoxCollider>();
+            if (box != null)
+            {
+                box.isTrigger = true;
+            }
+        }
+
         private void ExecuteStep(int index)
         {
             if (steps == null || index < 0 || index >= steps.Length)
@@ -116,7 +122,14 @@ namespace HorrorGame.Horror
                 return;
             }
 
-            steps[index].onStepTriggered?.Invoke();
+            TimedScareStep step = steps[index];
+            if (step.sfx3DClip != null && AudioManager.Instance != null)
+            {
+                Vector3 soundPos = step.sfx3DPoint != null ? step.sfx3DPoint.position : transform.position;
+                AudioManager.Instance.PlaySfx3D(step.sfx3DClip, soundPos);
+            }
+
+            step.onStepTriggered?.Invoke();
         }
 
         private float[] ExtractStepDelays()

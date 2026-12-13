@@ -22,20 +22,17 @@ namespace HorrorGame.Horror
     {
         public readonly GhostEventState State;
         public readonly float VisibilityAlpha;
-        public readonly bool JustStartedAppearing;
         public readonly bool JustStartedVanishing;
         public readonly bool JustCompleted;
 
         public GhostEventStepResult(
             GhostEventState state,
             float visibilityAlpha,
-            bool justStartedAppearing,
             bool justStartedVanishing,
             bool justCompleted)
         {
             State = state;
             VisibilityAlpha = visibilityAlpha;
-            JustStartedAppearing = justStartedAppearing;
             JustStartedVanishing = justStartedVanishing;
             JustCompleted = justCompleted;
         }
@@ -108,10 +105,10 @@ namespace HorrorGame.Horror
         {
             if (deltaTime <= 0f || CurrentState == GhostEventState.Dormant)
             {
-                return new GhostEventStepResult(CurrentState, VisibilityAlpha, false, false, false);
+                return new GhostEventStepResult(CurrentState, VisibilityAlpha, false, false);
             }
 
-            bool justVanished = false;
+            bool justStartedVanishing = false;
             bool justCompleted = false;
 
             switch (CurrentState)
@@ -158,10 +155,10 @@ namespace HorrorGame.Horror
 
                     if (shouldVanish)
                     {
-                        justVanished = true;
+                        justStartedVanishing = true;
                         if (VanishDuration <= Epsilon)
                         {
-                            CompleteToDormant();
+                            ResetToDormantState(markCompleted: true);
                             justCompleted = true;
                         }
                         else
@@ -176,7 +173,7 @@ namespace HorrorGame.Horror
                     _stateElapsed += deltaTime;
                     if (VanishDuration <= Epsilon || _stateElapsed + Epsilon >= VanishDuration)
                     {
-                        CompleteToDormant();
+                        ResetToDormantState(markCompleted: true);
                         justCompleted = true;
                     }
                     else
@@ -186,7 +183,7 @@ namespace HorrorGame.Horror
                     break;
             }
 
-            return new GhostEventStepResult(CurrentState, VisibilityAlpha, false, justVanished, justCompleted);
+            return new GhostEventStepResult(CurrentState, VisibilityAlpha, justStartedVanishing, justCompleted);
         }
 
         public string CaptureStateJson()
@@ -202,20 +199,20 @@ namespace HorrorGame.Horror
         {
             Dictionary<string, object> data = SimpleJson.DeserializeObject(stateJson);
             HasCompleted = SimpleJson.GetBool(data, "hasCompleted", false);
-            CurrentState = GhostEventState.Dormant;
-            _stateElapsed = 0f;
-            LookAccumulatedTime = 0f;
-            VisibilityAlpha = 0f;
+            ResetToDormantState(markCompleted: false);
             _onRestored?.Invoke();
         }
 
-        private void CompleteToDormant()
+        private void ResetToDormantState(bool markCompleted)
         {
             CurrentState = GhostEventState.Dormant;
             _stateElapsed = 0f;
             LookAccumulatedTime = 0f;
             VisibilityAlpha = 0f;
-            HasCompleted = true;
+            if (markCompleted)
+            {
+                HasCompleted = true;
+            }
         }
     }
 }

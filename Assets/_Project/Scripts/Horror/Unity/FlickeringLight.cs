@@ -36,8 +36,10 @@ namespace HorrorGame.Horror
         private FlickerLogic _logic;
         private MaterialPropertyBlock _propertyBlock;
         private int _emissionColorId;
+        private float _lastAppliedIntensity = -1f;
+        private float _lastAppliedSfxChannel = -1f;
 
-        public bool IsPowered => _logic != null && _logic.IsPowered;
+        public bool IsPowered => _logic != null ? _logic.IsPowered : startsPowered;
         public FlickerLogic Logic => _logic;
 
         private void Awake()
@@ -67,7 +69,7 @@ namespace HorrorGame.Horror
                 minHoldDuration,
                 maxHoldDuration,
                 seed,
-                onRestored: ApplyOutput);
+                onRestored: ForceApplyOutput);
 
             if (buzzAudioSource != null)
             {
@@ -80,8 +82,20 @@ namespace HorrorGame.Horror
             {
                 SaveManager.Instance.Register(_logic);
             }
+        }
 
-            ApplyOutput();
+        private void OnEnable()
+        {
+            ForceApplyOutput();
+        }
+
+        private void OnDisable()
+        {
+            if (buzzAudioSource != null && buzzAudioSource.isPlaying)
+            {
+                buzzAudioSource.Stop();
+                buzzAudioSource.volume = 0f;
+            }
         }
 
         private void OnDestroy()
@@ -100,24 +114,33 @@ namespace HorrorGame.Horror
             }
 
             _logic.Tick(Time.deltaTime);
-            ApplyOutput();
+            ApplyOutputIfChanged();
         }
 
         /// <summary>
         /// Remote power toggle intended for FuseBoxPuzzle.OnPuzzleSolved and ScareTrigger UnityEvents.
+        /// Safe to call even before Awake().
         /// </summary>
         public void SetPowerState(bool isPowered)
         {
+            startsPowered = isPowered;
             if (_logic == null)
             {
                 return;
             }
 
             _logic.SetPowerState(isPowered);
-            ApplyOutput();
+            ForceApplyOutput();
         }
 
-        private void ApplyOutput()
+        private void ForceApplyOutput()
+        {
+            _lastAppliedIntensity = -1f;
+            _lastAppliedSfxChannel = -1f;
+            ApplyOutputIfChanged();
+        }
+
+        private void ApplyOutputIfChanged()
         {
             if (_logic == null)
             {
@@ -125,6 +148,19 @@ namespace HorrorGame.Horror
             }
 
             float normalized = _logic.CurrentNormalizedIntensity;
+            float sfxChannel = AudioManager.Instance != null
+                ? AudioManager.Instance.VolumeSettings.GetEffectiveVolume(AudioChannel.SFX)
+                : 1f;
+
+            if (Mathf.Abs(normalized - _lastAppliedIntensity) < 0.0005f &&
+                Mathf.Abs(sfxChannel - _lastAppliedSfxChannel) < 0.0005f)
+            {
+                return;
+            }
+
+            _lastAppliedIntensity = normalized;
+            _lastAppliedSfxChannel = sfxChannel;
+
             bool isLit = _logic.IsPowered && normalized > 0.001f;
 
             if (targetLight != null)
@@ -153,17 +189,17 @@ namespace HorrorGame.Horror
                 }
             }
 
-            ApplyBuzzAudio(isLit, normalized);
+            ApplyBuzzAudio(isLit && isActiveAndEnabled, normalized, sfxChannel);
         }
 
-        private void ApplyBuzzAudio(bool isLit, float normalizedIntensity)
+        private void ApplyBuzzAudio(bool shouldPlayBuzz, float normalizedIntensity, float sfxChannel)
         {
             if (buzzAudioSource == null)
             {
                 return;
             }
 
-            if (!isLit)
+            if (!shouldPlayBuzz)
             {
                 if (buzzAudioSource.isPlaying)
                 {
@@ -172,10 +208,6 @@ namespace HorrorGame.Horror
                 buzzAudioSource.volume = 0f;
                 return;
             }
-
-            float sfxChannel = AudioManager.Instance != null
-                ? AudioManager.Instance.VolumeSettings.GetEffectiveVolume(AudioChannel.SFX)
-                : 1f;
 
             buzzAudioSource.volume = sfxChannel * buzzMaxVolume * normalizedIntensity;
             if (!buzzAudioSource.isPlaying && buzzAudioSource.clip != null)
