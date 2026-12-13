@@ -1,0 +1,217 @@
+using HorrorGame.Core;
+using HorrorGame.Player;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HorrorGame.UI
+{
+    /// <summary>
+    /// Minimalist horror HUD listening to EventBus via HUDStateLogic:
+    /// Crosshair feedback, Vietnamese interaction prompt, fading Toast notifications,
+    /// auto-hiding Stamina bar, and low-battery flashing red warning.
+    /// </summary>
+    public sealed class HUDController : MonoBehaviour
+    {
+        [Header("Optional Initial Sync")]
+        [SerializeField] private FlashlightController flashlightController;
+
+        [Header("Gameplay HUD Root (Hidden outside Exploring)")]
+        [SerializeField] private GameObject gameplayHudRoot;
+
+        [Header("Crosshair & Prompt")]
+        [SerializeField] private Image crosshairImage;
+        [SerializeField] private Sprite defaultCrosshairSprite;
+        [SerializeField] private Sprite interactCrosshairSprite;
+        [SerializeField] private Color defaultCrosshairColor = new Color(1f, 1f, 1f, 0.7f);
+        [SerializeField] private Color interactCrosshairColor = new Color(1f, 0.9f, 0.55f, 1f);
+        [SerializeField] private float interactCrosshairScale = 1.35f;
+        [SerializeField] private TMP_Text interactionPromptText;
+
+        [Header("Stamina Bar")]
+        [SerializeField] private CanvasGroup staminaCanvasGroup;
+        [SerializeField] private Image staminaFillImage;
+        [SerializeField] private Color staminaNormalColor = new Color(0.92f, 0.92f, 0.88f, 0.9f);
+        [SerializeField] private Color staminaExhaustedColor = new Color(0.85f, 0.25f, 0.2f, 0.95f);
+        [SerializeField] private float staminaHideDelaySeconds = 0.8f;
+        [SerializeField] private float staminaFadeSpeed = 4.0f;
+
+        [Header("Flashlight Battery Indicator")]
+        [SerializeField] private Image batteryIconImage;
+        [SerializeField] private Image batteryFillImage;
+        [SerializeField] private TMP_Text batteryPercentText;
+        [SerializeField] private Color batteryNormalColor = new Color(0.95f, 0.92f, 0.78f, 0.95f);
+        [SerializeField] private Color batteryWarningColor = new Color(0.95f, 0.18f, 0.15f, 1f);
+        [SerializeField] private float batteryBlinkFrequencyHz = 2.5f;
+
+        [Header("Toast Notifications (Visible in all modes)")]
+        [SerializeField] private CanvasGroup toastCanvasGroup;
+        [SerializeField] private TMP_Text toastText;
+        [SerializeField] private float toastFadeOutSeconds = 0.45f;
+
+        private HUDStateLogic _logic;
+        private Vector3 _crosshairBaseScale = Vector3.one;
+
+        public HUDStateLogic Logic => _logic;
+
+        private void Awake()
+        {
+            if (crosshairImage != null)
+            {
+                _crosshairBaseScale = crosshairImage.rectTransform.localScale;
+            }
+
+            EnsureLogicInitialized();
+        }
+
+        private void Start()
+        {
+            EnsureLogicInitialized();
+
+            if (flashlightController != null && flashlightController.Model != null && GameManager.Instance != null && GameManager.Instance.Events != null)
+            {
+                FlashlightModel model = flashlightController.Model;
+                GameManager.Instance.Events.Publish(
+                    new FlashlightChangedEvent(model.IsOn, model.BatteryPercent, model.IsLowBattery, model.IsFlickering));
+            }
+
+            ApplyToViews();
+        }
+
+        private void OnDestroy()
+        {
+            _logic?.Dispose();
+            _logic = null;
+        }
+
+        private void Update()
+        {
+            if (_logic == null)
+            {
+                return;
+            }
+
+            _logic.Tick(Time.unscaledDeltaTime);
+            ApplyToViews();
+        }
+
+        private void EnsureLogicInitialized()
+        {
+            if (_logic == null && GameManager.Instance != null && GameManager.Instance.Events != null)
+            {
+                _logic = new HUDStateLogic(
+                    GameManager.Instance.Events,
+                    staminaHideDelaySeconds,
+                    staminaFadeSpeed,
+                    toastFadeOutSeconds,
+                    batteryBlinkFrequencyHz);
+            }
+        }
+
+        private void ApplyToViews()
+        {
+            if (_logic == null)
+            {
+                return;
+            }
+
+            if (gameplayHudRoot != null && gameplayHudRoot.activeSelf != _logic.IsGameplayHudVisible)
+            {
+                gameplayHudRoot.SetActive(_logic.IsGameplayHudVisible);
+            }
+
+            ApplyCrosshairAndPrompt();
+            ApplyStamina();
+            ApplyBattery();
+            ApplyToast();
+        }
+
+        private void ApplyCrosshairAndPrompt()
+        {
+            if (crosshairImage != null)
+            {
+                bool targeting = _logic.IsTargetingInteractable;
+                if (targeting && interactCrosshairSprite != null)
+                {
+                    crosshairImage.sprite = interactCrosshairSprite;
+                }
+                else if (!targeting && defaultCrosshairSprite != null)
+                {
+                    crosshairImage.sprite = defaultCrosshairSprite;
+                }
+
+                crosshairImage.color = targeting ? interactCrosshairColor : defaultCrosshairColor;
+                crosshairImage.rectTransform.localScale = targeting
+                    ? _crosshairBaseScale * interactCrosshairScale
+                    : _crosshairBaseScale;
+            }
+
+            if (interactionPromptText != null)
+            {
+                bool showPrompt = _logic.IsTargetingInteractable && !string.IsNullOrEmpty(_logic.PromptText);
+                if (interactionPromptText.gameObject.activeSelf != showPrompt)
+                {
+                    interactionPromptText.gameObject.SetActive(showPrompt);
+                }
+
+                if (showPrompt)
+                {
+                    interactionPromptText.text = _logic.PromptText;
+                }
+            }
+        }
+
+        private void ApplyStamina()
+        {
+            if (staminaCanvasGroup != null)
+            {
+                staminaCanvasGroup.alpha = _logic.StaminaAlpha;
+            }
+
+            if (staminaFillImage != null)
+            {
+                staminaFillImage.fillAmount = _logic.StaminaNormalized;
+                staminaFillImage.color = _logic.IsStaminaExhausted ? staminaExhaustedColor : staminaNormalColor;
+            }
+        }
+
+        private void ApplyBattery()
+        {
+            float normalized = _logic.BatteryPercent / 100f;
+            bool warning = _logic.IsBatteryWarningActive;
+            Color activeColor = warning
+                ? (_logic.IsBatteryWarningBlinkOn ? batteryWarningColor : new Color(batteryWarningColor.r, batteryWarningColor.g, batteryWarningColor.b, 0.25f))
+                : batteryNormalColor;
+
+            if (batteryFillImage != null)
+            {
+                batteryFillImage.fillAmount = normalized;
+                batteryFillImage.color = activeColor;
+            }
+
+            if (batteryIconImage != null)
+            {
+                batteryIconImage.color = activeColor;
+            }
+
+            if (batteryPercentText != null)
+            {
+                batteryPercentText.text = Mathf.CeilToInt(_logic.BatteryPercent) + "%";
+                batteryPercentText.color = activeColor;
+            }
+        }
+
+        private void ApplyToast()
+        {
+            if (toastCanvasGroup != null)
+            {
+                toastCanvasGroup.alpha = _logic.ToastAlpha;
+            }
+
+            if (toastText != null)
+            {
+                toastText.text = _logic.ActiveToastMessage;
+            }
+        }
+    }
+}
