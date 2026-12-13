@@ -15,6 +15,7 @@ namespace HorrorGame.Player
         public readonly bool IsSprinting;
         public readonly bool IsMoving;
         public readonly float PlanarSpeed;
+        public readonly float TargetMoveSpeed;
 
         public LocomotionStepResult(
             float localMoveVelocityX,
@@ -26,7 +27,8 @@ namespace HorrorGame.Player
             bool isCrouching,
             bool isSprinting,
             bool isMoving,
-            float planarSpeed)
+            float planarSpeed,
+            float targetMoveSpeed)
         {
             LocalMoveVelocityX = localMoveVelocityX;
             LocalMoveVelocityZ = localMoveVelocityZ;
@@ -38,14 +40,18 @@ namespace HorrorGame.Player
             IsSprinting = isSprinting;
             IsMoving = isMoving;
             PlanarSpeed = planarSpeed;
+            TargetMoveSpeed = targetMoveSpeed;
         }
     }
 
     /// <summary>
-    /// Pure C# first-person locomotion logic: look rotation, normalized movement, sprint stamina, crouch toggle/hold, and ceiling check.
+    /// Pure C# first-person locomotion logic: look rotation, normalized movement, sprint stamina,
+    /// crouch toggle/hold, and continuous ceiling-block protection.
     /// </summary>
     public sealed class PlayerLocomotionLogic
     {
+        private const float HeightTolerance = 0.001f;
+
         private readonly PlayerLocomotionConfig _config;
         private bool _wantsCrouch;
 
@@ -55,10 +61,11 @@ namespace HorrorGame.Player
         public bool IsCrouching { get; private set; }
         public float CurrentHeight { get; private set; }
         public float CurrentCameraY { get; private set; }
+        public bool NeedsCeilingCheck => IsCrouching || CurrentHeight < _config.StandingHeight - HeightTolerance;
         public float MouseSensitivity { get; set; }
         public CrouchInputMode CrouchMode { get; set; }
 
-        public PlayerLocomotionLogic(PlayerLocomotionConfig config = null)
+        public PlayerLocomotionLogic(PlayerLocomotionConfig config = null, EventBus eventBus = null)
         {
             _config = config ?? new PlayerLocomotionConfig();
             MouseSensitivity = _config.MouseSensitivity;
@@ -70,7 +77,8 @@ namespace HorrorGame.Player
                 _config.StaminaDrainPerSecond,
                 _config.StaminaRegenPerSecond,
                 _config.StaminaRegenDelaySeconds,
-                _config.ExhaustedRecoveryNormalized);
+                _config.ExhaustedRecoveryNormalized,
+                eventBus);
         }
 
         public LocomotionStepResult Tick(
@@ -91,12 +99,13 @@ namespace HorrorGame.Player
                     IsCrouching,
                     false,
                     false,
-                    0f);
+                    0f,
+                    _config.WalkSpeed);
             }
 
             // Look rotation
             Yaw += input.LookX * MouseSensitivity;
-            Pitch = Clamp(Pitch - input.LookY * MouseSensitivity, _config.MinPitch, _config.MaxPitch);
+            Pitch = CoreMath.Clamp(Pitch - input.LookY * MouseSensitivity, _config.MinPitch, _config.MaxPitch);
 
             // Crouch intent
             if (CrouchMode == CrouchInputMode.Toggle)
@@ -111,22 +120,23 @@ namespace HorrorGame.Player
                 _wantsCrouch = input.CrouchHeld;
             }
 
-            // Enforce ceiling block: cannot stand up if obstructed overhead
+            // Enforce ceiling block both while crouched and during partial stand-up transitions
+            bool belowStandingHeight = CurrentHeight < _config.StandingHeight - HeightTolerance;
             if (_wantsCrouch)
             {
                 IsCrouching = true;
             }
             else
             {
-                IsCrouching = IsCrouching && isCeilingBlocked;
+                IsCrouching = (IsCrouching || belowStandingHeight) && isCeilingBlocked;
             }
 
             // Smooth height & camera Y interpolation
             float targetHeight = IsCrouching ? _config.CrouchingHeight : _config.StandingHeight;
             float targetCameraY = IsCrouching ? _config.CrouchingCameraY : _config.StandingCameraY;
             float maxDeltaHeight = _config.CrouchTransitionSpeed * Math.Max(0f, deltaTime);
-            CurrentHeight = MoveTowards(CurrentHeight, targetHeight, maxDeltaHeight);
-            CurrentCameraY = MoveTowards(CurrentCameraY, targetCameraY, maxDeltaHeight);
+            CurrentHeight = CoreMath.MoveTowards(CurrentHeight, targetHeight, maxDeltaHeight);
+            CurrentCameraY = CoreMath.MoveTowards(CurrentCameraY, targetCameraY, maxDeltaHeight);
 
             // Normalized planar movement input
             float moveX = input.MoveX;
@@ -162,13 +172,14 @@ namespace HorrorGame.Player
                 IsCrouching,
                 Stamina.IsSprinting,
                 isMoving,
-                planarSpeed);
+                planarSpeed,
+                speed);
         }
 
         public void SetOrientation(float yaw, float pitch)
         {
             Yaw = yaw;
-            Pitch = Clamp(pitch, _config.MinPitch, _config.MaxPitch);
+            Pitch = CoreMath.Clamp(pitch, _config.MinPitch, _config.MaxPitch);
         }
 
         public void SetCrouchImmediate(bool crouching)
@@ -177,22 +188,6 @@ namespace HorrorGame.Player
             IsCrouching = crouching;
             CurrentHeight = crouching ? _config.CrouchingHeight : _config.StandingHeight;
             CurrentCameraY = crouching ? _config.CrouchingCameraY : _config.StandingCameraY;
-        }
-
-        private static float Clamp(float value, float min, float max)
-        {
-            if (value < min) return min;
-            if (value > max) return max;
-            return value;
-        }
-
-        private static float MoveTowards(float current, float target, float maxDelta)
-        {
-            if (Math.Abs(target - current) <= maxDelta)
-            {
-                return target;
-            }
-            return current + Math.Sign(target - current) * maxDelta;
         }
     }
 }

@@ -17,6 +17,7 @@ namespace HorrorGame.Player
         public float CrouchAmplitudeY { get; set; } = 0.025f;
         public float CrouchAmplitudeX { get; set; } = 0.015f;
 
+        public float MinSpeedThreshold { get; set; } = 0.1f;
         public float ResetSpeed { get; set; } = 8.0f;
     }
 
@@ -37,12 +38,14 @@ namespace HorrorGame.Player
     }
 
     /// <summary>
-    /// Pure C# head-bob oscillator that adapts to walk/sprint/crouch and triggers footsteps at the bottom of each stride.
+    /// Pure C# head-bob oscillator scaled by actual planar speed and movement posture.
+    /// Wraps phase over 4*PI so Cos(phase * 0.5) stays continuous across both left and right strides.
     /// </summary>
     public sealed class HeadBobLogic
     {
-        private const float TwoPi = (float)(Math.PI * 2.0);
-        private const float StepPhaseThreshold = (float)(Math.PI * 1.5);
+        private const float FourPi = (float)(Math.PI * 4.0);
+        private const float FirstStepPhase = (float)(Math.PI * 1.5);
+        private const float SecondStepPhase = (float)(Math.PI * 3.5);
 
         private readonly HeadBobConfig _config;
         private readonly EventBus _eventBus;
@@ -50,7 +53,8 @@ namespace HorrorGame.Player
         private float _phase;
         private float _currentX;
         private float _currentY;
-        private bool _stepFiredInCycle;
+        private bool _firstStepFired;
+        private bool _secondStepFired;
 
         public HeadBobLogic(HeadBobConfig config = null, EventBus eventBus = null)
         {
@@ -60,7 +64,8 @@ namespace HorrorGame.Player
 
         public HeadBobStepResult Tick(
             float deltaTime,
-            bool isMoving,
+            float actualPlanarSpeed,
+            float referenceSpeed,
             bool isGrounded,
             bool isSprinting,
             bool isCrouching,
@@ -72,13 +77,14 @@ namespace HorrorGame.Player
                 return new HeadBobStepResult(_currentX, _currentY, false, surface);
             }
 
-            if (currentMode != PlayerMode.Exploring || !isMoving || !isGrounded)
+            if (currentMode != PlayerMode.Exploring || !isGrounded || actualPlanarSpeed < _config.MinSpeedThreshold)
             {
                 float maxDelta = _config.ResetSpeed * deltaTime;
-                _currentX = MoveTowards(_currentX, 0f, maxDelta);
-                _currentY = MoveTowards(_currentY, 0f, maxDelta);
+                _currentX = CoreMath.MoveTowards(_currentX, 0f, maxDelta);
+                _currentY = CoreMath.MoveTowards(_currentY, 0f, maxDelta);
                 _phase = 0f;
-                _stepFiredInCycle = false;
+                _firstStepFired = false;
+                _secondStepFired = false;
                 return new HeadBobStepResult(_currentX, _currentY, false, surface);
             }
 
@@ -105,27 +111,38 @@ namespace HorrorGame.Player
                 ampX = _config.WalkAmplitudeX;
             }
 
-            _phase += deltaTime * frequency;
+            float speedFactor = referenceSpeed > 0.001f
+                ? CoreMath.Clamp(actualPlanarSpeed / referenceSpeed, 0.25f, 1.25f)
+                : 1f;
+
+            _phase += deltaTime * frequency * speedFactor;
 
             bool stepTriggered = false;
-            while (_phase >= TwoPi)
+            while (_phase >= FourPi)
             {
-                if (!_stepFiredInCycle)
+                if (!_firstStepFired || !_secondStepFired)
                 {
                     stepTriggered = true;
                 }
-                _phase -= TwoPi;
-                _stepFiredInCycle = false;
+                _phase -= FourPi;
+                _firstStepFired = false;
+                _secondStepFired = false;
             }
 
-            if (!_stepFiredInCycle && _phase >= StepPhaseThreshold)
+            if (!_firstStepFired && _phase >= FirstStepPhase)
             {
                 stepTriggered = true;
-                _stepFiredInCycle = true;
+                _firstStepFired = true;
             }
 
-            _currentY = (float)Math.Sin(_phase) * ampY;
-            _currentX = (float)Math.Cos(_phase * 0.5f) * ampX;
+            if (!_secondStepFired && _phase >= SecondStepPhase)
+            {
+                stepTriggered = true;
+                _secondStepFired = true;
+            }
+
+            _currentY = (float)Math.Sin(_phase) * ampY * speedFactor;
+            _currentX = (float)Math.Cos(_phase * 0.5f) * ampX * speedFactor;
 
             if (stepTriggered)
             {
@@ -133,15 +150,6 @@ namespace HorrorGame.Player
             }
 
             return new HeadBobStepResult(_currentX, _currentY, stepTriggered, surface);
-        }
-
-        private static float MoveTowards(float current, float target, float maxDelta)
-        {
-            if (Math.Abs(target - current) <= maxDelta)
-            {
-                return target;
-            }
-            return current + Math.Sign(target - current) * maxDelta;
         }
     }
 }

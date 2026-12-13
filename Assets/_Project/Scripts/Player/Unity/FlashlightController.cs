@@ -62,12 +62,18 @@ namespace HorrorGame.Player
 
         private void OnEnable()
         {
-            SaveManager.Instance?.Register(Model);
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.Register(Model);
+            }
         }
 
         private void OnDisable()
         {
-            SaveManager.Instance?.Unregister(Model);
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.Unregister(Model);
+            }
         }
 
         private void Update()
@@ -86,12 +92,21 @@ namespace HorrorGame.Player
             {
                 if (Model.TryToggle(currentMode))
                 {
-                    AudioManager.Instance?.PlaySfx2D(toggleSfx);
+                    if (AudioManager.Instance != null)
+                    {
+                        AudioManager.Instance.PlaySfx2D(toggleSfx);
+                    }
                 }
                 else if (Model.BatteryPercent <= 0f)
                 {
-                    AudioManager.Instance?.PlaySfx2D(emptyClickSfx != null ? emptyClickSfx : toggleSfx, 0.7f, 0.85f);
-                    GameManager.Instance?.Events?.Publish(new ToastNotificationEvent("Đèn pin đã hết pin."));
+                    if (AudioManager.Instance != null)
+                    {
+                        AudioManager.Instance.PlaySfx2D(emptyClickSfx != null ? emptyClickSfx : toggleSfx, 0.7f, 0.85f);
+                    }
+                    if (GameManager.Instance != null && GameManager.Instance.Events != null)
+                    {
+                        GameManager.Instance.Events.Publish(new ToastNotificationEvent("Đèn pin đã hết pin."));
+                    }
                 }
             }
 
@@ -110,7 +125,10 @@ namespace HorrorGame.Player
             bool recharged = Model.TryRecharge(charge);
             if (recharged)
             {
-                AudioManager.Instance?.PlaySfx2D(rechargeSfx);
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.PlaySfx2D(rechargeSfx);
+                }
                 ApplyLightState();
             }
             return recharged;

@@ -7,70 +7,36 @@ namespace HorrorGame.Core
     /// </summary>
     public sealed class AudioVolumeSettings
     {
-        private float _master = 1f;
-        private float _sfx = 1f;
-        private float _ambient = 1f;
+        private readonly float[] _volumes = { 1f, 1f, 1f };
 
         public float GetVolume(AudioChannel channel)
         {
-            switch (channel)
-            {
-                case AudioChannel.Master:
-                    return _master;
-                case AudioChannel.SFX:
-                    return _sfx;
-                case AudioChannel.Ambient:
-                    return _ambient;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(channel), channel, null);
-            }
+            int index = ToIndex(channel);
+            return _volumes[index];
         }
 
         public void SetVolume(AudioChannel channel, float value)
         {
-            float clamped = Clamp01(value);
-            switch (channel)
-            {
-                case AudioChannel.Master:
-                    _master = clamped;
-                    break;
-                case AudioChannel.SFX:
-                    _sfx = clamped;
-                    break;
-                case AudioChannel.Ambient:
-                    _ambient = clamped;
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(channel), channel, null);
-            }
+            int index = ToIndex(channel);
+            _volumes[index] = CoreMath.Clamp01(value);
         }
 
         public float GetEffectiveVolume(AudioChannel channel)
         {
-            switch (channel)
-            {
-                case AudioChannel.Master:
-                    return _master;
-                case AudioChannel.SFX:
-                    return _master * _sfx;
-                case AudioChannel.Ambient:
-                    return _master * _ambient;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(channel), channel, null);
-            }
+            int index = ToIndex(channel);
+            return channel == AudioChannel.Master
+                ? _volumes[index]
+                : _volumes[(int)AudioChannel.Master] * _volumes[index];
         }
 
-        private static float Clamp01(float value)
+        private static int ToIndex(AudioChannel channel)
         {
-            if (value < 0f)
+            int index = (int)channel;
+            if (index < 0 || index >= 3)
             {
-                return 0f;
+                throw new ArgumentOutOfRangeException(nameof(channel), channel, null);
             }
-            if (value > 1f)
-            {
-                return 1f;
-            }
-            return value;
+            return index;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HorrorGame.Core;
 using HorrorGame.Player;
 using HorrorGame.Tests.Fakes;
@@ -10,41 +11,57 @@ namespace HorrorGame.Tests.Player
         [Fact]
         public void Stamina_DrainsWhileSprintingAndWaitsOneSecondBeforeRegenerating()
         {
+            var bus = new EventBus();
+            var staminaEvents = new List<StaminaChangedEvent>();
+            bus.Subscribe<StaminaChangedEvent>(e => staminaEvents.Add(e));
+
             var stamina = new StaminaModel(
                 maxStamina: 100f,
                 drainPerSecond: 25f,
                 regenPerSecond: 20f,
                 regenDelaySeconds: 1.0f,
-                exhaustedRecoveryNormalized: 0.2f);
+                exhaustedRecoveryNormalized: 0.2f,
+                eventBus: bus);
 
             stamina.Tick(deltaTime: 2.0f, wantsToSprint: true);
             Assert.Equal(50f, stamina.CurrentStamina, 3);
             Assert.True(stamina.IsSprinting);
+            Assert.Single(staminaEvents);
+            Assert.Equal(0.5f, staminaEvents[0].Normalized, 3);
 
-            // Within the 1.0s delay, stamina should not regenerate yet.
+            // Within the 1.0s delay, stamina should not regenerate yet and no duplicate event fires.
             stamina.Tick(deltaTime: 0.9f, wantsToSprint: false);
             Assert.Equal(50f, stamina.CurrentStamina, 3);
+            Assert.Single(staminaEvents);
 
             // Crossing the 1.0s delay starts regeneration with remaining time (0.1s wait + 0.5s regen = +10).
             stamina.Tick(deltaTime: 0.6f, wantsToSprint: false);
             Assert.Equal(60f, stamina.CurrentStamina, 3);
+            Assert.Equal(2, staminaEvents.Count);
+            Assert.Equal(0.6f, staminaEvents[1].Normalized, 3);
         }
 
         [Fact]
         public void Stamina_ExhaustedBlocksSprintingUntilRecoveredToTwentyPercent()
         {
+            var bus = new EventBus();
+            var events = new List<StaminaChangedEvent>();
+            bus.Subscribe<StaminaChangedEvent>(e => events.Add(e));
+
             var stamina = new StaminaModel(
                 maxStamina: 100f,
                 drainPerSecond: 50f,
                 regenPerSecond: 20f,
                 regenDelaySeconds: 1.0f,
-                exhaustedRecoveryNormalized: 0.2f);
+                exhaustedRecoveryNormalized: 0.2f,
+                eventBus: bus);
 
             // Drain completely to trigger exhausted state.
             stamina.Tick(deltaTime: 2.0f, wantsToSprint: true);
             Assert.Equal(0f, stamina.CurrentStamina, 3);
             Assert.True(stamina.IsExhausted);
             Assert.False(stamina.IsSprinting);
+            Assert.True(events[events.Count - 1].IsExhausted);
 
             // Even if player keeps holding Shift, exhausted prevents sprinting and allows recovery after delay.
             stamina.Tick(deltaTime: 1.0f, wantsToSprint: true); // delay finishes
@@ -57,6 +74,7 @@ namespace HorrorGame.Tests.Player
             stamina.Tick(deltaTime: 0.5f, wantsToSprint: false);
             Assert.Equal(20f, stamina.CurrentStamina, 3);
             Assert.False(stamina.IsExhausted);
+            Assert.False(events[events.Count - 1].IsExhausted);
 
             // Player can sprint again now.
             stamina.Tick(deltaTime: 0.2f, wantsToSprint: true);
@@ -65,7 +83,7 @@ namespace HorrorGame.Tests.Player
         }
 
         [Fact]
-        public void Locomotion_CrouchToggleAndCeilingCheckBlocksStandingUp()
+        public void Locomotion_CrouchToggleAndCeilingCheckBlocksStandingUpEvenMidStandTransition()
         {
             var config = new PlayerLocomotionConfig
             {
@@ -77,15 +95,15 @@ namespace HorrorGame.Tests.Player
                 CrouchingHeight = 1.0f,
                 StandingCameraY = 1.6f,
                 CrouchingCameraY = 0.9f,
-                CrouchTransitionSpeed = 10f
+                CrouchTransitionSpeed = 2.0f
             };
             var logic = new PlayerLocomotionLogic(config);
             var input = new FakePlayerInput { CrouchPressedThisFrame = true };
 
-            // Press Ctrl once -> crouch toggled on.
-            var step1 = logic.Tick(input, 0.5f, PlayerMode.Exploring, isCeilingBlocked: false);
+            // Press Ctrl once -> fully crouched.
+            var step1 = logic.Tick(input, 1.0f, PlayerMode.Exploring, isCeilingBlocked: false);
             Assert.True(step1.IsCrouching);
-            Assert.True(step1.CurrentHeight < config.StandingHeight);
+            Assert.Equal(config.CrouchingHeight, step1.CurrentHeight, 2);
 
             // Press Ctrl again while under a low ceiling -> must stay crouched.
             input.CrouchPressedThisFrame = true;
@@ -93,8 +111,18 @@ namespace HorrorGame.Tests.Player
             Assert.True(stepBlocked.IsCrouching);
             Assert.Equal(config.CrouchingHeight, stepBlocked.CurrentHeight, 2);
 
-            // Ceiling clears -> player automatically stands back up without pressing Ctrl again.
+            // Begin standing up partially (0.1s -> height moves from 1.0 to 1.2 < 1.8).
             input.ClearFrameButtons();
+            var midStand = logic.Tick(input, 0.1f, PlayerMode.Exploring, isCeilingBlocked: false);
+            Assert.False(midStand.IsCrouching);
+            Assert.Equal(1.2f, midStand.CurrentHeight, 2);
+
+            // Walk back under a low obstacle mid-transition -> must re-engage crouch instead of clipping upward.
+            var reblocked = logic.Tick(input, 0.2f, PlayerMode.Exploring, isCeilingBlocked: true);
+            Assert.True(reblocked.IsCrouching);
+            Assert.Equal(config.CrouchingHeight, reblocked.CurrentHeight, 2);
+
+            // Ceiling clears -> player stands back up cleanly.
             var stepClear = logic.Tick(input, 1.0f, PlayerMode.Exploring, isCeilingBlocked: false);
             Assert.False(stepClear.IsCrouching);
             Assert.Equal(config.StandingHeight, stepClear.CurrentHeight, 2);

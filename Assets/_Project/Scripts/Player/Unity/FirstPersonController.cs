@@ -4,8 +4,8 @@ using UnityEngine;
 namespace HorrorGame.Player
 {
     /// <summary>
-    /// Thin Unity MonoBehaviour adapter bridging CharacterController, ceiling SphereCast,
-    /// PlayerLocomotionLogic, EventBus stamina notifications, and SaveManager pose persistence.
+    /// Thin Unity MonoBehaviour adapter bridging CharacterController, ceiling OverlapCapsule check,
+    /// PlayerLocomotionLogic, and SaveManager pose persistence.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class FirstPersonController : MonoBehaviour
@@ -49,24 +49,24 @@ namespace HorrorGame.Player
         [Header("Persistence")]
         [SerializeField] private string saveUniqueId = "player_pose";
 
+        private readonly Collider[] _ceilingOverlapBuffer = new Collider[8];
+
         private CharacterController _characterController;
         private IPlayerInput _input;
         private PlayerLocomotionLogic _locomotion;
         private PlayerPoseSaveable _poseSaveable;
         private float _verticalVelocity;
-        private float _lastPublishedStamina = -1f;
-        private bool _lastPublishedExhausted;
 
         public PlayerLocomotionLogic Locomotion => _locomotion;
         public FlashlightController FlashlightController => flashlightController;
         public Camera PlayerCamera => playerCamera;
         public IPlayerInput Input => _input;
 
-        public bool IsMoving { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsCrouching => _locomotion != null && _locomotion.IsCrouching;
         public bool IsGrounded => _characterController != null && _characterController.isGrounded;
-        public float BaseCameraY => _locomotion != null ? _locomotion.CurrentCameraY : standingCameraY;
+        public float ActualPlanarSpeed { get; private set; }
+        public float TargetMoveSpeed { get; private set; }
 
         private void Awake()
         {
@@ -105,8 +105,10 @@ namespace HorrorGame.Player
                 MaxPitch = maxPitch
             };
 
-            _locomotion = new PlayerLocomotionLogic(config);
+            EventBus eventBus = GameManager.Instance != null ? GameManager.Instance.Events : null;
+            _locomotion = new PlayerLocomotionLogic(config, eventBus);
             _locomotion.SetOrientation(transform.eulerAngles.y, 0f);
+            TargetMoveSpeed = walkSpeed;
 
             _poseSaveable = new PlayerPoseSaveable(_locomotion, saveUniqueId, ApplyRestoredPose);
             SyncSaveablePosition();
@@ -115,12 +117,18 @@ namespace HorrorGame.Player
 
         private void OnEnable()
         {
-            SaveManager.Instance?.Register(_poseSaveable);
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.Register(_poseSaveable);
+            }
         }
 
         private void OnDisable()
         {
-            SaveManager.Instance?.Unregister(_poseSaveable);
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.Unregister(_poseSaveable);
+            }
         }
 
         private void Update()
@@ -134,19 +142,11 @@ namespace HorrorGame.Player
                 ? GameManager.Instance.CurrentMode
                 : PlayerMode.Exploring;
 
-            // Allow ESC to toggle pause only when Exploring or already Paused.
-            if (_input.PauseOrBackPressedThisFrame &&
-                (currentMode == PlayerMode.Exploring || currentMode == PlayerMode.Paused))
-            {
-                GameManager.Instance?.TogglePause();
-                currentMode = GameManager.Instance != null ? GameManager.Instance.CurrentMode : currentMode;
-            }
-
-            bool isCeilingBlocked = _locomotion.IsCrouching && CheckCeilingBlocked();
+            bool isCeilingBlocked = _locomotion.NeedsCeilingCheck && CheckCeilingBlocked();
             LocomotionStepResult step = _locomotion.Tick(_input, Time.deltaTime, currentMode, isCeilingBlocked);
 
-            IsMoving = step.IsMoving;
             IsSprinting = step.IsSprinting;
+            TargetMoveSpeed = step.TargetMoveSpeed;
 
             if (currentMode == PlayerMode.Exploring)
             {
@@ -169,10 +169,15 @@ namespace HorrorGame.Player
 
                 Vector3 motion = (planarWorldVelocity + Vector3.up * _verticalVelocity) * Time.deltaTime;
                 _characterController.Move(motion);
+
+                Vector3 actualVel = _characterController.velocity;
+                ActualPlanarSpeed = new Vector2(actualVel.x, actualVel.z).magnitude;
                 SyncSaveablePosition();
             }
-
-            PublishStaminaIfChanged();
+            else
+            {
+                ActualPlanarSpeed = 0f;
+            }
         }
 
         public void SetMouseSensitivity(float sensitivity)
@@ -228,22 +233,31 @@ namespace HorrorGame.Player
 
         private bool CheckCeilingBlocked()
         {
-            float castRadius = Mathf.Max(0.05f, _characterController.radius * 0.9f);
-            float neededClearance = standingHeight - _characterController.height + ceilingCheckPadding;
-            if (neededClearance <= 0.001f)
-            {
-                return false;
-            }
+            float radius = Mathf.Max(0.05f, _characterController.radius * 0.9f);
+            float bottomY = Mathf.Max(radius, crouchingHeight - radius);
+            float topY = Mathf.Max(bottomY + 0.01f, standingHeight - radius + ceilingCheckPadding);
 
-            Vector3 origin = transform.position + Vector3.up * Mathf.Max(castRadius, _characterController.height - castRadius);
-            return Physics.SphereCast(
-                origin,
-                castRadius,
-                Vector3.up,
-                out _,
-                neededClearance,
+            Vector3 point0 = transform.position + Vector3.up * bottomY;
+            Vector3 point1 = transform.position + Vector3.up * topY;
+
+            int hitCount = Physics.OverlapCapsuleNonAlloc(
+                point0,
+                point1,
+                radius,
+                _ceilingOverlapBuffer,
                 ceilingMask,
                 QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider hit = _ceilingOverlapBuffer[i];
+                if (hit != null && !hit.transform.IsChildOf(transform))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void ApplyHeightAndCamera(float height, float cameraY)
@@ -286,25 +300,8 @@ namespace HorrorGame.Player
             }
             ApplyHeightAndCamera(_locomotion.CurrentHeight, _locomotion.CurrentCameraY);
             _verticalVelocity = 0f;
+            ActualPlanarSpeed = 0f;
             _characterController.enabled = true;
-        }
-
-        private void PublishStaminaIfChanged()
-        {
-            if (GameManager.Instance == null || GameManager.Instance.Events == null)
-            {
-                return;
-            }
-
-            StaminaModel stamina = _locomotion.Stamina;
-            if (Mathf.Abs(stamina.CurrentStamina - _lastPublishedStamina) > 0.05f ||
-                stamina.IsExhausted != _lastPublishedExhausted)
-            {
-                _lastPublishedStamina = stamina.CurrentStamina;
-                _lastPublishedExhausted = stamina.IsExhausted;
-                GameManager.Instance.Events.Publish(
-                    new StaminaChangedEvent(stamina.CurrentStamina, stamina.MaxStamina, stamina.IsExhausted));
-            }
         }
     }
 }

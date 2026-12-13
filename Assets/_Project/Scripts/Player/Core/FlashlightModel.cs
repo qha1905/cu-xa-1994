@@ -34,8 +34,8 @@ namespace HorrorGame.Player
             _eventBus = eventBus;
             UniqueId = string.IsNullOrWhiteSpace(uniqueId) ? "player_flashlight" : uniqueId;
             DrainPerSecond = Math.Max(0f, drainPerSecond);
-            LowBatteryThreshold = Clamp(lowBatteryThreshold, 0f, MaxBatteryPercent);
-            BatteryPercent = Clamp(initialBatteryPercent, 0f, MaxBatteryPercent);
+            LowBatteryThreshold = CoreMath.Clamp(lowBatteryThreshold, 0f, MaxBatteryPercent);
+            BatteryPercent = CoreMath.Clamp(initialBatteryPercent, 0f, MaxBatteryPercent);
             IsOn = false;
             CurrentIntensityMultiplier = 0f;
         }
@@ -78,7 +78,7 @@ namespace HorrorGame.Player
             }
 
             float previousBattery = BatteryPercent;
-            BatteryPercent = Clamp(BatteryPercent - DrainPerSecond * deltaTime, 0f, MaxBatteryPercent);
+            BatteryPercent = CoreMath.Clamp(BatteryPercent - DrainPerSecond * deltaTime, 0f, MaxBatteryPercent);
 
             if (BatteryPercent <= 0f)
             {
@@ -109,7 +109,7 @@ namespace HorrorGame.Player
                 return false;
             }
 
-            BatteryPercent = Clamp(BatteryPercent + amount, 0f, MaxBatteryPercent);
+            BatteryPercent = CoreMath.Clamp(BatteryPercent + amount, 0f, MaxBatteryPercent);
             UpdateIntensityMultiplier();
             PublishState();
             return true;
@@ -117,7 +117,7 @@ namespace HorrorGame.Player
 
         public void SetBatteryPercent(float percent)
         {
-            BatteryPercent = Clamp(percent, 0f, MaxBatteryPercent);
+            BatteryPercent = CoreMath.Clamp(percent, 0f, MaxBatteryPercent);
             if (BatteryPercent <= 0f)
             {
                 IsOn = false;
@@ -139,7 +139,7 @@ namespace HorrorGame.Player
         public void RestoreStateJson(string stateJson)
         {
             Dictionary<string, object> data = SimpleJson.DeserializeObject(stateJson);
-            BatteryPercent = Clamp(SimpleJson.GetFloat(data, "batteryPercent", MaxBatteryPercent), 0f, MaxBatteryPercent);
+            BatteryPercent = CoreMath.Clamp(SimpleJson.GetFloat(data, "batteryPercent", MaxBatteryPercent), 0f, MaxBatteryPercent);
             bool savedOn = SimpleJson.GetBool(data, "isOn", false);
             IsOn = savedOn && BatteryPercent > 0f;
             _flickerClock = 0f;
@@ -176,13 +176,6 @@ namespace HorrorGame.Player
         private void PublishState()
         {
             _eventBus?.Publish(new FlashlightChangedEvent(IsOn, BatteryPercent, IsLowBattery, IsFlickering));
-        }
-
-        private static float Clamp(float value, float min, float max)
-        {
-            if (value < min) return min;
-            if (value > max) return max;
-            return value;
         }
     }
 }

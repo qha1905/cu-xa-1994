@@ -5,20 +5,27 @@ using UnityEngine;
 namespace HorrorGame.Core
 {
     /// <summary>
-    /// Centralized audio manager with 3 volume channels (Master, SFX, Ambient), 2D SFX playback,
-    /// pooled 3D spatial AudioSources, and dual-source ambient crossfading.
+    /// Centralized audio manager with 3 volume channels (Master, SFX, Ambient),
+    /// pooled 2D SFX playback (so overlapping pitches never interfere),
+    /// pooled 3D spatial AudioSources, and click-free dual-source ambient crossfading.
     /// </summary>
     [DefaultExecutionOrder(-90)]
     public sealed class AudioManager : MonoBehaviour
     {
         public static AudioManager Instance { get; private set; }
 
-        private const string MasterPrefKey = "HorrorGame_Volume_Master";
-        private const string SfxPrefKey = "HorrorGame_Volume_SFX";
-        private const string AmbientPrefKey = "HorrorGame_Volume_Ambient";
+        private static readonly string[] VolumePrefKeys =
+        {
+            "HorrorGame_Volume_Master",
+            "HorrorGame_Volume_SFX",
+            "HorrorGame_Volume_Ambient"
+        };
 
         [Header("Lifecycle")]
         [SerializeField] private bool dontDestroyOnLoad = true;
+
+        [Header("2D SFX Pool")]
+        [SerializeField] private int sfx2DPoolSize = 4;
 
         [Header("3D Spatial SFX Pool")]
         [SerializeField] private int initial3DPoolSize = 12;
@@ -32,15 +39,18 @@ namespace HorrorGame.Core
 
         public AudioVolumeSettings VolumeSettings { get; private set; }
 
-        private AudioSource _sfx2DSource;
-        private AudioSource _ambientSourceA;
-        private AudioSource _ambientSourceB;
-        private bool _usingAmbientA = true;
-        private float _activeAmbientTargetWeight = 1f;
-        private Coroutine _ambientFadeCoroutine;
+        private readonly List<AudioSource> _sfx2DPool = new List<AudioSource>();
+        private int _next2DStealIndex;
 
         private readonly List<AudioSource> _spatialPool = new List<AudioSource>();
-        private int _nextStealIndex;
+        private int _next3DStealIndex;
+
+        private AudioSource _ambientSourceA;
+        private AudioSource _ambientSourceB;
+        private float _ambientAWeight;
+        private float _ambientBWeight;
+        private bool _usingAmbientA = true;
+        private Coroutine _ambientFadeCoroutine;
 
         private void Awake()
         {
@@ -85,20 +95,28 @@ namespace HorrorGame.Core
         public void SetVolume(AudioChannel channel, float value)
         {
             VolumeSettings.SetVolume(channel, value);
-            SaveVolumeToPrefs(channel, VolumeSettings.GetVolume(channel));
-            RefreshAmbientVolumes();
+            PlayerPrefs.SetFloat(VolumePrefKeys[(int)channel], VolumeSettings.GetVolume(channel));
+            PlayerPrefs.Save();
+            ApplyAmbientWeights();
         }
 
         public void PlaySfx2D(AudioClip clip, float volumeScale = 1f, float pitch = 1f)
         {
-            if (clip == null || _sfx2DSource == null)
+            if (clip == null)
             {
                 return;
             }
 
-            _sfx2DSource.pitch = Mathf.Clamp(pitch, 0.25f, 3f);
-            float effective = VolumeSettings.GetEffectiveVolume(AudioChannel.SFX) * Mathf.Clamp01(volumeScale);
-            _sfx2DSource.PlayOneShot(clip, effective);
+            AudioSource source = Acquire2DSource();
+            if (source == null)
+            {
+                return;
+            }
+
+            source.clip = clip;
+            source.pitch = Mathf.Clamp(pitch, 0.25f, 3f);
+            source.volume = VolumeSettings.GetEffectiveVolume(AudioChannel.SFX) * Mathf.Clamp01(volumeScale);
+            source.Play();
         }
 
         public void PlaySfx3D(
@@ -137,7 +155,7 @@ namespace HorrorGame.Core
             }
 
             AudioSource active = _usingAmbientA ? _ambientSourceA : _ambientSourceB;
-            if (active != null && active.isPlaying && active.clip == clip)
+            if (active != null && active.isPlaying && active.clip == clip && _ambientFadeCoroutine == null)
             {
                 return;
             }
@@ -162,12 +180,17 @@ namespace HorrorGame.Core
 
         private void InitializeSources()
         {
-            _sfx2DSource = CreateChildAudioSource("SFX_2D", spatialBlend: 0f, loop: false);
+            int count2D = Mathf.Max(1, sfx2DPoolSize);
+            for (int i = 0; i < count2D; i++)
+            {
+                _sfx2DPool.Add(CreateChildAudioSource("SFX_2D_" + i, spatialBlend: 0f, loop: false));
+            }
+
             _ambientSourceA = CreateChildAudioSource("Ambient_A", spatialBlend: 0f, loop: true);
             _ambientSourceB = CreateChildAudioSource("Ambient_B", spatialBlend: 0f, loop: true);
 
-            int count = Mathf.Max(1, initial3DPoolSize);
-            for (int i = 0; i < count; i++)
+            int count3D = Mathf.Max(1, initial3DPoolSize);
+            for (int i = 0; i < count3D; i++)
             {
                 _spatialPool.Add(CreateSpatialAudioSource(i));
             }
@@ -193,6 +216,27 @@ namespace HorrorGame.Core
             return source;
         }
 
+        private AudioSource Acquire2DSource()
+        {
+            for (int i = 0; i < _sfx2DPool.Count; i++)
+            {
+                if (!_sfx2DPool[i].isPlaying)
+                {
+                    return _sfx2DPool[i];
+                }
+            }
+
+            if (_sfx2DPool.Count == 0)
+            {
+                return null;
+            }
+
+            AudioSource stolen = _sfx2DPool[_next2DStealIndex % _sfx2DPool.Count];
+            _next2DStealIndex = (_next2DStealIndex + 1) % _sfx2DPool.Count;
+            stolen.Stop();
+            return stolen;
+        }
+
         private AudioSource AcquireSpatialSource()
         {
             for (int i = 0; i < _spatialPool.Count; i++)
@@ -215,30 +259,30 @@ namespace HorrorGame.Core
                 return null;
             }
 
-            AudioSource stolen = _spatialPool[_nextStealIndex % _spatialPool.Count];
-            _nextStealIndex = (_nextStealIndex + 1) % _spatialPool.Count;
+            AudioSource stolen = _spatialPool[_next3DStealIndex % _spatialPool.Count];
+            _next3DStealIndex = (_next3DStealIndex + 1) % _spatialPool.Count;
             stolen.Stop();
             return stolen;
         }
 
         private IEnumerator CrossfadeAmbientRoutine(AudioClip nextClip, float duration)
         {
-            AudioSource outgoing = _usingAmbientA ? _ambientSourceA : _ambientSourceB;
-            AudioSource incoming = _usingAmbientA ? _ambientSourceB : _ambientSourceA;
-            _usingAmbientA = !_usingAmbientA;
+            // Keep the louder currently-playing track as outgoing so interrupting a fade mid-way never jumps volume.
+            bool outgoingIsA = _ambientAWeight >= _ambientBWeight;
+            AudioSource outgoing = outgoingIsA ? _ambientSourceA : _ambientSourceB;
+            AudioSource incoming = outgoingIsA ? _ambientSourceB : _ambientSourceA;
+            float startOutgoingWeight = outgoingIsA ? _ambientAWeight : _ambientBWeight;
+
+            _usingAmbientA = !outgoingIsA;
 
             incoming.clip = nextClip;
             incoming.volume = 0f;
             incoming.Play();
 
-            float startOutgoingWeight = outgoing.isPlaying ? _activeAmbientTargetWeight : 0f;
-            _activeAmbientTargetWeight = 1f;
-
             if (duration <= 0.001f)
             {
                 outgoing.Stop();
-                outgoing.volume = 0f;
-                incoming.volume = VolumeSettings.GetEffectiveVolume(AudioChannel.Ambient);
+                SetAmbientWeights(outgoingIsA ? 0f : 1f, outgoingIsA ? 1f : 0f);
                 _ambientFadeCoroutine = null;
                 yield break;
             }
@@ -248,30 +292,27 @@ namespace HorrorGame.Core
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
-                float effectiveAmbient = VolumeSettings.GetEffectiveVolume(AudioChannel.Ambient);
-                incoming.volume = effectiveAmbient * t;
-                outgoing.volume = effectiveAmbient * startOutgoingWeight * (1f - t);
+                float outWeight = startOutgoingWeight * (1f - t);
+                float inWeight = t;
+                SetAmbientWeights(outgoingIsA ? outWeight : inWeight, outgoingIsA ? inWeight : outWeight);
                 yield return null;
             }
 
             outgoing.Stop();
-            outgoing.volume = 0f;
-            incoming.volume = VolumeSettings.GetEffectiveVolume(AudioChannel.Ambient);
+            SetAmbientWeights(outgoingIsA ? 0f : 1f, outgoingIsA ? 1f : 0f);
             _ambientFadeCoroutine = null;
         }
 
         private IEnumerator FadeOutAmbientRoutine(float duration)
         {
-            AudioSource active = _usingAmbientA ? _ambientSourceA : _ambientSourceB;
-            AudioSource inactive = _usingAmbientA ? _ambientSourceB : _ambientSourceA;
-            inactive.Stop();
-            inactive.volume = 0f;
+            float startA = _ambientAWeight;
+            float startB = _ambientBWeight;
 
-            if (!active.isPlaying || duration <= 0.001f)
+            if (duration <= 0.001f || (startA <= 0.001f && startB <= 0.001f))
             {
-                active.Stop();
-                active.volume = 0f;
-                _activeAmbientTargetWeight = 0f;
+                _ambientSourceA.Stop();
+                _ambientSourceB.Stop();
+                SetAmbientWeights(0f, 0f);
                 _ambientFadeCoroutine = null;
                 yield break;
             }
@@ -281,52 +322,41 @@ namespace HorrorGame.Core
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = 1f - Mathf.Clamp01(elapsed / duration);
-                active.volume = VolumeSettings.GetEffectiveVolume(AudioChannel.Ambient) * t;
+                SetAmbientWeights(startA * t, startB * t);
                 yield return null;
             }
 
-            active.Stop();
-            active.volume = 0f;
-            _activeAmbientTargetWeight = 0f;
+            _ambientSourceA.Stop();
+            _ambientSourceB.Stop();
+            SetAmbientWeights(0f, 0f);
             _ambientFadeCoroutine = null;
         }
 
-        private void RefreshAmbientVolumes()
+        private void SetAmbientWeights(float weightA, float weightB)
         {
-            if (_ambientFadeCoroutine != null)
-            {
-                return;
-            }
+            _ambientAWeight = Mathf.Clamp01(weightA);
+            _ambientBWeight = Mathf.Clamp01(weightB);
+            ApplyAmbientWeights();
+        }
 
-            AudioSource active = _usingAmbientA ? _ambientSourceA : _ambientSourceB;
-            if (active != null && active.isPlaying)
+        private void ApplyAmbientWeights()
+        {
+            float effectiveAmbient = VolumeSettings.GetEffectiveVolume(AudioChannel.Ambient);
+            if (_ambientSourceA != null)
             {
-                active.volume = VolumeSettings.GetEffectiveVolume(AudioChannel.Ambient) * _activeAmbientTargetWeight;
+                _ambientSourceA.volume = effectiveAmbient * _ambientAWeight;
+            }
+            if (_ambientSourceB != null)
+            {
+                _ambientSourceB.volume = effectiveAmbient * _ambientBWeight;
             }
         }
 
         private void LoadSavedVolumes()
         {
-            VolumeSettings.SetVolume(AudioChannel.Master, PlayerPrefs.GetFloat(MasterPrefKey, 1f));
-            VolumeSettings.SetVolume(AudioChannel.SFX, PlayerPrefs.GetFloat(SfxPrefKey, 1f));
-            VolumeSettings.SetVolume(AudioChannel.Ambient, PlayerPrefs.GetFloat(AmbientPrefKey, 1f));
-        }
-
-        private static void SaveVolumeToPrefs(AudioChannel channel, float value)
-        {
-            switch (channel)
-            {
-                case AudioChannel.Master:
-                    PlayerPrefs.SetFloat(MasterPrefKey, value);
-                    break;
-                case AudioChannel.SFX:
-                    PlayerPrefs.SetFloat(SfxPrefKey, value);
-                    break;
-                case AudioChannel.Ambient:
-                    PlayerPrefs.SetFloat(AmbientPrefKey, value);
-                    break;
-            }
-            PlayerPrefs.Save();
+            VolumeSettings.SetVolume(AudioChannel.Master, PlayerPrefs.GetFloat(VolumePrefKeys[(int)AudioChannel.Master], 1f));
+            VolumeSettings.SetVolume(AudioChannel.SFX, PlayerPrefs.GetFloat(VolumePrefKeys[(int)AudioChannel.SFX], 1f));
+            VolumeSettings.SetVolume(AudioChannel.Ambient, PlayerPrefs.GetFloat(VolumePrefKeys[(int)AudioChannel.Ambient], 1f));
         }
     }
 }

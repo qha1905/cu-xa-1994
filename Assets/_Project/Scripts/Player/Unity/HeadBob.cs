@@ -5,8 +5,8 @@ using UnityEngine;
 namespace HorrorGame.Player
 {
     /// <summary>
-    /// Thin Unity adapter applying HeadBobLogic camera offsets and playing 3D footstep clips
-    /// matching the detected FootstepSurface underneath the player.
+    /// Thin Unity adapter applying HeadBobLogic delta camera offsets (safe alongside crouch height updates)
+    /// and playing 3D footstep clips matching the detected FootstepSurface underneath the player.
     /// </summary>
     public sealed class HeadBob : MonoBehaviour
     {
@@ -44,7 +44,7 @@ namespace HorrorGame.Player
         [SerializeField] private Vector2 pitchRange = new Vector2(0.92f, 1.08f);
 
         private HeadBobLogic _logic;
-        private Vector3 _initialBobLocalPosition;
+        private Vector3 _appliedOffset;
         private int _lastClipIndex = -1;
 
         private void Awake()
@@ -56,10 +56,10 @@ namespace HorrorGame.Player
 
             if (bobTarget == null)
             {
-                bobTarget = transform;
+                bobTarget = playerController != null && playerController.PlayerCamera != null
+                    ? playerController.PlayerCamera.transform
+                    : transform;
             }
-
-            _initialBobLocalPosition = bobTarget.localPosition;
 
             var config = new HeadBobConfig
             {
@@ -79,9 +79,18 @@ namespace HorrorGame.Player
             _logic = new HeadBobLogic(config, events);
         }
 
-        private void Update()
+        private void OnDisable()
         {
-            if (playerController == null || _logic == null)
+            if (bobTarget != null && _appliedOffset != Vector3.zero)
+            {
+                bobTarget.localPosition -= _appliedOffset;
+                _appliedOffset = Vector3.zero;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (playerController == null || _logic == null || bobTarget == null)
             {
                 return;
             }
@@ -93,14 +102,17 @@ namespace HorrorGame.Player
             FootstepSurface surface = DetectSurfaceUnderPlayer();
             HeadBobStepResult step = _logic.Tick(
                 Time.deltaTime,
-                playerController.IsMoving,
+                playerController.ActualPlanarSpeed,
+                playerController.TargetMoveSpeed,
                 playerController.IsGrounded,
                 playerController.IsSprinting,
                 playerController.IsCrouching,
                 currentMode,
                 surface);
 
-            bobTarget.localPosition = _initialBobLocalPosition + new Vector3(step.HorizontalOffset, step.VerticalOffset, 0f);
+            Vector3 nextOffset = new Vector3(step.HorizontalOffset, step.VerticalOffset, 0f);
+            bobTarget.localPosition += nextOffset - _appliedOffset;
+            _appliedOffset = nextOffset;
 
             if (step.StepTriggered)
             {

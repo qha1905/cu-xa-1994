@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using HorrorGame.Core;
 using HorrorGame.Player;
@@ -19,7 +20,8 @@ namespace HorrorGame.Tests.Player
             {
                 walkBob.Tick(
                     deltaTime: 0.01f,
-                    isMoving: true,
+                    actualPlanarSpeed: 3.5f,
+                    referenceSpeed: 3.5f,
                     isGrounded: true,
                     isSprinting: false,
                     isCrouching: false,
@@ -39,7 +41,8 @@ namespace HorrorGame.Tests.Player
             {
                 sprintBob.Tick(
                     deltaTime: 0.01f,
-                    isMoving: true,
+                    actualPlanarSpeed: 6.0f,
+                    referenceSpeed: 6.0f,
                     isGrounded: true,
                     isSprinting: true,
                     isCrouching: false,
@@ -52,36 +55,70 @@ namespace HorrorGame.Tests.Player
         }
 
         [Fact]
-        public void StoppingOrLeavingExploring_ResetsOffsetsSmoothlyAndNeverTriggersFootsteps()
+        public void HorizontalOffset_StaysContinuousAcrossFullStrideCyclesWithoutSnapping()
+        {
+            var bob = new HeadBobLogic();
+            float previousX = 0f;
+            bool hasPrevious = false;
+            float maxFrameJump = 0f;
+
+            for (int i = 0; i < 400; i++)
+            {
+                HeadBobStepResult step = bob.Tick(
+                    deltaTime: 0.01f,
+                    actualPlanarSpeed: 3.5f,
+                    referenceSpeed: 3.5f,
+                    isGrounded: true,
+                    isSprinting: false,
+                    isCrouching: false,
+                    currentMode: PlayerMode.Exploring,
+                    surface: FootstepSurface.Concrete);
+
+                if (hasPrevious)
+                {
+                    float jump = Math.Abs(step.HorizontalOffset - previousX);
+                    if (jump > maxFrameJump)
+                    {
+                        maxFrameJump = jump;
+                    }
+                }
+                previousX = step.HorizontalOffset;
+                hasPrevious = true;
+            }
+
+            // Smooth cosine sway at dt=0.01s should never jump across its amplitude (-0.025 to +0.025 = 0.05).
+            Assert.True(maxFrameJump < 0.01f, "Expected smooth horizontal sway, observed jump: " + maxFrameJump);
+        }
+
+        [Fact]
+        public void ZeroActualSpeedOrLeavingExploring_ResetsOffsetsAndNeverTriggersFootsteps()
         {
             var bob = new HeadBobLogic();
 
-            // Build up some bob offset while moving.
             HeadBobStepResult moving = default;
             for (int i = 0; i < 25; i++)
             {
-                moving = bob.Tick(0.01f, true, true, false, false, PlayerMode.Exploring, FootstepSurface.Concrete);
+                moving = bob.Tick(0.01f, 3.5f, 3.5f, true, false, false, PlayerMode.Exploring, FootstepSurface.Concrete);
             }
-            Assert.True(System.Math.Abs(moving.VerticalOffset) > 0.001f);
+            Assert.True(Math.Abs(moving.VerticalOffset) > 0.001f);
 
-            // Stop moving -> offsets decay smoothly to zero and no footsteps fire.
-            int stepsWhileIdle = 0;
-            HeadBobStepResult idle = default;
+            // Pressing against a wall (actualPlanarSpeed = 0) decays offsets to zero and fires no footsteps.
+            int stepsWhileBlocked = 0;
+            HeadBobStepResult blocked = default;
             for (int i = 0; i < 100; i++)
             {
-                idle = bob.Tick(0.02f, false, true, false, false, PlayerMode.Exploring, FootstepSurface.Concrete);
-                if (idle.StepTriggered)
+                blocked = bob.Tick(0.02f, 0f, 3.5f, true, false, false, PlayerMode.Exploring, FootstepSurface.Concrete);
+                if (blocked.StepTriggered)
                 {
-                    stepsWhileIdle++;
+                    stepsWhileBlocked++;
                 }
             }
 
-            Assert.Equal(0, stepsWhileIdle);
-            Assert.Equal(0f, idle.VerticalOffset, 3);
-            Assert.Equal(0f, idle.HorizontalOffset, 3);
+            Assert.Equal(0, stepsWhileBlocked);
+            Assert.Equal(0f, blocked.VerticalOffset, 3);
+            Assert.Equal(0f, blocked.HorizontalOffset, 3);
 
-            // Moving input while ReadingNote should not trigger footsteps either.
-            var paused = bob.Tick(0.5f, true, true, true, false, PlayerMode.ReadingNote, FootstepSurface.Metal);
+            var paused = bob.Tick(0.5f, 6.0f, 6.0f, true, true, false, PlayerMode.ReadingNote, FootstepSurface.Metal);
             Assert.False(paused.StepTriggered);
         }
     }
