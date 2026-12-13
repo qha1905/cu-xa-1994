@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] `FlickeringLight` tạo hiệu ứng nhấp nháy ngẫu nhiên đồng bộ giữa URP `Light`, thuộc tính Emissive Material của thân đèn (dùng `MaterialPropertyBlock`) và âm thanh rè điện 3D; cung cấp `SetPowerState(bool isPowered)` để cúp điện đột ngột hoặc bật sáng lại từ `FuseBoxPuzzle` / **ScareTrigger**.
-- [ ] `GhostEventController` chạy máy trạng thái 4 trạng thái (`Dormant` → `Appearing` → `Active` → `Vanishing`) hỗ trợ 2 kịch bản dựng sẵn: `FlashAppear` (hiện trong thời lượng cấu hình, tùy chọn lướt theo hướng định sẵn rồi biến mất) và `PeekAndVanish` (tích lũy thời gian khi người chơi nhìn thẳng vào bóng ma bằng góc nhìn camera + raycast tầm nhìn, đủ ngưỡng hoặc hết timeout thì biến mất đột ngột).
-- [ ] `ScareTrigger` yêu cầu `BoxCollider` dạng `IsTrigger`, hỗ trợ `triggerOnce`, tích hợp `ISaveable` (`uniqueId`) và thực thi danh sách `TimedScareStep` (mỗi bước có độ trễ giây + `UnityEvent`) để ghép nối chuỗi đóng sầm cửa, tắt đèn, phát âm thanh 3D sau lưng và kích hoạt **GhostEvent**.
-- [ ] Khi tải lại game sau khi một **ScareTrigger** (`triggerOnce = true`) đã chạy, vùng kích hoạt đó không chạy lại nữa.
-- [ ] Toàn bộ logic thuần C# (`FlickerLogic`, `GhostEventStateMachine`, `ScareSequenceLogic` và lưu/khôi phục trạng thái trigger) có bài test hành vi chạy xanh qua `dotnet test`.
+- [x] `FlickeringLight` tạo hiệu ứng nhấp nháy ngẫu nhiên đồng bộ giữa URP `Light`, thuộc tính Emissive Material của thân đèn (dùng `MaterialPropertyBlock`) và âm thanh rè điện 3D; cung cấp `SetPowerState(bool isPowered)` để cúp điện đột ngột hoặc bật sáng lại từ `FuseBoxPuzzle` / **ScareTrigger**.
+- [x] `GhostEventController` chạy máy trạng thái 4 trạng thái (`Dormant` → `Appearing` → `Active` → `Vanishing`) hỗ trợ 2 kịch bản dựng sẵn: `FlashAppear` (hiện trong thời lượng cấu hình, tùy chọn lướt theo hướng định sẵn rồi biến mất) và `PeekAndVanish` (tích lũy thời gian khi người chơi nhìn thẳng vào bóng ma bằng góc nhìn camera + raycast tầm nhìn, đủ ngưỡng hoặc hết timeout thì biến mất đột ngột).
+- [x] `ScareTrigger` yêu cầu `BoxCollider` dạng `IsTrigger`, hỗ trợ `triggerOnce`, tích hợp `ISaveable` (`uniqueId`) và thực thi danh sách `TimedScareStep` (mỗi bước có độ trễ giây + `UnityEvent`) để ghép nối chuỗi đóng sầm cửa, tắt đèn, phát âm thanh 3D sau lưng và kích hoạt **GhostEvent**.
+- [x] Khi tải lại game sau khi một **ScareTrigger** (`triggerOnce = true`) đã chạy, vùng kích hoạt đó không chạy lại nữa.
+- [x] Toàn bộ logic thuần C# (`FlickerLogic`, `GhostEventStateMachine`, `ScareSequenceLogic` và lưu/khôi phục trạng thái trigger) có bài test hành vi chạy xanh qua `dotnet test`.
