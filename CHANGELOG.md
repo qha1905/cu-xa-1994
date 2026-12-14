@@ -310,4 +310,11 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Nhìn trộm (`PeepholeLogic` + `PeepholeInteractable`)**: Nhìn qua lỗ khóa / khe cửa sắt xếp, kích hoạt `onPeekFirstTime` 1 lần và lưu trạng thái qua `ISaveable`.
 - **Kiểm thử**: `105/105` bài test `.NET` xanh (`BreathModelTests`, `HidingAndPeepholeTests`), `0 Warning(s)`, `0 Error(s)`.
 
+### `feat(v3-03)` — Oán Linh Tuần Tra (`StalkerEntity`), Checkpoint Hồi Sinh Mềm & Đèn Dầu An Toàn
+- **Events (`CoreEvents.cs`)**: Thêm `StalkerState`, `StalkerStateChangedEvent` và `PlayerCaughtByStalkerEvent`.
+- **Oán Linh Tuần Tra (`StalkerPatrolLogic` + `StalkerEntityController`)**: FSM 5 trạng thái (`Dormant → Patrol → Investigate → Chase → Cooldown`) phản ứng với đèn pin bật (`14.5m`), tiếng chạy `Shift`, trạng thái `Hiding` + `IsGasping`, và vùng đẩy lùi của Đèn dầu an toàn; khi bắt được người chơi sẽ hù dọa ngắn `1.2s` rồi hồi sinh mềm tại `RespawnCheckpoint` gần nhất (lưu trạng thái `IsActivated`, `IsFinalChase`, `IsPacified` qua `ISaveable`).
+- **Đèn dầu an toàn (`SafeOilLampLogic` + `SafeOilLampInteractable`)**: Thắp bằng `item_matches`, tạo vùng đẩy lùi Stalker và lưu trạng thái qua `ISaveable`.
+- **Kiểm thử**: `109/109` bài test `.NET` xanh (`StalkerPatrolLogicTests`, `SafeOilLampLogicTests`), `0 Warning(s)`, `0 Error(s)`.
+
+
 

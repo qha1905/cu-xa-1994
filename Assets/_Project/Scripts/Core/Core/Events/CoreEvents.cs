@@ -157,4 +157,35 @@ namespace HorrorGame.Core
             IsGasping = isGasping;
         }
     }
+
+    public enum StalkerState
+    {
+        Dormant = 0,
+        Patrol = 1,
+        Investigate = 2,
+        Chase = 3,
+        Cooldown = 4
+    }
+
+    public readonly struct StalkerStateChangedEvent
+    {
+        public readonly StalkerState PreviousState;
+        public readonly StalkerState CurrentState;
+
+        public StalkerStateChangedEvent(StalkerState previousState, StalkerState currentState)
+        {
+            PreviousState = previousState;
+            CurrentState = currentState;
+        }
+    }
+
+    public readonly struct PlayerCaughtByStalkerEvent
+    {
+        public readonly string StalkerId;
+
+        public PlayerCaughtByStalkerEvent(string stalkerId)
+        {
+            StalkerId = stalkerId ?? string.Empty;
+        }
+    }
 }
