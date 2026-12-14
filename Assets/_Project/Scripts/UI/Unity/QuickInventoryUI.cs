@@ -286,7 +286,7 @@ namespace HorrorGame.UI
                 CreateListEntry(entry.Title, i == _logic.SelectedIndex, () =>
                 {
                     _logic.SelectIndex(captured, count);
-                    UpdateSelectionHighlight(captured);
+                    ApplySelectionHighlight(captured);
                     SetDetailText(entry.Title, entry.Detail);
                 });
             }

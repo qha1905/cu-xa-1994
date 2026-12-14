@@ -117,6 +117,9 @@ namespace HorrorGame.EditorTools
             GameObject pfPondBox   = BuildItemPrefab_PondBox(pal);
             GameObject pfWitness1  = BuildItemPrefab_Witness(pal, "Prefab_DT_Witness1", pal.CandleRed);
             GameObject pfWitness2  = BuildItemPrefab_Witness(pal, "Prefab_DT_Witness2", pal.StrawYellow);
+            GameObject pfRoom301Key= BuildItemPrefab_GardenKey(pal, "Prefab_DT_Room301Key", pal.Silver);
+            GameObject pfUtDoll    = BuildItemPrefab_UtDoll(pal);
+            GameObject pfLantern   = BuildItemPrefab_PaperLantern(pal);
 
             ItemData itemBattery   = MakeItem("Item_DT_Battery",   "battery",         "Pin con ó",          "Pin đại 1994 dùng nạp đèn pin (+50%).", true, pfBattery);
             ItemData itemCassette  = MakeItem("Item_DT_Cassette",  "item_cassette",   "Băng Cassette cổ",   "Cuộn băng từ cũ ghi lại chương trình truyện ma đêm khuya.", true, pfCassette);
@@ -127,11 +130,14 @@ namespace HorrorGame.EditorTools
             ItemData itemTalisman  = MakeItem("Item_DT_Talisman",  "item_talisman",   "Lá bùa trấn trạch",  "Lá bùa vẽ chu sa đỏ dùng phong ấn Tứ Tượng.", true, pfTalisman);
             ItemData itemFuse      = MakeItem("Item_DT_Fuse",      "item_fuse",       "Cầu chì sứ",         "Cầu chì ống sứ 1994 dùng khôi phục điện bãi giữ xe.", true, pfFuse);
             ItemData itemGardenKey = MakeItem("Item_DT_GardenKey", "item_garden_key", "Chìa khóa cổng vườn","Chìa sắt cũ mở cổng tre dẫn ra vườn chuối sau nhà.", true, pfGardenKey);
-            ItemData itemMatches   = MakeItem("Item_DT_Matches",   "item_matches",    "Hộp diêm Thống Nhất","Hộp diêm 1994 còn nguyên que dùng thắp nhang ngoài miếu.", true, pfMatches);
+            ItemData itemMatches   = MakeItem("Item_DT_Matches",   "item_matches",    "Hộp diêm Thống Nhất","Hộp diêm 1994 còn nguyên que dùng thắp nhang & đèn dầu.", true, pfMatches);
             ItemData itemLongHook  = MakeItem("Item_DT_LongHook",  "item_long_hook",  "Cây móc sắt dài",    "Sào gỗ gắn móc sắt dùng vớt đồ chìm dưới ao bèo.", true, pfLongHook);
             ItemData itemPondBox   = MakeItem("Item_DT_PondBox",   "item_pond_box",   "Hộp thiếc (Chứng Nhân #3)", "Chứng Nhân #3: Rối Đáy Ao của Ông Bảy Thầy. Mặt dưới khắc: 'Số 3 — Vía bé Út (1994) chôn dưới ao bèo. Đủ 3 chứng nhân mới giải được oan.'", true, pfPondBox);
             ItemData itemWitness1  = MakeItem("Item_DT_Witness1",  "item_witness_1",  "Chứng Nhân #1: Rối Bếp Cũ",  "Con rối gỗ ám khói bếp khắc vội: 'Số 1 — Đêm rằm tháng 7/1994, ông Bảy dụ bé Út vào ngõ chỉ đỏ sau gian bếp.'", true, pfWitness1);
             ItemData itemWitness2  = MakeItem("Item_DT_Witness2",  "item_witness_2",  "Chứng Nhân #2: Rối Chuồng Gà","Con rối gỗ giấu trong ổ rơm, ghi rõ: 'Số 2 — Bà Tư chứng kiến ông Bảy giấu vía con gái thứ hai trong chuồng gà.'", true, pfWitness2);
+            ItemData itemRoom301Key= MakeItem("Item_DT_Room301Key","item_room301_key", "Chìa khóa Phòng 301", "Chìa khóa đồng gắn thẻ gỗ khắc '301 — Bà Tư' giữ tại Chốt Bảo Vệ.", true, pfRoom301Key);
+            ItemData itemUtDoll    = MakeItem("Item_DT_UtDoll",    "item_ut_doll",    "Búp bê vải của Bé Út","Con búp bê áo bà ba sờn cũ của bé Út, trên tay vẫn còn vệt bùn non bến nước.", true, pfUtDoll);
+            ItemData itemLantern   = MakeItem("Item_DT_PaperLantern","item_paper_lantern","Đèn hoa đăng giấy","Đèn hoa đăng hình hoa sen chưa thắp — mang ra Bến Nước cùng búp bê Bé Út để tiễn em.", true, pfLantern);
 
             Sprite puppetDiagramSprite = AssetDatabase.LoadAssetAtPath<Sprite>(TexRoot + "Tex_Note_PuppetDiagram.png");
 
@@ -161,9 +167,17 @@ namespace HorrorGame.EditorTools
                 "Mảnh giấy nhàu nát mùi rơm ẩm:\n\n" +
                 "\"_ _ 2 9  — Hai số cuối mở hòm gỗ Chòi Kho để lấy Cây móc sắt dài.\n" +
                 "Hãy ra cầu khỉ Ao Bèo vớt hộp thiếc chứa Chứng Nhân cuối cùng, đừng bỏ mặc bé Út thêm 5 năm nữa!\"");
+            NoteData noteGuardLog = MakeNote("Note_DT_GuardLog", "note_dt_guard_log", "Sổ Trực Đêm Chú Sáu (15/07/1994)",
+                "NHẬT KÝ CA TRỰC ĐÊM — BẢO VỆ CHÚ SÁU.\n\n" +
+                "02:15 rạng sáng 15/07: Nghe tiếng bé Út khóc nấc và tiếng đập cửa Phòng 304. Chạy lên thì cửa đã khóa trái, chỉ thấy Bà Tư lặng lẽ khóa cửa Phòng 301 rồi gửi lại chìa khóa tại chốt trực.\n\n" +
+                "02:30: Đồng hồ quả lắc nhà Bà Tư chết đứng ở đúng 02:15. Đèn hoa đăng bà để lại nhờ Hải mang xuống Bến Nước...");
+            NoteData noteMrsTuLetter = MakeNote("Note_DT_MrsTuLetter", "note_dt_mrs_tu_letter", "Thư Tuyệt Mệnh của Bà Tư (Phòng 301)",
+                "Hải con,\n\n" +
+                "Đêm 02:15 hôm ấy bác nghe tiếng bé Út gọi anh ngoài hành lang nhưng không dám mở cửa vì sợ bùa chú của Ông Bảy. Khi chạy ra thì đã muộn...\n" +
+                "Bác giấu con búp bê vải của bé Út trong hộc đồng hồ. Hãy thu đủ 3 Chứng Nhân Rối Gỗ, mang búp bê cùng Đèn hoa đăng ra Bến Nước thả xuống đầm sen để đón em về.");
 
-            ItemData[] allItems = { itemBattery, itemCassette, itemScissors, itemAltarKey, itemIncense, itemWaterCup, itemTalisman, itemFuse, itemGardenKey, itemMatches, itemLongHook, itemPondBox, itemWitness1, itemWitness2 };
-            NoteData[] allNotes = { noteDiary, noteObituary, noteKitchen, noteRitual, noteDiagram, noteCalendarClue, noteCoopClue };
+            ItemData[] allItems = { itemBattery, itemCassette, itemScissors, itemAltarKey, itemIncense, itemWaterCup, itemTalisman, itemFuse, itemGardenKey, itemMatches, itemLongHook, itemPondBox, itemWitness1, itemWitness2, itemRoom301Key, itemUtDoll, itemLantern };
+            NoteData[] allNotes = { noteDiary, noteObituary, noteKitchen, noteRitual, noteDiagram, noteCalendarClue, noteCoopClue, noteGuardLog, noteMrsTuLetter };
 
             // Load audio clips
             AudioClip ambIndoor = LoadClip(AudioRoot + "Amb_Night1994.wav");
@@ -205,16 +219,22 @@ namespace HorrorGame.EditorTools
             // ZONE 2 (Hành lang Cư xá & Cầu thang: X[-2..12], Z[4..15])
             // =========================================================================
             GameObject z2 = MakeGroup("Zone2_ApartmentHallway", envRoot.transform);
-            BuildZone2(z2.transform, gameplayRoot.transform, pal, noteObituary, itemCassette, itemGardenKey,
+            BuildZone2(z2.transform, gameplayRoot.transform, pal, noteObituary, itemCassette, itemGardenKey, itemRoom301Key,
                 sfxBuzz, sfxCreak, sfxGate, sfxRadStatic, sfxRadClue, sfxRadVoice, sfxScare, sfxClick,
                 mainDoor, livingFan, crtTv, out SlidingIronGateInteractable parkingGate);
+
+            // =========================================================================
+            // ZONE 2B (Phòng 301 — Căn hộ Bà Tư: X[2..8], Z[15..21])
+            // =========================================================================
+            GameObject z2b = MakeGroup("Zone2B_Room301_MrsTu", envRoot.transform);
+            BuildZone2B(z2b.transform, gameplayRoot.transform, pal, itemUtDoll, noteMrsTuLetter, sfxClick, sfxScare);
 
             // =========================================================================
             // ZONE 3A (Gian bếp quê: X[-10..-2], Z[6..14]) & ZONE 3B (Ngõ dây chỉ đỏ: X[-7.5..-5.5], Z[14..21])
             // =========================================================================
             GameObject z3 = MakeGroup("Zone3_KitchenAndRedThreadAlley", envRoot.transform);
             BuildZone3(z3.transform, gameplayRoot.transform, pal, noteKitchen, itemScissors, itemIncense, itemMatches, itemWitness1,
-                sfxSnip, sfxDrip, sfxStatueCrk, sfxCreak);
+                sfxSnip, sfxDrip, sfxStatueCrk, sfxCreak, out RedThreadBarrierInteractable redBarrier);
 
             // =========================================================================
             // ZONE 4 (Sân gạch tàu & Bến nước ven kênh Đồng Tháp: X[-14..6], Z[21..35])
@@ -235,13 +255,24 @@ namespace HorrorGame.EditorTools
             // =========================================================================
             GameObject z5 = MakeGroup("Zone5_ForbiddenAltarRoom", envRoot.transform);
             BuildZone5(z5.transform, gameplayRoot.transform, pal, noteRitual, noteDiagram, itemAltarKey,
-                itemIncense, itemWaterCup, itemTalisman, itemFuse, sfxCreak, sfxStatueCrk, sfxScare);
+                itemIncense, itemWaterCup, itemTalisman, itemFuse, sfxCreak, sfxStatueCrk, sfxScare, out AltarRitualPuzzle altarPuzzle);
 
             // =========================================================================
             // ZONE 6 (Khu Cầu Dao Tổng & Bãi Giữ Xe — Cổng Thoát: X[12..20], Z[6..16])
             // =========================================================================
             GameObject z6 = MakeGroup("Zone6_ParkingFuseAndExit", envRoot.transform);
             BuildZone6(z6.transform, gameplayRoot.transform, pal, itemFuse, sfxBuzz, sfxGate, sfxScare, sfxClick, parkingGate);
+
+            // =========================================================================
+            // ZONE 6B (Chốt Bảo Vệ Chú Sáu: X[12..18], Z[0..6])
+            // =========================================================================
+            GameObject z6b = MakeGroup("Zone6B_GuardPost", envRoot.transform);
+            BuildZone6B(z6b.transform, gameplayRoot.transform, pal, noteGuardLog, itemRoom301Key, itemLantern);
+
+            // =========================================================================
+            // V3 SYSTEMS: Phones, Hiding Spots, Safe Oil Lamps, Lantern Release, Stalker, Checkpoints, Narrative
+            // =========================================================================
+            BuildV3GameplaySystems(envRoot.transform, gameplayRoot.transform, pal, sfxClick, sfxCreak, sfxScare, sfxStatueCrk, redBarrier, altarPuzzle);
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -373,7 +404,7 @@ namespace HorrorGame.EditorTools
         // =========================================================================
         private static void BuildZone2(
             Transform parent, Transform gpRoot, Palette pal,
-            NoteData noteObituary, ItemData itemCassette, ItemData itemGardenKey,
+            NoteData noteObituary, ItemData itemCassette, ItemData itemGardenKey, ItemData itemRoom301Key,
             AudioClip sfxBuzz, AudioClip sfxCreak, AudioClip sfxGate,
             AudioClip sfxRadStatic, AudioClip sfxRadClue, AudioClip sfxRadVoice, AudioClip sfxScare, AudioClip sfxClick,
             DoorInteractable mainDoor, CeilingFanSpinner livingFan, CrtTvScareProp crtTv,
@@ -382,8 +413,12 @@ namespace HorrorGame.EditorTools
             MakeFloor("Floor_Z2_Hallway", parent, new Vector3(5f, 0f, 9.5f), new Vector3(14f, 0.1f, 11f), pal.FloorConcrete, FootstepSurface.Concrete);
             MakeBox("Ceiling_Z2", parent, new Vector3(5f, 3.45f, 9.5f), new Vector3(14.2f, 0.1f, 11.2f), pal.CeilingConcrete, true);
 
-            // North wall Z=15
-            MakeBox("Wall_Z2_North", parent, new Vector3(5f, 1.7f, 15f), new Vector3(14.2f, 3.4f, 0.2f), pal.WallTealMold, true);
+            // North wall Z=15 with doorway to Zone 2B Room 301 at X[4.0..5.2]
+            MakeBox("Wall_Z2_North_W", parent, new Vector3(1.0f, 1.7f, 15f), new Vector3(6.0f, 3.4f, 0.2f), pal.WallTealMold, true);
+            MakeBox("Wall_Z2_North_E", parent, new Vector3(8.6f, 1.7f, 15f), new Vector3(6.8f, 3.4f, 0.2f), pal.WallTealMold, true);
+            MakeBox("Wall_Z2_North_Top", parent, new Vector3(4.6f, 2.85f, 15f), new Vector3(1.2f, 1.1f, 0.2f), pal.WallTealMold, true);
+            BuildDoor("Door_Z2_ToRoom301", gpRoot, new Vector3(4.0f, 0f, 15f), 1.2f, 2.3f, pal.WoodDark,
+                lockedByPuzzle: false, keyItem: itemRoom301Key, sfxCreak: sfxCreak, saveId: "dt_door_z2_room301", rotY: 0f);
             // West wall X=-2 (doorway to Zone 3 Kitchen at Z[8..9.2])
             MakeBox("Wall_Z2_West_S", parent, new Vector3(-2f, 1.7f, 6f), new Vector3(0.2f, 3.4f, 4f), pal.WallTealMold, true);
             MakeBox("Wall_Z2_West_N", parent, new Vector3(-2f, 1.7f, 12.1f), new Vector3(0.2f, 3.4f, 5.8f), pal.WallTealMold, true);
@@ -438,12 +473,99 @@ namespace HorrorGame.EditorTools
         }
 
         // =========================================================================
+        // ZONE 2B: PHÒNG 301 — CĂN HỘ BÀ TƯ (X[2..8], Z[15..21])
+        // =========================================================================
+        private static void BuildZone2B(
+            Transform parent, Transform gpRoot, Palette pal,
+            ItemData itemUtDoll, NoteData noteMrsTuLetter, AudioClip sfxClick, AudioClip sfxScare)
+        {
+            MakeFloor("Floor_Z2B_Room301", parent, new Vector3(5f, 0f, 18f), new Vector3(6f, 0.1f, 6f), pal.FloorGachBong, FootstepSurface.Tile);
+            MakeBox("Ceiling_Z2B", parent, new Vector3(5f, 3.35f, 18f), new Vector3(6.2f, 0.1f, 6.2f), pal.CeilingConcrete, true);
+            MakeBox("Wall_Z2B_West", parent, new Vector3(2f, 1.65f, 18f), new Vector3(0.2f, 3.3f, 6.2f), pal.WallTealMold, true);
+            MakeBox("Wall_Z2B_East", parent, new Vector3(8f, 1.65f, 18f), new Vector3(0.2f, 3.3f, 6.2f), pal.WallTealMold, true);
+            MakeBox("Wall_Z2B_North", parent, new Vector3(5f, 1.65f, 21f), new Vector3(6.2f, 3.3f, 0.2f), pal.WallTealMold, true);
+
+            MakeWallSign("Sign_Phong301", parent, new Vector3(4.6f, 2.55f, 14.88f), Vector3.zero, "PHÒNG 301", new Color(0.85f, 0.78f, 0.55f));
+            MakeCandleLight("Light_Z2B_Warm", parent, new Vector3(5f, 2.6f, 18f), new Color(1f, 0.72f, 0.40f), 1.8f, 7.0f);
+
+            // Small wooden table & chair in Room 301
+            MakeBox("Table_Z2B_Tea", parent, new Vector3(5.0f, 0.65f, 19.6f), new Vector3(1.1f, 0.08f, 0.7f), pal.WoodDark, true);
+            MakeVisualPart("Chair_Z2B", parent, PrimitiveType.Cube, new Vector3(4.2f, 0.25f, 19.6f), Vector3.zero, new Vector3(0.45f, 0.5f, 0.45f), pal.WoodDark);
+
+            // Peephole from Zone 2 hallway looking into Room 301 (triggers Mrs Tu ghost silhouette on first peek!)
+            GhostEventController mrsTuGhost = BuildGhost("Ghost_Z2B_MrsTu", gpRoot, new Vector3(5.2f, 0f, 18.8f), 180f, pal, sfxScare, GhostScenarioType.FlashAppear);
+            GameObject peepGo = new GameObject("Peephole_Z2_Room301");
+            peepGo.layer = _layerInteractable;
+            peepGo.transform.SetParent(gpRoot, false);
+            peepGo.transform.position = new Vector3(3.75f, 1.48f, 14.86f);
+            BoxCollider peepBc = peepGo.AddComponent<BoxCollider>();
+            peepBc.size = new Vector3(0.28f, 0.28f, 0.16f);
+            MakeVisualPart("BrassRing", peepGo.transform, PrimitiveType.Cylinder, Vector3.zero, new Vector3(90f, 0f, 0f), new Vector3(0.08f, 0.02f, 0.08f), pal.Brass);
+            GameObject peepView = new GameObject("PeekView");
+            peepView.transform.SetParent(peepGo.transform, false);
+            peepView.transform.position = new Vector3(4.6f, 1.50f, 15.22f);
+            peepView.transform.rotation = Quaternion.identity;
+            PeepholeInteractable peep = peepGo.AddComponent<PeepholeInteractable>();
+            SetSerializedString(peep, "saveUniqueId", "dt_peep_z2_301");
+            SetSerializedString(peep, "promptText", "[E] Nhìn qua lỗ khóa Phòng 301");
+            SetSerializedObject(peep, "peekViewPoint", peepView.transform);
+            SerializedObject peepSo = new SerializedObject(peep);
+            var peepEvtField = typeof(PeepholeInteractable).GetField("onPeekFirstTime", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (peepEvtField != null && peepEvtField.GetValue(peep) is UnityEvent peepEvt)
+            {
+                UnityEditor.Events.UnityEventTools.AddPersistentListener(peepEvt, mrsTuGhost.TriggerGhost);
+            }
+
+            // Secret Compartment Rewards (initially inactive until ClockPuzzle solved at 02:15!)
+            GameObject clockRewards = new GameObject("ClockRewards_Z2B");
+            clockRewards.transform.SetParent(gpRoot, false);
+            clockRewards.SetActive(false);
+            BuildItemPickup("Pickup_Z2B_UtDoll", clockRewards.transform, new Vector3(6.6f, 0.85f, 18.0f), itemUtDoll, "dt_pickup_ut_doll", pal.FabricRed, inspectBeforePickup: true);
+            BuildNotePickup("Note_Z2B_MrsTuLetter", clockRewards.transform, new Vector3(6.6f, 0.85f, 18.45f), noteMrsTuLetter, pal);
+
+            // Grandfather Clock Puzzle ("02:15") on East wall of Room 301
+            GameObject clockGo = new GameObject("ClockPuzzle_Z2B");
+            clockGo.layer = _layerInteractable;
+            clockGo.transform.SetParent(gpRoot, false);
+            clockGo.transform.position = new Vector3(7.35f, 0f, 18.0f);
+            clockGo.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
+            BoxCollider clockBc = clockGo.AddComponent<BoxCollider>();
+            clockBc.center = new Vector3(0f, 1.1f, 0f);
+            clockBc.size = new Vector3(0.75f, 2.2f, 0.55f);
+
+            MakeVisualPart("Case", clockGo.transform, PrimitiveType.Cube, new Vector3(0f, 1.05f, 0f), Vector3.zero, new Vector3(0.62f, 2.1f, 0.42f), pal.WoodDark);
+            MakeVisualPart("Dial", clockGo.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.62f, 0.21f), new Vector3(90f, 0f, 0f), new Vector3(0.42f, 0.02f, 0.42f), pal.FabricWhiteSheer);
+            GameObject hourPivot = new GameObject("HourHandPivot");
+            hourPivot.transform.SetParent(clockGo.transform, false);
+            hourPivot.transform.localPosition = new Vector3(0f, 1.62f, 0.23f);
+            MakeVisualPart("HourHand", hourPivot.transform, PrimitiveType.Cube, new Vector3(0f, 0.06f, 0f), Vector3.zero, new Vector3(0.025f, 0.12f, 0.015f), pal.IronDark);
+            GameObject minPivot = new GameObject("MinuteHandPivot");
+            minPivot.transform.SetParent(clockGo.transform, false);
+            minPivot.transform.localPosition = new Vector3(0f, 1.62f, 0.245f);
+            MakeVisualPart("MinHand", minPivot.transform, PrimitiveType.Cube, new Vector3(0f, 0.085f, 0f), Vector3.zero, new Vector3(0.018f, 0.17f, 0.012f), pal.CandleRed);
+
+            GameObject clockFocus = new GameObject("ClockFocusPoint");
+            clockFocus.transform.SetParent(clockGo.transform, false);
+            clockFocus.transform.localPosition = new Vector3(0f, 1.58f, 1.05f);
+            clockFocus.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+            ClockPuzzle clockPuzzle = clockGo.AddComponent<ClockPuzzle>();
+            SetSerializedString(clockPuzzle, "saveUniqueId", "dt_clock_z2b");
+            SetSerializedObject(clockPuzzle, "cameraFocusPoint", clockFocus.transform);
+            SetSerializedObject(clockPuzzle, "hourHandTransform", hourPivot.transform);
+            SetSerializedObject(clockPuzzle, "minuteHandTransform", minPivot.transform);
+            SetSerializedObject(clockPuzzle, "secretCompartmentReward", clockRewards);
+            SetSerializedObject(clockPuzzle, "tickSfx", sfxClick);
+        }
+
+        // =========================================================================
         // ZONE 3A (GIAN BẾP QUÊ) & ZONE 3B (NGÕ HẸP DÂY CHỈ ĐỎ + RỐI GỖ DỊCH CHUYỂN)
         // =========================================================================
         private static void BuildZone3(
             Transform parent, Transform gpRoot, Palette pal,
             NoteData noteKitchen, ItemData itemScissors, ItemData itemIncense, ItemData itemMatches, ItemData itemWitness1,
-            AudioClip sfxSnip, AudioClip sfxDrip, AudioClip sfxStatueCrk, AudioClip sfxCreak)
+            AudioClip sfxSnip, AudioClip sfxDrip, AudioClip sfxStatueCrk, AudioClip sfxCreak,
+            out RedThreadBarrierInteractable redBarrier)
         {
             // Zone 3A Kitchen: X[-10..-2], Z[6..14]
             MakeFloor("Floor_Z3A_Kitchen", parent, new Vector3(-6f, 0f, 10f), new Vector3(8f, 0.1f, 8f), pal.FloorWood, FootstepSurface.Wood);
@@ -487,7 +609,7 @@ namespace HorrorGame.EditorTools
             MakeBox("Wall_Z3B_East", parent, new Vector3(-5.5f, 1.6f, 17.5f), new Vector3(0.2f, 3.2f, 7.2f), pal.WallRawBrick, true);
 
             // Red Thread Barrier (RedThreadBarrierInteractable)
-            BuildRedThreadBarrier("Barrier_Z3B_RedThreads", gpRoot, new Vector3(-6.5f, 1.25f, 17.2f), itemScissors, pal, sfxSnip);
+            redBarrier = BuildRedThreadBarrier("Barrier_Z3B_RedThreads", gpRoot, new Vector3(-6.5f, 1.25f, 17.2f), itemScissors, pal, sfxSnip);
 
             // Dripping faucet audio + eerie orange-red alley light
             GameObject dripGo = new GameObject("Audio_Z3B_WaterDrip");
@@ -898,7 +1020,8 @@ namespace HorrorGame.EditorTools
             Transform parent, Transform gpRoot, Palette pal,
             NoteData noteRitual, NoteData noteDiagram, ItemData itemAltarKey,
             ItemData itemIncense, ItemData itemWaterCup, ItemData itemTalisman, ItemData itemFuse,
-            AudioClip sfxCreak, AudioClip sfxStatueCrk, AudioClip sfxScare)
+            AudioClip sfxCreak, AudioClip sfxStatueCrk, AudioClip sfxScare,
+            out AltarRitualPuzzle altarPuzzle)
         {
             // Room X[-12..-4], Z[35..43]
             MakeFloor("Floor_Z5_AltarRoom", parent, new Vector3(-8f, 0f, 39f), new Vector3(8f, 0.1f, 8f), pal.FloorGachBong, FootstepSurface.Tile);
@@ -946,7 +1069,7 @@ namespace HorrorGame.EditorTools
             rewardRoot.SetActive(false);
 
             // Center Brass Tray + 4 Rotating Wooden Puppets (8-direction AltarRitualPuzzle!)
-            BuildAltarRitualPuzzle("Puzzle_Z5_AltarRitual", gpRoot, new Vector3(-8f, 0.08f, 39.2f),
+            altarPuzzle = BuildAltarRitualPuzzle("Puzzle_Z5_AltarRitual", gpRoot, new Vector3(-8f, 0.08f, 39.2f),
                 new[] { itemIncense, itemWaterCup, itemTalisman }, pal, sfxStatueCrk, sfxScare, rewardRoot);
         }
 
@@ -961,7 +1084,10 @@ namespace HorrorGame.EditorTools
             // X[12..20], Z[6..16]
             MakeFloor("Floor_Z6_Parking", parent, new Vector3(16f, 0f, 11f), new Vector3(8f, 0.1f, 10f), pal.FloorConcrete, FootstepSurface.Concrete);
             MakeBox("Ceiling_Z6", parent, new Vector3(16f, 3.45f, 11f), new Vector3(8.2f, 0.1f, 10.2f), pal.CeilingConcrete, true);
-            MakeBox("Wall_Z6_South", parent, new Vector3(16f, 1.7f, 6f), new Vector3(8.2f, 3.4f, 0.2f), pal.WallTealMold, true);
+            // South wall Z=6 with open doorway into Zone 6B Guard Post at X[14.2..15.6]
+            MakeBox("Wall_Z6_South_W", parent, new Vector3(13.1f, 1.7f, 6f), new Vector3(2.2f, 3.4f, 0.2f), pal.WallTealMold, true);
+            MakeBox("Wall_Z6_South_E", parent, new Vector3(17.8f, 1.7f, 6f), new Vector3(4.4f, 3.4f, 0.2f), pal.WallTealMold, true);
+            MakeBox("Wall_Z6_South_Top", parent, new Vector3(14.9f, 2.85f, 6f), new Vector3(1.4f, 1.1f, 0.2f), pal.WallTealMold, true);
             MakeBox("Wall_Z6_North", parent, new Vector3(16f, 1.7f, 16f), new Vector3(8.2f, 3.4f, 0.2f), pal.WallTealMold, true);
 
             // East exit wall X=20 with large exit gate Z[9.5..12.5]
@@ -993,6 +1119,324 @@ namespace HorrorGame.EditorTools
             endBc.isTrigger = true;
             endBc.size = new Vector3(1.6f, 2.6f, 3.2f);
             endTrigGo.AddComponent<EndingTrigger>();
+        }
+
+        // =========================================================================
+        // ZONE 6B: CHỐT BẢO VỆ CHÚ SÁU (X[12..18], Z[0..6])
+        // =========================================================================
+        private static void BuildZone6B(
+            Transform parent, Transform gpRoot, Palette pal,
+            NoteData noteGuardLog, ItemData itemRoom301Key, ItemData itemLantern)
+        {
+            MakeFloor("Floor_Z6B_GuardPost", parent, new Vector3(15f, 0f, 3f), new Vector3(6f, 0.1f, 6f), pal.FloorConcrete, FootstepSurface.Concrete);
+            MakeBox("Ceiling_Z6B", parent, new Vector3(15f, 3.35f, 3f), new Vector3(6.2f, 0.1f, 6.2f), pal.CeilingConcrete, true);
+            MakeBox("Wall_Z6B_West", parent, new Vector3(12f, 1.65f, 3f), new Vector3(0.2f, 3.3f, 6.2f), pal.WallTealMold, true);
+            MakeBox("Wall_Z6B_East", parent, new Vector3(18f, 1.65f, 3f), new Vector3(0.2f, 3.3f, 6.2f), pal.WallTealMold, true);
+            MakeBox("Wall_Z6B_South", parent, new Vector3(15f, 1.65f, 0f), new Vector3(6.2f, 3.3f, 0.2f), pal.WallTealMold, true);
+
+            MakeWallSign("Sign_ChotBaoVe", parent, new Vector3(14.9f, 2.55f, 5.88f), Vector3.zero, "CHỐT BẢO VỆ", new Color(0.85f, 0.72f, 0.35f));
+
+            // Guard Desk & Warm Desk Lamp
+            MakeBox("Desk_Z6B_Guard", parent, new Vector3(15.2f, 0.45f, 1.8f), new Vector3(2.2f, 0.9f, 0.9f), pal.WoodDark, true);
+            MakeCandleLight("Light_Z6B_DeskWarm", parent, new Vector3(15.2f, 1.45f, 1.8f), new Color(1f, 0.72f, 0.36f), 2.4f, 6.5f);
+
+            BuildNotePickup("Note_Z6B_GuardLog", gpRoot, new Vector3(14.6f, 0.95f, 1.8f), noteGuardLog, pal);
+            BuildItemPickup("Pickup_Z6B_Room301Key", gpRoot, new Vector3(15.2f, 0.96f, 1.8f), itemRoom301Key, "dt_pickup_301_key", pal.Silver);
+            BuildItemPickup("Pickup_Z6B_PaperLantern", gpRoot, new Vector3(15.85f, 0.98f, 1.8f), itemLantern, "dt_pickup_lantern", pal.FabricRed, inspectBeforePickup: true);
+        }
+
+        // =========================================================================
+        // V3 GAMEPLAY SYSTEMS: Phones, Hiding, Safe Lamps, Lantern, Stalker, Checkpoints, Narrative
+        // =========================================================================
+        private static void BuildV3GameplaySystems(
+            Transform envRoot, Transform gpRoot, Palette pal,
+            AudioClip sfxClick, AudioClip sfxCreak, AudioClip sfxScare, AudioClip sfxStatueCrk,
+            RedThreadBarrierInteractable redBarrier, AltarRitualPuzzle altarPuzzle)
+        {
+            GameObject v3Group = MakeGroup("V3_NarrativeAndStealthSystems", envRoot);
+
+            // 1. Rotary Desk Telephones (1994)
+            RotaryPhoneInteractable phoneZ1B = BuildRotaryPhone("RotaryPhone_Z1B", gpRoot, new Vector3(6.8f, 0.88f, 2.2f), "dt_phone_z1b", pal, sfxClick,
+                new[]
+                {
+                    new RotaryPhoneCallConfig
+                    {
+                        callIndex = 0,
+                        lines = new[]
+                        {
+                            new RotaryPhoneLineConfig { speaker = "Bà Tư", text = "Hải đó hả con... Đừng mở cửa Phòng 304 khi chưa đủ 3 Chứng Nhân Rối Gỗ.", durationSeconds = 4.0f },
+                            new RotaryPhoneLineConfig { speaker = "Bà Tư", text = "Chú Sáu bảo vệ còn giữ chìa Phòng 301 của bác ở Bãi Giữ Xe...", durationSeconds = 4.0f }
+                        }
+                    }
+                });
+
+            RotaryPhoneInteractable phoneZ2 = BuildRotaryPhone("RotaryPhone_Z2", gpRoot, new Vector3(2.0f, 0.88f, 14.3f), "dt_phone_z2", pal, sfxClick,
+                new[]
+                {
+                    new RotaryPhoneCallConfig
+                    {
+                        callIndex = 0,
+                        lines = new[]
+                        {
+                            new RotaryPhoneLineConfig { speaker = "Bé Út", text = "Anh Hải ơi... ngoài bến nước tối quá, đừng bỏ em một mình...", durationSeconds = 4.2f }
+                        }
+                    }
+                });
+            // Trigger Zone 1B phone when player enters Zone 1B -> Zone 2 doorway area
+            if (phoneZ1B != null)
+            {
+                GameObject trigPhone1 = new GameObject("Trigger_Call_Z1B");
+                trigPhone1.transform.SetParent(gpRoot, false);
+                trigPhone1.transform.position = new Vector3(4.5f, 1.2f, 2.0f);
+                BoxCollider bc1 = trigPhone1.AddComponent<BoxCollider>();
+                bc1.isTrigger = true;
+                bc1.size = new Vector3(3.0f, 2.4f, 3.0f);
+                NarrativeTrigger nt = trigPhone1.AddComponent<NarrativeTrigger>();
+                SetSerializedString(nt, "saveUniqueId", "dt_narr_phone1");
+                SetSerializedString(nt, "speaker", "Hải");
+                SetSerializedString(nt, "subtitleText", "Tiếng chuông điện thoại bàn... Ở đây từ năm 1994 sao vẫn còn reo?");
+                phoneZ1B.TriggerCall(0);
+            }
+
+            // 2. Three Hiding Spots (Bedroom 302, Room 301, Garden Shed 4C)
+            BuildHidingSpot("HidingSpot_Z1A_Wardrobe", gpRoot, v3Group.transform, new Vector3(-4.2f, 0f, 2.2f), 90f, "dt_hide_z1a", "Tủ gỗ Phòng 302", pal, sfxCreak);
+            BuildHidingSpot("HidingSpot_Z2B_Wardrobe", gpRoot, v3Group.transform, new Vector3(2.7f, 0f, 18.2f), 90f, "dt_hide_z2b", "Tủ gỗ Phòng 301", pal, sfxCreak);
+            BuildHidingSpot("HidingSpot_Z4C_Shed", gpRoot, v3Group.transform, new Vector3(-25.4f, 0f, 21.8f), 0f, "dt_hide_z4c", "Góc Chòi Kho", pal, sfxCreak);
+
+            // 3. Three Safe Oil Lamps (Hallway Z2, Courtyard Z4A, Banana Grove Z4B)
+            BuildSafeOilLamp("SafeOilLamp_Z2_Hallway", gpRoot, new Vector3(1.2f, 0.85f, 9.2f), "dt_lamp_z2", pal, sfxClick);
+            BuildSafeOilLamp("SafeOilLamp_Z4A_Courtyard", gpRoot, new Vector3(-8.5f, 0.85f, 25.0f), "dt_lamp_z4a", pal, sfxClick);
+            BuildSafeOilLamp("SafeOilLamp_Z4B_Banana", gpRoot, new Vector3(-17.0f, 0.85f, 28.5f), "dt_lamp_z4b", pal, sfxClick);
+
+            // 4. Canal Pier Lantern Release (Zone 4A)
+            LanternReleaseInteractable lanternRelease = BuildLanternRelease("LanternRelease_Z4A_Pier", gpRoot, new Vector3(1.9f, 0.35f, 30.2f), pal, sfxClick);
+
+            // 5. Patrolling Stalker Entity (Ông Bảy) + Waypoints
+            Vector3[] wpCoords = {
+                new Vector3(5.0f, 0f, 9.5f),
+                new Vector3(-5.5f, 0f, 10.0f),
+                new Vector3(-6.5f, 0f, 22.5f),
+                new Vector3(-10.5f, 0f, 28.0f),
+                new Vector3(-6.5f, 0f, 33.5f),
+                new Vector3(15.0f, 0f, 9.5f),
+                new Vector3(5.0f, 0f, 17.5f)
+            };
+            Transform[] wps = new Transform[wpCoords.Length];
+            GameObject wpParent = new GameObject("StalkerWaypoints_OngBay");
+            wpParent.transform.SetParent(gpRoot, false);
+            for (int i = 0; i < wpCoords.Length; i++)
+            {
+                GameObject wp = new GameObject("WP_" + i);
+                wp.transform.SetParent(wpParent.transform, false);
+                wp.transform.position = wpCoords[i];
+                wps[i] = wp.transform;
+            }
+
+            GameObject stalkerGo = new GameObject("Stalker_OngBay");
+            stalkerGo.transform.SetParent(gpRoot, false);
+            stalkerGo.transform.position = wpCoords[0];
+            GameObject stalkerVis = BuildWoodenPuppetMesh(stalkerGo.transform, pal, scale: 1.55f);
+            stalkerVis.name = "Visual_OngBay";
+            StalkerEntityController stalker = stalkerGo.AddComponent<StalkerEntityController>();
+            SetSerializedString(stalker, "saveUniqueId", "dt_stalker_ongbay");
+            SetSerializedObject(stalker, "visualRoot", stalkerVis);
+            SetSerializedObject(stalker, "caneTapSfx", sfxStatueCrk);
+            SetSerializedObject(stalker, "catchScareSfx", sfxScare);
+            SerializedObject stSo = new SerializedObject(stalker);
+            SerializedProperty wpArr = stSo.FindProperty("patrolWaypoints");
+            if (wpArr != null)
+            {
+                wpArr.arraySize = wps.Length;
+                for (int i = 0; i < wps.Length; i++) wpArr.GetArrayElementAtIndex(i).objectReferenceValue = wps[i];
+                stSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            if (redBarrier != null)
+            {
+                UnityEditor.Events.UnityEventTools.AddPersistentListener(redBarrier.OnBarrierCleared, stalker.ActivatePatrol);
+            }
+            if (altarPuzzle != null)
+            {
+                UnityEditor.Events.UnityEventTools.AddPersistentListener(altarPuzzle.OnPuzzleSolved, stalker.TriggerFinalChase);
+            }
+            if (lanternRelease != null)
+            {
+                UnityEditor.Events.UnityEventTools.AddPersistentListener(lanternRelease.OnLanternReleased, stalker.Pacify);
+                if (phoneZ2 != null)
+                {
+                    // Ring Zone 2 phone when player approaches the hallway scene
+                    GameObject trigPhone2 = new GameObject("Trigger_Call_Z2");
+                    trigPhone2.transform.SetParent(gpRoot, false);
+                    trigPhone2.transform.position = new Vector3(1.5f, 1.2f, 13.5f);
+                    BoxCollider bc2 = trigPhone2.AddComponent<BoxCollider>();
+                    bc2.isTrigger = true;
+                    bc2.size = new Vector3(3.0f, 2.4f, 2.4f);
+                    trigPhone2.AddComponent<NarrativeTrigger>();
+                    phoneZ2.TriggerCall(0);
+                }
+            }
+
+            // 6. Four Soft-Respawn Checkpoints
+            BuildRespawnCheckpoint("Checkpoint_Z1B_Living", gpRoot, new Vector3(4.5f, 1.0f, 2.5f));
+            BuildRespawnCheckpoint("Checkpoint_Z2_Hallway", gpRoot, new Vector3(3.0f, 1.0f, 8.0f));
+            BuildRespawnCheckpoint("Checkpoint_Z4A_Courtyard", gpRoot, new Vector3(-6.5f, 1.0f, 23.0f));
+            BuildRespawnCheckpoint("Checkpoint_Z6_Parking", gpRoot, new Vector3(14.5f, 1.0f, 9.5f));
+
+            // 7. Six One-Shot Story NarrativeTriggers
+            BuildNarrativeTrigger("Narr_Z1A_Start", gpRoot, new Vector3(-2.0f, 1.2f, 0.5f), new Vector3(3.5f, 2.4f, 3.5f), "dt_narr_z1a", "Hải", "Cơn mưa cuối năm 1999 lạnh buốt... Căn phòng 302 này vẫn y hệt đêm rằm tháng 7 năm 1994.");
+            BuildNarrativeTrigger("Narr_Z2_Hallway", gpRoot, new Vector3(3.2f, 1.2f, 6.0f), new Vector3(3.5f, 2.4f, 2.5f), "dt_narr_z2", "Hải", "Hành lang ngập mùi nhang tàn... Chiếc radio và tấm chiếu cói kia gợi lại điều gì đó rất quen.");
+            BuildNarrativeTrigger("Narr_Z3A_Kitchen", gpRoot, new Vector3(-5.0f, 1.2f, 8.5f), new Vector3(3.5f, 2.4f, 2.5f), "dt_narr_z3a", "Hải", "Gian bếp quê của Ông Bảy... Ngõ sau chăng đầy dây chỉ đỏ dẫn ra sân gạch tàu.");
+            BuildNarrativeTrigger("Narr_Z4A_Pier", gpRoot, new Vector3(0.0f, 1.2f, 29.8f), new Vector3(2.8f, 2.4f, 2.8f), "dt_narr_z4a", "Hải", "Bến nước xuồng ba lá... Năm xưa Út biến mất ngay tại đầu cầu gỗ này.");
+            BuildNarrativeTrigger("Narr_Z2B_Room301", gpRoot, new Vector3(4.6f, 1.2f, 16.8f), new Vector3(3.2f, 2.4f, 2.5f), "dt_narr_z2b", "Hải", "Phòng 301 của Bà Tư. Chiếc đồng hồ quả lắc kia dường như đang đợi mình chỉnh lại đúng giờ.");
+            BuildNarrativeTrigger("Narr_Z6B_GuardPost", gpRoot, new Vector3(15.0f, 1.2f, 4.2f), new Vector3(3.2f, 2.4f, 2.5f), "dt_narr_z6b", "Hải", "Chốt bảo vệ của Chú Sáu... Có cuốn sổ trực đêm 15/07/1994 và chiếc đèn hoa đăng giấy.");
+        }
+
+        private static RotaryPhoneInteractable BuildRotaryPhone(string name, Transform parent, Vector3 pos, string saveId, Palette pal, AudioClip clickSfx, RotaryPhoneCallConfig[] calls)
+        {
+            GameObject go = new GameObject(name);
+            go.layer = _layerInteractable;
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.size = new Vector3(0.32f, 0.24f, 0.30f);
+
+            MakeVisualPart("Base", go.transform, PrimitiveType.Cube, Vector3.zero, Vector3.zero, new Vector3(0.22f, 0.10f, 0.20f), pal.IronDark);
+            MakeVisualPart("Dial", go.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.06f, 0.02f), new Vector3(25f, 0f, 0f), new Vector3(0.11f, 0.015f, 0.11f), pal.Brass);
+            MakeVisualPart("Handset", go.transform, PrimitiveType.Cube, new Vector3(0f, 0.12f, -0.02f), Vector3.zero, new Vector3(0.24f, 0.045f, 0.065f), pal.IronDark);
+
+            RotaryPhoneInteractable phone = go.AddComponent<RotaryPhoneInteractable>();
+            SetSerializedString(phone, "saveUniqueId", saveId);
+            SetSerializedObject(phone, "pickupClickClip", clickSfx);
+            SerializedObject so = new SerializedObject(phone);
+            SerializedProperty callsProp = so.FindProperty("calls");
+            if (callsProp != null && calls != null)
+            {
+                callsProp.arraySize = calls.Length;
+                for (int i = 0; i < calls.Length; i++)
+                {
+                    SerializedProperty cProp = callsProp.GetArrayElementAtIndex(i);
+                    cProp.FindPropertyRelative("callIndex").intValue = calls[i].callIndex;
+                    SerializedProperty lProp = cProp.FindPropertyRelative("lines");
+                    lProp.arraySize = calls[i].lines.Length;
+                    for (int j = 0; j < calls[i].lines.Length; j++)
+                    {
+                        SerializedProperty lineEl = lProp.GetArrayElementAtIndex(j);
+                        lineEl.FindPropertyRelative("speaker").stringValue = calls[i].lines[j].speaker;
+                        lineEl.FindPropertyRelative("text").stringValue = calls[i].lines[j].text;
+                        lineEl.FindPropertyRelative("durationSeconds").floatValue = calls[i].lines[j].durationSeconds;
+                    }
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            return phone;
+        }
+
+        private static void BuildHidingSpot(string name, Transform gpRoot, Transform envParent, Vector3 pos, float rotY, string spotId, string displayName, Palette pal, AudioClip creakSfx)
+        {
+            GameObject go = new GameObject(name);
+            go.layer = _layerInteractable;
+            go.transform.SetParent(gpRoot, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.center = new Vector3(0f, 1.05f, 0f);
+            bc.size = new Vector3(1.1f, 2.1f, 0.85f);
+
+            MakeBox("CabinetBody", envParent, pos + Quaternion.Euler(0f, rotY, 0f) * new Vector3(0f, 1.05f, -0.15f), new Vector3(1.0f, 2.1f, 0.65f), pal.WoodDark, false);
+
+            GameObject hideView = new GameObject("HideViewPoint");
+            hideView.transform.SetParent(go.transform, false);
+            hideView.transform.localPosition = new Vector3(0f, 1.35f, 0.12f);
+
+            GameObject exitPt = new GameObject("ExitPoint");
+            exitPt.transform.SetParent(go.transform, false);
+            exitPt.transform.localPosition = new Vector3(0f, 1.0f, 1.05f);
+
+            HidingSpotInteractable spot = go.AddComponent<HidingSpotInteractable>();
+            SetSerializedString(spot, "spotId", spotId);
+            SetSerializedString(spot, "spotDisplayName", displayName);
+            SetSerializedObject(spot, "hideViewPoint", hideView.transform);
+            SetSerializedObject(spot, "exitPoint", exitPt.transform);
+            SetSerializedObject(spot, "enterExitSfx", creakSfx);
+        }
+
+        private static void BuildSafeOilLamp(string name, Transform parent, Vector3 pos, string saveId, Palette pal, AudioClip sfxClick)
+        {
+            GameObject go = new GameObject(name);
+            go.layer = _layerInteractable;
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.size = new Vector3(0.45f, 0.55f, 0.45f);
+
+            MakeVisualPart("Base", go.transform, PrimitiveType.Cylinder, Vector3.zero, Vector3.zero, new Vector3(0.18f, 0.08f, 0.18f), pal.Brass);
+            MakeVisualPart("Glass", go.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.14f, 0f), Vector3.zero, new Vector3(0.12f, 0.12f, 0.12f), pal.FabricWhiteSheer);
+            GameObject flame = MakeVisualPart("Flame", go.transform, PrimitiveType.Sphere, new Vector3(0f, 0.14f, 0f), Vector3.zero, new Vector3(0.05f, 0.08f, 0.05f), pal.LampEmissive);
+            Light l = go.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = new Color(1f, 0.68f, 0.25f);
+            l.intensity = 2.6f;
+            l.range = 7.0f;
+            l.shadows = LightShadows.None;
+
+            SafeOilLampInteractable lamp = go.AddComponent<SafeOilLampInteractable>();
+            SetSerializedString(lamp, "saveUniqueId", saveId);
+            SetSerializedObject(lamp, "lampLight", l);
+            SetSerializedObject(lamp, "flameVisual", flame);
+            SetSerializedObject(lamp, "lightSfx", sfxClick);
+        }
+
+        private static LanternReleaseInteractable BuildLanternRelease(string name, Transform parent, Vector3 pos, Palette pal, AudioClip sfxClick)
+        {
+            GameObject go = new GameObject(name);
+            go.layer = _layerInteractable;
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.size = new Vector3(0.85f, 0.75f, 0.85f);
+
+            GameObject lantern = new GameObject("FloatingLotusLantern");
+            lantern.transform.SetParent(go.transform, false);
+            lantern.transform.position = new Vector3(pos.x + 0.6f, -0.22f, pos.z);
+            MakeVisualPart("PetalBase", lantern.transform, PrimitiveType.Cylinder, Vector3.zero, Vector3.zero, new Vector3(0.35f, 0.04f, 0.35f), pal.PlasticRed);
+            MakeVisualPart("GlowCore", lantern.transform, PrimitiveType.Sphere, new Vector3(0f, 0.10f, 0f), Vector3.zero, new Vector3(0.16f, 0.18f, 0.16f), pal.LampEmissive);
+            Light l = lantern.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = new Color(1f, 0.72f, 0.32f);
+            l.intensity = 2.8f;
+            l.range = 8.0f;
+            l.shadows = LightShadows.None;
+
+            LanternReleaseInteractable lr = go.AddComponent<LanternReleaseInteractable>();
+            SetSerializedString(lr, "saveUniqueId", "dt_lantern_z4a");
+            SetSerializedObject(lr, "floatingLanternTransform", lantern.transform);
+            SetSerializedObject(lr, "releaseSfx", sfxClick);
+            return lr;
+        }
+
+        private static void BuildRespawnCheckpoint(string name, Transform parent, Vector3 pos)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.isTrigger = true;
+            bc.size = new Vector3(3.2f, 2.4f, 3.2f);
+            go.AddComponent<RespawnCheckpoint>();
+        }
+
+        private static void BuildNarrativeTrigger(string name, Transform parent, Vector3 pos, Vector3 size, string saveId, string speaker, string text)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.isTrigger = true;
+            bc.size = size;
+            NarrativeTrigger nt = go.AddComponent<NarrativeTrigger>();
+            SetSerializedString(nt, "saveUniqueId", saveId);
+            SetSerializedString(nt, "speaker", speaker);
+            SetSerializedString(nt, "subtitleText", text);
         }
 
         // =========================================================================
@@ -1211,6 +1655,7 @@ namespace HorrorGame.EditorTools
                     BuildQuickInventoryUi(instance.transform, player);
                     BuildInspectionOverlayUi(instance.transform);
                     instance.AddComponent<ObjectiveHUDView>();
+                    instance.AddComponent<SubtitleHUDView>();
                     instance.AddComponent<EndingScreenUI>();
                 }
             }
@@ -1686,7 +2131,7 @@ namespace HorrorGame.EditorTools
             SetSerializedObject(radio, "solvedVoiceClip", voiceClip);
         }
 
-        private static void BuildRedThreadBarrier(string name, Transform parent, Vector3 pos, ItemData scissorsItem, Palette pal, AudioClip snipSfx)
+        private static RedThreadBarrierInteractable BuildRedThreadBarrier(string name, Transform parent, Vector3 pos, ItemData scissorsItem, Palette pal, AudioClip snipSfx)
         {
             GameObject root = new GameObject(name);
             root.layer = _layerInteractable;
@@ -1718,9 +2163,10 @@ namespace HorrorGame.EditorTools
             SetSerializedObject(barrier, "threadVisualRoot", vis);
             SetSerializedObject(barrier, "blockingCollider", bc);
             SetSerializedObject(barrier, "cutSfx", snipSfx);
+            return barrier;
         }
 
-        private static void BuildAltarRitualPuzzle(string name, Transform parent, Vector3 centerPos, ItemData[] offeringItems,
+        private static AltarRitualPuzzle BuildAltarRitualPuzzle(string name, Transform parent, Vector3 centerPos, ItemData[] offeringItems,
             Palette pal, AudioClip rotateSfx, AudioClip solvedSfx, GameObject rewardRoot)
         {
             GameObject root = new GameObject(name);
@@ -1816,6 +2262,8 @@ namespace HorrorGame.EditorTools
             {
                 UnityEditor.Events.UnityEventTools.AddBoolPersistentListener(ritual.OnPuzzleSolved, rewardRoot.SetActive, true);
             }
+
+            return ritual;
         }
 
         private static void BuildFuseBox(string name, Transform parent, Vector3 pos, ItemData fuseItem, int slotCount, Palette pal,
@@ -2705,14 +3153,15 @@ namespace HorrorGame.EditorTools
             return SaveItemPrefab("Prefab_DT_Fuse", root);
         }
 
-        private static GameObject BuildItemPrefab_GardenKey(Palette pal)
+        private static GameObject BuildItemPrefab_GardenKey(Palette pal, string prefabName = "Prefab_DT_GardenKey", Material mat = null)
         {
-            GameObject root = new GameObject("Prefab_DT_GardenKey");
-            MakeVisualPart("Bow", root.transform, PrimitiveType.Cylinder, new Vector3(-0.045f, 0f, 0f), Vector3.zero, new Vector3(0.048f, 0.008f, 0.048f), pal.Brass);
-            MakeVisualPart("Shaft", root.transform, PrimitiveType.Cylinder, new Vector3(0.025f, 0f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.014f, 0.055f, 0.014f), pal.Brass);
-            MakeVisualPart("Tooth1", root.transform, PrimitiveType.Cube, new Vector3(0.068f, 0f, 0.015f), Vector3.zero, new Vector3(0.012f, 0.008f, 0.024f), pal.Brass);
-            MakeVisualPart("Tooth2", root.transform, PrimitiveType.Cube, new Vector3(0.048f, 0f, 0.012f), Vector3.zero, new Vector3(0.010f, 0.008f, 0.018f), pal.Brass);
-            return SaveItemPrefab("Prefab_DT_GardenKey", root);
+            Material m = mat != null ? mat : pal.Brass;
+            GameObject root = new GameObject(prefabName);
+            MakeVisualPart("Bow", root.transform, PrimitiveType.Cylinder, new Vector3(-0.045f, 0f, 0f), Vector3.zero, new Vector3(0.048f, 0.008f, 0.048f), m);
+            MakeVisualPart("Shaft", root.transform, PrimitiveType.Cylinder, new Vector3(0.025f, 0f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.014f, 0.055f, 0.014f), m);
+            MakeVisualPart("Tooth1", root.transform, PrimitiveType.Cube, new Vector3(0.068f, 0f, 0.015f), Vector3.zero, new Vector3(0.012f, 0.008f, 0.024f), m);
+            MakeVisualPart("Tooth2", root.transform, PrimitiveType.Cube, new Vector3(0.048f, 0f, 0.012f), Vector3.zero, new Vector3(0.010f, 0.008f, 0.018f), m);
+            return SaveItemPrefab(prefabName, root);
         }
 
         private static GameObject BuildItemPrefab_Matches(Palette pal)
@@ -2753,6 +3202,25 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("EyeL", root.transform, PrimitiveType.Sphere, new Vector3(-0.009f, 0.065f, 0.019f), Vector3.zero, new Vector3(0.008f, 0.007f, 0.005f), pal.IronDark);
             MakeVisualPart("EyeR", root.transform, PrimitiveType.Sphere, new Vector3( 0.009f, 0.065f, 0.019f), Vector3.zero, new Vector3(0.008f, 0.007f, 0.005f), pal.IronDark);
             return SaveItemPrefab(prefabName, root);
+        }
+
+        private static GameObject BuildItemPrefab_UtDoll(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_UtDoll");
+            MakeVisualPart("AoBaBa", root.transform, PrimitiveType.Capsule, Vector3.zero, Vector3.zero, new Vector3(0.055f, 0.055f, 0.042f), pal.FabricWhiteSheer);
+            MakeVisualPart("Pants", root.transform, PrimitiveType.Cube, new Vector3(0f, -0.055f, 0f), Vector3.zero, new Vector3(0.052f, 0.04f, 0.035f), pal.IronDark);
+            MakeVisualPart("Head", root.transform, PrimitiveType.Sphere, new Vector3(0f, 0.068f, 0f), Vector3.zero, new Vector3(0.046f, 0.048f, 0.045f), pal.StrawYellow);
+            MakeVisualPart("HairBow", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.095f, 0f), Vector3.zero, new Vector3(0.036f, 0.014f, 0.016f), pal.CandleRed);
+            return SaveItemPrefab("Prefab_DT_UtDoll", root);
+        }
+
+        private static GameObject BuildItemPrefab_PaperLantern(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_PaperLantern");
+            MakeVisualPart("Base", root.transform, PrimitiveType.Cylinder, new Vector3(0f, -0.03f, 0f), Vector3.zero, new Vector3(0.11f, 0.012f, 0.11f), pal.StrawYellow);
+            MakeVisualPart("LotusRing", root.transform, PrimitiveType.Cylinder, Vector3.zero, Vector3.zero, new Vector3(0.095f, 0.032f, 0.095f), pal.PlasticRed);
+            MakeVisualPart("Candle", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.015f, 0f), Vector3.zero, new Vector3(0.025f, 0.025f, 0.025f), pal.FabricWhiteSheer);
+            return SaveItemPrefab("Prefab_DT_PaperLantern", root);
         }
 
         private static NoteData MakeNote(string assetName, string id, string title, string content, Sprite illustration = null)

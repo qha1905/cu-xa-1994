@@ -99,7 +99,7 @@ namespace HorrorGame.Player
 
             if (_locomotion != null)
             {
-                _locomotion.ApplySavedPose(worldPosition.x, worldPosition.y, worldPosition.z, yaw, 0f);
+                _locomotion.SetOrientation(yaw, 0f);
             }
 
             if (wasEnabled)

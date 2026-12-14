@@ -323,6 +323,13 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Tab `HỒ SƠ` (`CaseBoardLogic` + `QuickInventoryUI`)**: Bổ sung tab thứ 3 trong túi đồ `Tab` tổng hợp hồ sơ 5 nhân vật, mật mã đã khám phá và tiến độ giải oan.
 - **Kiểm thử**: `115/115` bài test `.NET` xanh (`ClockPuzzleLogicTests`, `LanternReleaseLogicTests`, `CaseBoardLogicTests`, `Phase5ProgressionTests`), `0 Warning(s)`, `0 Error(s)`.
 
+### `feat(v3-05)` — Mở rộng `DongThapMapBuilder.cs`: Phòng 301 (Zone 2B), Chốt Bảo Vệ (Zone 6B) & Tích hợp Hệ thống Đợt 3
+- **Zone 2B — Phòng 301 (Căn hộ Bà Tư)**: Nối từ Hành lang Zone 2 qua cửa khóa `Door_Z2_ToRoom301` (`item_room301_key`), bổ sung lỗ nhìn trộm `Peephole_Z2_Room301` (thoáng hiện bóng Bà Tư), `HidingSpot_Z2B_Wardrobe` và Đồng hồ quả lắc `ClockPuzzle_Z2B` (`02:15`) mở hộc chứa `Pickup_Z2B_UtDoll` + `Note_Z2B_MrsTuLetter`.
+- **Zone 6B — Chốt Bảo Vệ Chú Sáu**: Nối trực tiếp phía Nam Zone 6 (`Wall_Z6_South`), đặt bàn trực đèn vàng, `Note_Z6B_GuardLog`, `Pickup_Z6B_Room301Key` và `Pickup_Z6B_PaperLantern`.
+- **Tích hợp toàn bản đồ**: 3 prefab 3D mới (`Prefab_DT_Room301Key`, `Prefab_DT_UtDoll`, `Prefab_DT_PaperLantern`), 2 Điện thoại bàn 1994 (`RotaryPhone_Z1B`, `RotaryPhone_Z2`), 3 Tủ/Góc trốn (`HidingSpot`), 3 Đèn dầu an toàn (`SafeOilLamp`), Điểm thả hoa đăng `LanternRelease_Z4A_Pier`, Oán Linh tuần tra `Stalker_OngBay` (nối `RedThreadBarrier → ActivatePatrol`, `AltarRitual → TriggerFinalChase`, `LanternRelease → Pacify`), 4 `RespawnCheckpoint`, 6 `NarrativeTrigger` và `SubtitleHUDView` trên Canvas.
+- **Kiểm thử**: `115/115` bài test `.NET` xanh, Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.
+
+
 
 
 
