@@ -157,5 +157,16 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - `AltarRitualLogic` (`ISaveable`), `AltarRitualPuzzle` (`BasePuzzle`) & `AltarPuppetInteractable`: kết hợp đặt đủ lễ vật lên mâm đồng và xoay các tượng rối gỗ về đúng hướng bàn thờ để giải phong ấn.
 - **Kiểm thử**: `82/82` bài test xanh (`RadioTunerLogicTests`, `AltarRitualLogicTests`).
 
+---
+
+## Mở rộng Bản đồ & Lối chơi Đồng Tháp 1994 — Phase E3 (`2026-12-14`)
+
+### `feat(phase-e3)` — Triển khai hành vi tượng rối gỗ tự dịch chuyển (`StatueShift`), chuyển khí quyển vùng (`ZoneAtmosphereTrigger`) và bài test E2E 6 Zone
+- **`HorrorGame.Horror`**:
+  - `StatueShiftLogic` (`ISaveable`) & `StatueShiftController`: hình nhân rối gỗ tự xoay đầu/đổi tư thế khi người chơi quay mặt đi khỏi tầm nhìn (dùng `Vector3.Dot` + `RaycastNonAlloc` lọc Player), phát tiếng gỗ kẹt 3D và lưu `CurrentPoseIndex`.
+  - `ZoneAtmosphereTrigger`: vùng kích hoạt nội suy mượt `RenderSettings.fogColor`/`fogDensity` và crossfade Ambient Audio qua `AudioManager` giữa khu vực trong nhà và sân gạch tàu/bến nước ven kênh Đồng Tháp.
+- **Kiểm thử**: `85/85` bài test xanh (`StatueShiftLogicTests`, `DongThapEndToEndTests` toàn trình 6 Zone + Save/Load giữa chừng).
+
+
 
 
