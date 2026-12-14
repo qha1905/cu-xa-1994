@@ -291,3 +291,15 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 ### `docs: mở rộng cốt truyện & đặc tả lối chơi Đợt 3 (Phòng 301, Chốt Bảo Vệ, Lẩn Trốn & Oán Linh Tuần Tra)`
 - Nâng cấp [docs/story-design.md](docs/story-design.md) bổ sung nhân vật **Chú Sáu Bảo Vệ**, **Phòng 301 (Căn hộ Bà Tư)**, **Chốt Bảo Vệ (Zone 6B)**, cú twist đêm **02:15**, kịch bản 3 cuộc gọi **Điện thoại bàn 1994**, 6 mốc **Độc thoại nội tâm**, toàn văn mẫu `NoteData` mới và **3 Kết thúc** (`SecretEnding` *Bến Sen Đón Em Về*, `TrueEnding`, `NormalEnding`).
 - Xuất bản bộ đặc tả [.scratch/cu-xa-1994-story-gameplay-v3/spec.md](.scratch/cu-xa-1994-story-gameplay-v3/spec.md) cùng 6 ticket triển khai độc lập (`V3-01` → `V3-06`) sẵn sàng cho agent xây dựng (`Subtitle` + `RotaryPhone`, `Hiding` + `BreathModel` + `Peephole`, `StalkerEntity` + `SafeOilLamp`, `ClockPuzzle` + `LanternRelease` + `CaseBoard` + 3 Endings, mở rộng `DongThapMapBuilder.cs` và E2E tests).
+
+---
+
+## Mở Rộng Cốt Truyện & Lối Chơi Đợt 3 (`2026-12-14`)
+
+### `feat(v3-01)` — Hệ thống Phụ đề Độc thoại (`Subtitle`) & Điện thoại bàn 1994 (`RotaryPhone`)
+- **Events (`CoreEvents.cs`)**: Bổ sung `SubtitleRequestedEvent` và `RotaryPhoneRingingEvent`.
+- **Phụ đề (`SubtitleLogic` + `SubtitleHUDView`)**: Hàng đợi phụ đề tiếng Việt tuần tự có ưu tiên `Interrupt`, tự xóa khi hết thời lượng và tự ẩn khi ở `Paused` / `ReadingNote` / `ViewingInventory`.
+- **Kích hoạt độc thoại (`NarrativeTriggerLogic` + `NarrativeTrigger`)**: Vùng trigger 1 lần triển khai `ISaveable` chống lặp sau Save/Load.
+- **Điện thoại bàn 1994 (`RotaryPhoneLogic` + `RotaryPhoneInteractable`)**: Máy trạng thái `Idle → Ringing → PlayingCall → Idle`, nhạc chuông 3D loop, nhấc máy `[E]` phát thoại + phụ đề tuần tự, lưu danh sách cuộc gọi đã nghe qua `ISaveable`.
+- **Kiểm thử**: `100/100` bài test `.NET` xanh (`SubtitleLogicTests`, `RotaryPhoneLogicTests`), `0 Warning(s)`, `0 Error(s)`.
+

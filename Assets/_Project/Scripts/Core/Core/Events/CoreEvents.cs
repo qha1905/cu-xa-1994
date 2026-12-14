@@ -103,4 +103,32 @@ namespace HorrorGame.Core
             PuzzleId = puzzleId ?? string.Empty;
         }
     }
+
+    public readonly struct SubtitleRequestedEvent
+    {
+        public readonly string Speaker;
+        public readonly string Text;
+        public readonly float DurationSeconds;
+        public readonly bool Interrupt;
+
+        public SubtitleRequestedEvent(string speaker, string text, float durationSeconds = 3.5f, bool interrupt = false)
+        {
+            Speaker = speaker ?? string.Empty;
+            Text = text ?? string.Empty;
+            DurationSeconds = durationSeconds;
+            Interrupt = interrupt;
+        }
+    }
+
+    public readonly struct RotaryPhoneRingingEvent
+    {
+        public readonly string PhoneId;
+        public readonly int CallIndex;
+
+        public RotaryPhoneRingingEvent(string phoneId, int callIndex)
+        {
+            PhoneId = phoneId ?? string.Empty;
+            CallIndex = callIndex;
+        }
+    }
 }
