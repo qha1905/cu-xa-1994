@@ -63,6 +63,8 @@ namespace HorrorGame.EditorTools
             public Material AltarYellow;
             public Material FabricRed;
             public Material FabricWhiteSheer;
+            public Material MosquitoNet;
+            public Material RedThreadGlow;
             public Material WaterCanal;
             public Material FoliageDark;
             public Material LampEmissive;
@@ -138,10 +140,10 @@ namespace HorrorGame.EditorTools
             // 4. Atmosphere, Skybox, Fog, Global Volume
             SetupAtmosphereAndPostProcess();
 
-            // 5. Core Managers & Player & UI
+            // 5. Core Managers & Player & UI (re-bind PauseMenu & NoteUI to the new scene's Player!)
             BuildManagers(ambIndoor);
-            BuildPlayer(sfxClick, sfxStep);
-            BuildUiCanvas(uiCanvasPrefab);
+            FirstPersonController fpc = BuildPlayer(sfxClick, sfxStep);
+            BuildUiCanvas(uiCanvasPrefab, fpc);
 
             GameObject envRoot = new GameObject("--- ENVIRONMENT_DONG_THAP ---");
             GameObject gameplayRoot = new GameObject("--- GAMEPLAY_SYSTEMS ---");
@@ -249,17 +251,17 @@ namespace HorrorGame.EditorTools
             mainDoor = BuildDoor("Door_Z1_ToHallway", gpRoot, new Vector3(1.5f, 0f, 4f), 1.1f, 2.3f, pal.WoodDark,
                 lockedByPuzzle: true, keyItem: null, sfxCreak: sfxCreak, saveId: "dt_door_z1_main");
 
-            // Padlock 1994 next to main door (X=0.7, Y=1.25, Z=3.85)
-            BuildPadlock("Padlock_Z1_Main", gpRoot, new Vector3(0.75f, 1.25f, 3.84f), "1994", pal, sfxClick, mainDoor);
+            // Padlock 1994 placed right next to the main door in Zone 1B (X=2.88, Y=1.25, Z=3.84)
+            BuildPadlock("Padlock_Z1_Main", gpRoot, new Vector3(2.88f, 1.25f, 3.84f), "1994", pal, sfxClick, mainDoor);
 
             // === Zone 1A Props ===
-            // Bed with sheer mosquito net (giường gỗ giăng mùng trắng + chiếu cói đỏ)
+            // Bed with sheer transparent mosquito net (giường gỗ giăng mùng trắng bán trong suốt + chiếu cói đỏ)
             GameObject bed = MakePropRoot("Prop_BedWithMosquitoNet", parent, new Vector3(-3.6f, 0f, -2.2f));
             MakeBox("BedFrame", bed.transform, new Vector3(0f, 0.22f, 0f), new Vector3(1.7f, 0.3f, 2.2f), pal.WoodDark, true);
             MakeVisualPart("RedMat", bed.transform, PrimitiveType.Cube, new Vector3(0f, 0.39f, 0f), Vector3.zero, new Vector3(1.58f, 0.04f, 2.08f), pal.FabricRed);
-            MakeVisualPart("NetTop", bed.transform, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0f), Vector3.zero, new Vector3(1.72f, 0.02f, 2.22f), pal.FabricWhiteSheer);
-            MakeVisualPart("NetSideF", bed.transform, PrimitiveType.Cube, new Vector3(0.86f, 1.05f, 0f), Vector3.zero, new Vector3(0.02f, 1.35f, 2.2f), pal.FabricWhiteSheer);
-            MakeVisualPart("NetSideR", bed.transform, PrimitiveType.Cube, new Vector3(0f, 1.05f, 1.1f), Vector3.zero, new Vector3(1.7f, 1.35f, 0.02f), pal.FabricWhiteSheer);
+            MakeVisualPart("NetTop", bed.transform, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0f), Vector3.zero, new Vector3(1.72f, 0.02f, 2.22f), pal.MosquitoNet);
+            MakeVisualPart("NetSideF", bed.transform, PrimitiveType.Cube, new Vector3(0.86f, 1.05f, 0f), Vector3.zero, new Vector3(0.02f, 1.35f, 2.2f), pal.MosquitoNet);
+            MakeVisualPart("NetSideR", bed.transform, PrimitiveType.Cube, new Vector3(0f, 1.05f, 1.1f), Vector3.zero, new Vector3(1.7f, 1.35f, 0.02f), pal.MosquitoNet);
 
             // Hammock (võng xếp miền Tây) đặt gọn giữa phòng ngủ không vướng bàn
             GameObject hammock = MakePropRoot("Prop_Hammock_MienTay", parent, new Vector3(-1.8f, 0f, -2.6f));
@@ -288,7 +290,7 @@ namespace HorrorGame.EditorTools
 
             // Pedestal + Inspectable Old Statue (code 1994 underneath!)
             MakeBox("Pedestal_Z1_Statue", parent, new Vector3(-1.3f, 0.37f, 2.5f), new Vector3(0.65f, 0.74f, 0.65f), pal.WoodDark, true);
-            BuildInspectableStatue("Old_Statue_Z1", gpRoot, new Vector3(-1.3f, 0.74f, 2.5f), pal);
+            BuildInspectableStatue("Tuong_Go_Co", gpRoot, new Vector3(-1.3f, 0.74f, 2.5f), pal);
 
             // Warm bedroom lamp
             MakeCandleLight("Light_Z1A_WarmLamp", parent, new Vector3(-3.9f, 1.35f, 2.5f), new Color(1f, 0.72f, 0.38f), 2.4f, 6.2f);
@@ -298,7 +300,7 @@ namespace HorrorGame.EditorTools
             // === Zone 1B Props (Phòng khách 90s) ===
             // Ceiling Fan (CeilingFanSpinner) + Switch
             livingFan = BuildCeilingFan("CeilingFan_Z1B", gpRoot, new Vector3(4.5f, 3.38f, 0f), pal);
-            BuildWallSwitch("Switch_Z1B_Fan", gpRoot, new Vector3(3.05f, 1.25f, 3.88f), livingFan, null,
+            BuildWallSwitch("Switch_Z1B_Fan", gpRoot, new Vector3(3.55f, 1.25f, 3.88f), livingFan, null,
                 "[E] Bật quạt trần", "[E] Tắt quạt trần", sfxClick, pal);
 
             // TV Cabinet + CRT TV (CrtTvScareProp) + Cassette Tape pickup
@@ -336,9 +338,9 @@ namespace HorrorGame.EditorTools
             BuildDoor("Door_Z2_ToKitchen", gpRoot, new Vector3(-2f, 0f, 8f), 1.2f, 2.3f, pal.WoodDark,
                 lockedByPuzzle: false, keyItem: null, sfxCreak: sfxCreak, saveId: "dt_door_z2_kitchen", rotY: -90f);
 
-            // East wall X=12 (opening to Zone 6 Parking at Z[8.5..10.5] blocked by SlidingIronGate)
+            // East wall X=12 (opening to Zone 6 Parking at Z[8.5..10.5] blocked by SlidingIronGate, sealed cleanly to Z=16.1!)
             MakeBox("Wall_Z2_East_S", parent, new Vector3(12f, 1.7f, 6.25f), new Vector3(0.2f, 3.4f, 4.5f), pal.WallTealMold, true);
-            MakeBox("Wall_Z2_East_N", parent, new Vector3(12f, 1.7f, 12.75f), new Vector3(0.2f, 3.4f, 4.5f), pal.WallTealMold, true);
+            MakeBox("Wall_Z2_East_N", parent, new Vector3(12f, 1.7f, 13.3f), new Vector3(0.2f, 3.4f, 5.6f), pal.WallTealMold, true);
             MakeBox("Wall_Z2_East_Top", parent, new Vector3(12f, 2.85f, 9.5f), new Vector3(0.2f, 1.1f, 2.0f), pal.WallTealMold, true);
 
             // South wall extension X[8..12] at Z=4
@@ -411,12 +413,14 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("KitchenLegFR", parent, PrimitiveType.Cube, new Vector3(-4.48f, 0.39f, 9.82f), Vector3.zero, new Vector3(0.07f, 0.78f, 0.07f), pal.WoodDark);
             MakeVisualPart("KitchenLegBL", parent, PrimitiveType.Cube, new Vector3(-5.92f, 0.39f, 10.58f), Vector3.zero, new Vector3(0.07f, 0.78f, 0.07f), pal.WoodDark);
             MakeVisualPart("KitchenLegBR", parent, PrimitiveType.Cube, new Vector3(-4.48f, 0.39f, 10.58f), Vector3.zero, new Vector3(0.07f, 0.78f, 0.07f), pal.WoodDark);
-            MakeBox("Shelf_Z3A_Brick", parent, new Vector3(-4.2f, 0.85f, 6.6f), new Vector3(2.4f, 0.08f, 0.65f), pal.WoodDark, true);
+            MakeBox("Shelf_Z3A_Brick", parent, new Vector3(-4.2f, 0.85f, 6.45f), new Vector3(2.4f, 0.08f, 0.65f), pal.WoodDark, true);
+            MakeVisualPart("ShelfLegL", parent, PrimitiveType.Cube, new Vector3(-5.25f, 0.42f, 6.7f), Vector3.zero, new Vector3(0.07f, 0.84f, 0.07f), pal.WoodDark);
+            MakeVisualPart("ShelfLegR", parent, PrimitiveType.Cube, new Vector3(-3.15f, 0.42f, 6.7f), Vector3.zero, new Vector3(0.07f, 0.84f, 0.07f), pal.WoodDark);
             MakeCandleLight("Light_Z3A_OilLamp", parent, new Vector3(-5.5f, 1.08f, 10.2f), new Color(1f, 0.62f, 0.24f), 2.8f, 7.5f);
 
             BuildNotePickup("Note_Z3_Kitchen", gpRoot, new Vector3(-5.0f, 0.85f, 10.2f), noteKitchen, pal);
             BuildItemPickup("Pickup_Z3_Scissors", gpRoot, new Vector3(-8.4f, 0.78f, 8.6f), itemScissors, "dt_pickup_scissors", pal.Silver);
-            BuildItemPickup("Pickup_Z3_Incense", gpRoot, new Vector3(-4.2f, 0.94f, 6.6f), itemIncense, "dt_pickup_incense", pal.CandleRed);
+            BuildItemPickup("Pickup_Z3_Incense", gpRoot, new Vector3(-4.2f, 0.94f, 6.45f), itemIncense, "dt_pickup_incense", pal.CandleRed);
 
             // Zone 3B Narrow Red-Thread Alley: X[-7.5..-5.5], Z[14..21]
             MakeFloor("Floor_Z3B_Alley", parent, new Vector3(-6.5f, 0f, 17.5f), new Vector3(2.0f, 0.1f, 7f), pal.FloorConcrete, FootstepSurface.Concrete);
@@ -460,11 +464,12 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("Bench", boat.transform, PrimitiveType.Cube, new Vector3(0f, 0.12f, 0f), new Vector3(0f, 14f, 0f), new Vector3(0.85f, 0.05f, 0.28f), pal.WallBambooWood);
             boat.AddComponent<BoatGentleRock>();
 
-            // Perimeter walls / fences keeping player cleanly inside Zone 4
+            // Perimeter walls / fences keeping player cleanly inside Zone 4 (sealed 100%)
             MakeBox("Fence_Z4_West", parent, new Vector3(-14f, 1.3f, 28f), new Vector3(0.2f, 2.6f, 14.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_SouthL", parent, new Vector3(-10.75f, 1.3f, 21f), new Vector3(6.5f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_SouthR", parent, new Vector3(0.25f, 1.3f, 21f), new Vector3(11.5f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_East", parent, new Vector3(6f, 1.3f, 28f), new Vector3(0.2f, 2.6f, 14.2f), pal.IronDark, true);
+            MakeBox("Fence_Z4_NorthL", parent, new Vector3(-13f, 1.3f, 35f), new Vector3(2.2f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_NorthR", parent, new Vector3(1f, 1.3f, 35f), new Vector3(10.2f, 2.6f, 0.2f), pal.IronDark, true);
 
             // Bàn thờ Ông Thiên ngoài sân (Mekong Delta signature!)
@@ -616,7 +621,7 @@ namespace HorrorGame.EditorTools
             smGo.AddComponent<SaveManager>();
         }
 
-        private static void BuildPlayer(AudioClip clickSfx, AudioClip stepSfx)
+        private static FirstPersonController BuildPlayer(AudioClip clickSfx, AudioClip stepSfx)
         {
             GameObject player = new GameObject("Player");
             player.tag = "Player";
@@ -732,6 +737,8 @@ namespace HorrorGame.EditorTools
                 maskProp.intValue = 1 << _layerInteractable;
                 dso.ApplyModifiedPropertiesWithoutUndo();
             }
+
+            return fpc;
         }
 
         private static GameObject CaptureOrLoadHudCanvasPrefab()
@@ -752,12 +759,25 @@ namespace HorrorGame.EditorTools
             return null;
         }
 
-        private static void BuildUiCanvas(GameObject uiPrefab)
+        private static void BuildUiCanvas(GameObject uiPrefab, FirstPersonController player)
         {
             if (uiPrefab != null)
             {
                 GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(uiPrefab);
                 instance.name = "Canvas";
+
+                // Re-bind scene-local playerController reference so ESC PauseMenu and E/ESC NoteUI work 100%!
+                if (player != null)
+                {
+                    foreach (PauseMenu pm in instance.GetComponentsInChildren<PauseMenu>(true))
+                    {
+                        SetSerializedObject(pm, "playerController", player);
+                    }
+                    foreach (NoteUI noteUi in instance.GetComponentsInChildren<NoteUI>(true))
+                    {
+                        SetSerializedObject(noteUi, "playerController", player);
+                    }
+                }
             }
 
             GameObject es = new GameObject("EventSystem");
@@ -1013,7 +1033,7 @@ namespace HorrorGame.EditorTools
                 float y = -0.9f + (i % 7) * 0.34f;
                 float rz = (i % 2 == 0 ? 18f : -22f) + (i * 3f);
                 MakeVisualPart("Thread_" + i, vis.transform, PrimitiveType.Cylinder, new Vector3(0f, y, (i % 3 - 1) * 0.14f),
-                    new Vector3(0f, 0f, 90f + rz), new Vector3(0.015f, 1.05f, 0.015f), pal.PlasticRed);
+                    new Vector3(0f, 0f, 90f + rz), new Vector3(0.015f, 1.05f, 0.015f), pal.RedThreadGlow);
             }
             // Hanging photos & talismans on red threads
             for (int p = 0; p < 4; p++)
@@ -1182,7 +1202,7 @@ namespace HorrorGame.EditorTools
             BuildWoodenPuppetMesh(root.transform, pal, scale: 0.45f);
 
             InspectableInteractable insp = root.AddComponent<InspectableInteractable>();
-            SetSerializedString(insp, "displayName", "Tượng rối gỗ cổ");
+            SetSerializedString(insp, "displayNameOverride", "Tượng rối gỗ cổ");
             GameObject existingPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Props/Prefab_OldStatue_Inspect.prefab");
             if (existingPrefab != null)
             {
@@ -1634,6 +1654,20 @@ namespace HorrorGame.EditorTools
             p.AltarYellow = MakeMat(urpLit, "Mat_DT_AltarYellow", "Tex_Altar_YellowCloth", new Color(0.95f, 0.90f, 0.78f), 0.14f, 0f, Vector2.one, 0.35f);
             p.FabricRed = MakeMat(urpLit, "Mat_DT_FabricRed", null, new Color(0.55f, 0.10f, 0.09f), 0.12f, 0f, Vector2.one, 0f);
             p.FabricWhiteSheer = MakeMat(urpLit, "Mat_DT_FabricWhite", null, new Color(0.76f, 0.78f, 0.74f), 0.10f, 0f, Vector2.one, 0f);
+            p.MosquitoNet = MakeMat(urpLit, "Mat_DT_MosquitoNet", null, new Color(0.86f, 0.88f, 0.85f, 0.24f), 0.05f, 0f, Vector2.one, 0f);
+            p.MosquitoNet.SetFloat("_Surface", 1f);
+            p.MosquitoNet.SetFloat("_Blend", 0f);
+            p.MosquitoNet.SetFloat("_ZWrite", 0f);
+            p.MosquitoNet.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            p.MosquitoNet.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            p.MosquitoNet.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            p.MosquitoNet.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(p.MosquitoNet);
+
+            p.RedThreadGlow = MakeMat(urpLit, "Mat_DT_RedThreadGlow", null, new Color(0.78f, 0.08f, 0.06f, 1f), 0.2f, 0f, Vector2.one, 0f);
+            p.RedThreadGlow.EnableKeyword("_EMISSION");
+            p.RedThreadGlow.SetColor("_EmissionColor", new Color(0.32f, 0.03f, 0.02f, 1f));
+            EditorUtility.SetDirty(p.RedThreadGlow);
             p.WaterCanal = MakeMat(urpLit, "Mat_DT_WaterCanal", null, new Color(0.04f, 0.08f, 0.07f), 0.88f, 0.15f, Vector2.one, 0f);
             p.FoliageDark = MakeMat(urpLit, "Mat_DT_FoliageDark", null, new Color(0.10f, 0.22f, 0.11f), 0.18f, 0f, Vector2.one, 0f);
             p.LampEmissive = MakeMat(urpLit, "Mat_DT_LampEmissive", null, new Color(0.72f, 0.78f, 0.68f), 0.4f, 0f, Vector2.one, 0f);

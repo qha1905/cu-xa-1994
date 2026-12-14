@@ -179,6 +179,14 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - Menu **`CuXa1994 → Build Dong Thap 1994 Map`** tự động tạo scene mới `Assets/_Project/Scenes/DongThap1994_Full.unity` (giữ nguyên `SampleScene.unity`), sinh 8 `ItemData`, 4 `NoteData`, 27 URP Materials, trọn bộ kiến trúc & props 6 Zone (tách node con `Visual` để dễ thay mesh `.fbx`), nối sẵn toàn bộ Puzzle (`Padlock`, `RadioTuner`, `AltarRitual`, `FuseBox`), `SlidingIronGate`, `RedThreadBarrier`, `StatueShift`, `ScareTrigger`, `GhostEvent`, `ZoneAtmosphereTrigger` và UI HUD/NoteUI/PauseMenu.
 - **Kiểm thử**: `85/85` bài test `.NET` xanh (`0 Warning`, `0 Error`); Unity 6 URP biên dịch `0 Error`, kiểm chứng trực quan toàn bộ 6 Zone.
 
+### `fix(phase-e5)` — Khắc phục phím ESC PauseMenu, tên tượng gỗ, vị trí ổ khóa cạnh cửa, bít kín khe hở tường và mùng ngủ bán trong suốt
+- **Sửa lỗi `ESC` không mở PauseMenu / đóng NoteUI**: Tự động nối lại tham chiếu `playerController` trên `PauseMenu` và `NoteUI` tới `Player` mới tạo trong `DongThapMapBuilder.BuildUiCanvas()`.
+- **Sửa lỗi tên tượng gỗ (`Old_Statue_Z1`)**: Gán đúng trường `displayNameOverride = "Tượng rối gỗ cổ"` trên `InspectableInteractable`.
+- **Dời `Padlock_Z1_Main` ra ngay cạnh cửa chính (`X = 2.88, Y = 1.25, Z = 3.84`)** và dịch công tắc quạt sang `X = 3.55`.
+- **Bít kín 2 khe hở tường**: Kéo dài `Wall_Z2_East_N` tới `Z = 16.1` (bít góc tây bắc Zone 6) và bổ sung `Fence_Z4_NorthL` (bít góc tây bắc Zone 4 cạnh Phòng Thờ Cấm).
+- **Hoàn thiện thẩm mỹ**: Chuyển mùng ngủ sang URP Transparent (`Mat_DT_MosquitoNet`, alpha `0.24`), thêm 2 chân đỡ kệ bếp `Shelf_Z3A_Brick`, thêm phát sáng đỏ nhẹ (`Mat_DT_RedThreadGlow`) cho mạng dây chỉ đỏ trong ngõ hẹp.
+
+
 
 
 
