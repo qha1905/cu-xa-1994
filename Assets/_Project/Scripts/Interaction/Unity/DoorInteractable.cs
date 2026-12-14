@@ -16,6 +16,7 @@ namespace HorrorGame.Interaction
         [SerializeField] private Transform hingePivot;
         [SerializeField] private Vector3 hingeAxis = Vector3.up;
         [SerializeField] private float openAngle = 95f;
+        [SerializeField] private bool openAwayFromPlayer = true;
         [SerializeField] private float swingDuration = 0.7f;
         [SerializeField] private float slamDuration = 0.14f;
 
@@ -113,6 +114,7 @@ namespace HorrorGame.Interaction
             switch (outcome)
             {
                 case DoorInteractionOutcome.Opened:
+                    UpdateOpenRotationForPlayer(player);
                     Play3D(openSfx);
                     AnimateToState(isOpen: true, swingDuration);
                     break;
@@ -121,6 +123,7 @@ namespace HorrorGame.Interaction
                     AnimateToState(isOpen: false, swingDuration);
                     break;
                 case DoorInteractionOutcome.UnlockedAndOpened:
+                    UpdateOpenRotationForPlayer(player);
                     Play3D(unlockSfx != null ? unlockSfx : openSfx);
                     AnimateToState(isOpen: true, swingDuration);
                     break;
@@ -130,6 +133,23 @@ namespace HorrorGame.Interaction
                     Play3D(lockedRattleSfx);
                     break;
             }
+        }
+
+        private void UpdateOpenRotationForPlayer(FirstPersonController player)
+        {
+            if (!openAwayFromPlayer || player == null || hingePivot == null)
+            {
+                return;
+            }
+
+            Vector3 axis = hingeAxis.sqrMagnitude > 0.0001f ? hingeAxis.normalized : Vector3.up;
+            Quaternion parentRot = hingePivot.parent != null ? hingePivot.parent.rotation : Quaternion.identity;
+            Vector3 closedForward = parentRot * _closedRotation * Vector3.forward;
+            float side = Vector3.Dot(closedForward, player.transform.position - hingePivot.position);
+
+            // Player đứng phía -forward -> mở sang +forward (-|openAngle|); đứng phía +forward -> mở sang -forward (+|openAngle|)
+            float signedAngle = side < 0f ? -Mathf.Abs(openAngle) : Mathf.Abs(openAngle);
+            _openRotation = _closedRotation * Quaternion.AngleAxis(signedAngle, axis);
         }
 
         /// <summary>

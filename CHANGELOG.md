@@ -122,3 +122,15 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - Tắt `blocksRaycasts`/`interactable` trên `ToastPanel` & `StaminaBar` của `HUDController`, chuyển việc phát trạng thái pin ban đầu sang `FlashlightController.Start()`, đồng bộ cảnh báo đỏ từ `FlashlightChangedEvent.IsLowBattery` và cache chuỗi phần trăm pin tránh cấp phát GC mỗi frame.
 - Mở rộng `VerticalSliceEndToEndTests` giữ lại **Item** tồn kho để xác minh khôi phục `Inventory` không rỗng sau Save/Load, và chuẩn hóa hướng dẫn `Directional Light` cho Layer `Inspection` trong URP.
 - **Kiểm thử**: `71/71` bài test xanh (`0 Warning(s)`, `0 Error(s)`).
+
+---
+
+## Hoàn thiện Tương tác Môi trường & Dựng Vertical Slice Unity MCP (`2026-12-14`)
+
+### `feat(interaction)` — Bổ sung quạt trần quay, công tắc tường tương tác và mở cửa đẩy 2 chiều
+- **`DoorInteractable`**: Thêm `openAwayFromPlayer` để cửa luôn mở đẩy sang phía đối diện so với vị trí đứng của người chơi (đứng trong phòng ngủ mở sang hành lang và ngược lại).
+- **`CeilingFanSpinner`**: Script quay cụm cánh quạt trần quanh trục Y với tăng/giảm tốc theo quán tính khi bật/tắt.
+- **`ToggleSwitchInteractable`**: Triển khai `IInteractable` cho công tắc tường 1994 bật/tắt quạt trần và đèn, có nghiêng nút công tắc vật lý và phát âm thanh tách 3D.
+- **Dựng bối cảnh & âm thanh trong Unity 6 URP (qua Unity MCP)**: Hoàn thiện kiến trúc phòng ngủ + hành lang Cư Xá 1994, 4 bộ Texture PBR + Normal Map (tường vôi bong tróc, gạch bông 1994, gỗ cũ, trần thấm nước), ánh sáng đêm + sương mù Fog + `Global Volume` Post-Processing, tượng gỗ cổ (kèm mã `1994` khắc dưới đáy khi soi 3D), ổ khóa 4 bánh xe số `0–9`, bóng ma Áo Dài, đồ trang trí 1994, làm nét UI `1920×1080` và 6 clip âm thanh kinh dị `.wav`.
+- **Kiểm thử**: `71/71` bài test xanh (`0 Warning(s)`, `0 Error(s)`).
+
