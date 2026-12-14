@@ -215,3 +215,7 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - Thay nội dung giọng đọc thành **chuyện ma đêm khuya Đồng Tháp** về bóng áo dài trắng bên xuồng ba lá bến nước đêm rằm tháng Bảy (không tiết lộ vị trí kéo hay lời giải đố), dựng bằng giọng nam trầm chậm rãi (`vi-VN-NamMinhNeural` + xử lý trầm ấm & hiệu ứng radio AM 1994, `36.5s`).
   - Chuyển phát giọng radio từ 2D sang `AudioSource` **3D Spatial (`AudioRolloffMode.Linear`, `minDistance = 0.8m`, `maxDistance = 5.0m`)** cho cả `staticLoopSource`, `clueLoopSource` và `voiceAudioSource` để khi người chơi đi xa quá `5m` sẽ tắt tiếng hoàn toàn.
 - **Kiểm thử**: `86/86` bài test `.NET` xanh, Unity 6 URP biên dịch `0 Error`.
+
+### `fix(phase-e5)` — Xóa vòng 8 chấm, mũi tên chỉ hướng và số La Mã dưới chân 4 tượng gỗ trong Phòng Thờ Cấm
+- Gỡ bỏ `CompassRing_*` (8 chấm la bàn), `DirectionPointer` (mũi tên đỏ trên đế) và `Label_*` (số La Mã dưới sàn) trong `DongThapMapBuilder.BuildAltarRitualPuzzle()` để không gian Phòng Thờ Cấm (`Zone 5`) sạch sẽ, tự nhiên hơn (người chơi quan sát trực tiếp hướng mặt tượng).
+

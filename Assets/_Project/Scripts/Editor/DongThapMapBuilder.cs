@@ -1237,33 +1237,6 @@ namespace HorrorGame.EditorTools
                 pbc.size = new Vector3(0.55f, 1.44f, 0.55f);
 
                 BuildWoodenPuppetMesh(pGo.transform, pal, scale: 1.45f);
-                // Clear forward brass/red nose pointer on the rotating puppet base pointing toward its active dot!
-                MakeVisualPart("DirectionPointer", pGo.transform, PrimitiveType.Cube,
-                    new Vector3(0f, 0.08f, 0.34f), Vector3.zero, new Vector3(0.06f, 0.04f, 0.14f), pal.PlasticRed);
-
-                // Fixed 8-dot floor compass ring around each puppet base so player sees all 8 directions clearly!
-                GameObject ringGo = MakePropRoot("CompassRing_" + romanLabels[i], root.transform, pOffsets[i]);
-                for (int d = 0; d < 8; d++)
-                {
-                    float rad = d * 45f * Mathf.Deg2Rad;
-                    Vector3 dotPos = new Vector3(Mathf.Sin(rad) * 0.44f, 0.03f, Mathf.Cos(rad) * 0.44f);
-                    bool isNorth = (d == 0);
-                    Material dotMat = isNorth ? pal.PlasticRed : pal.Brass;
-                    Vector3 dotScale = isNorth ? new Vector3(0.08f, 0.025f, 0.08f) : new Vector3(0.055f, 0.018f, 0.055f);
-                    MakeVisualPart("Dot_" + d, ringGo.transform, PrimitiveType.Cylinder, dotPos, Vector3.zero, dotScale, dotMat);
-                }
-
-                // Fixed Roman numeral floor plaque next to puppet base so players can match the 4 boxes on the Diagram!
-                GameObject lblGo = new GameObject("Label_" + romanLabels[i]);
-                lblGo.transform.SetParent(root.transform, false);
-                lblGo.transform.localPosition = pOffsets[i] + new Vector3(0f, 0.05f, -0.58f);
-                lblGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                TextMeshPro ltmp = lblGo.AddComponent<TextMeshPro>();
-                ltmp.text = romanLabels[i];
-                ltmp.fontSize = 2.4f;
-                ltmp.fontStyle = FontStyles.Bold;
-                ltmp.alignment = TextAlignmentOptions.Center;
-                ltmp.color = new Color(0.95f, 0.80f, 0.42f, 1f);
 
                 AltarPuppetInteractable pi = pGo.AddComponent<AltarPuppetInteractable>();
                 SetSerializedObject(pi, "ownerPuzzle", ritual);
