@@ -5,7 +5,8 @@ namespace HorrorGame.Core
     public enum EndingType
     {
         NormalEnding = 0,
-        TrueEnding = 1
+        TrueEnding = 1,
+        SecretEnding = 2
     }
 
     public readonly struct EndingResult
@@ -35,14 +36,14 @@ namespace HorrorGame.Core
     }
 
     /// <summary>
-    /// Pure C# evaluator determining whether the player achieved the Normal Ending
-    /// or the True Ending (collecting all 3 Wooden Puppet Witnesses before escaping).
+    /// Pure C# evaluator determining Normal Ending, True Ending (3/3 Witnesses),
+    /// or Secret Ending (3/3 Witnesses + Canal Lantern Release).
     /// </summary>
     public static class EndingEvaluationLogic
     {
         public const int RequiredWitnesses = 3;
 
-        public static EndingResult Evaluate(InventoryModel inventory)
+        public static EndingResult Evaluate(InventoryModel inventory, bool isLanternReleased = false)
         {
             int count = 0;
             if (inventory != null)
@@ -50,6 +51,18 @@ namespace HorrorGame.Core
                 if (inventory.HasItem("item_witness_1", 1)) count++;
                 if (inventory.HasItem("item_witness_2", 1)) count++;
                 if (inventory.HasItem("item_pond_box", 1)) count++;
+            }
+
+            if (count >= RequiredWitnesses && isLanternReleased)
+            {
+                return new EndingResult(
+                    EndingType.SecretEnding,
+                    "KẾT THÚC ẨN (SECRET ENDING)",
+                    "BẾN SEN ĐÓN EM VỀ",
+                    "Đèn hoa đăng mang theo búp bê vải của Bé Út trôi êm ra giữa đầm sen Đồng Tháp. Cả 3 Chứng Nhân Rối Gỗ nứt vỡ trong ánh bình minh, hóa giải hoàn toàn oán khí của Ông Bảy.\n"
+                    + "Ngoài bến nước, bóng dáng Bé Út mỉm cười vẫy tay chào Hải lần cuối rồi tan vào nắng sớm ấm áp — lời nguyền Cư Xá Bến Sen khép lại mãi mãi.",
+                    count,
+                    RequiredWitnesses);
             }
 
             if (count >= RequiredWitnesses)

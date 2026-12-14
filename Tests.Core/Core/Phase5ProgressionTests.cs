@@ -71,5 +71,20 @@ namespace HorrorGame.Tests.Core
             Assert.Equal(3, result.WitnessesTotal);
             Assert.Contains("KẾT THÚC THẬT", result.BadgeText);
         }
+
+        [Fact]
+        public void EndingEvaluation_AllWitnessesAndLantern_ReturnsSecretEnding()
+        {
+            InventoryModel inv = new InventoryModel();
+            inv.AddItem("item_witness_1", 1);
+            inv.AddItem("item_witness_2", 1);
+            inv.AddItem("item_pond_box", 1);
+
+            EndingResult result = EndingEvaluationLogic.Evaluate(inv, isLanternReleased: true);
+
+            Assert.Equal(EndingType.SecretEnding, result.Type);
+            Assert.Equal(3, result.WitnessesFound);
+            Assert.Contains("KẾT THÚC ẨN", result.BadgeText);
+        }
     }
 }

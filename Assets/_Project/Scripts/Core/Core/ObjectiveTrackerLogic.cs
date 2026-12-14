@@ -14,12 +14,16 @@ namespace HorrorGame.Core
 
         private readonly EventBus _eventBus;
         private bool _hasGardenKey;
+        private bool _hasRoom301Key;
         private bool _hasLongHook;
+        private bool _hasUtDoll;
         private bool _hasWitness1;
         private bool _hasWitness2;
         private bool _hasPondBox;
+        private bool _clockSolved;
         private bool _altarSolved;
         private bool _fuseBoxSolved;
+        private bool _lanternReleased;
 
         public string UniqueId => "dt_objective_tracker";
         public string CurrentObjective { get; private set; }
@@ -34,6 +38,7 @@ namespace HorrorGame.Core
             {
                 _eventBus.Subscribe<InventoryChangedEvent>(OnInventoryChanged);
                 _eventBus.Subscribe<PuzzleSolvedEvent>(OnPuzzleSolved);
+                _eventBus.Subscribe<LanternReleasedEvent>(OnLanternReleased);
             }
         }
 
@@ -49,6 +54,7 @@ namespace HorrorGame.Core
             {
                 _eventBus.Unsubscribe<InventoryChangedEvent>(OnInventoryChanged);
                 _eventBus.Unsubscribe<PuzzleSolvedEvent>(OnPuzzleSolved);
+                _eventBus.Unsubscribe<LanternReleasedEvent>(OnLanternReleased);
             }
         }
 
@@ -64,8 +70,14 @@ namespace HorrorGame.Core
                 case "item_garden_key":
                     _hasGardenKey = true;
                     break;
+                case "item_room301_key":
+                    _hasRoom301Key = true;
+                    break;
                 case "item_long_hook":
                     _hasLongHook = true;
+                    break;
+                case "item_ut_doll":
+                    _hasUtDoll = true;
                     break;
                 case "item_witness_1":
                     _hasWitness1 = true;
@@ -96,7 +108,17 @@ namespace HorrorGame.Core
             {
                 _fuseBoxSolved = true;
             }
+            else if (evt.PuzzleId == "dt_clock_z2b")
+            {
+                _clockSolved = true;
+            }
 
+            PublishCurrent();
+        }
+
+        private void OnLanternReleased(LanternReleasedEvent evt)
+        {
+            _lanternReleased = true;
             PublishCurrent();
         }
 
@@ -104,9 +126,24 @@ namespace HorrorGame.Core
         {
             if (_fuseBoxSolved)
             {
+                if (WitnessCount >= TotalWitnesses && _lanternReleased)
+                {
+                    return "Hoa đăng đã thả — Thoát qua Cổng Thoát ở Bãi Giữ Xe (Kết thúc Ẩn)";
+                }
+
                 return WitnessCount >= TotalWitnesses
                     ? "Đủ 3 Chứng Nhân — Thoát qua Cổng Thoát ở Bãi Giữ Xe (Kết thúc Thật)"
                     : "Thoát qua Cổng Thoát ở Bãi Giữ Xe (Hoặc tìm đủ 3 Chứng Nhân)";
+            }
+
+            if (_hasUtDoll && !_lanternReleased)
+            {
+                return "Mang Búp bê Bé Út, Đèn hoa đăng & Diêm ra Bến Nước thả hoa đăng";
+            }
+
+            if (_hasRoom301Key && !_clockSolved)
+            {
+                return "Mở Phòng 301 (Bà Tư), chỉnh Đồng hồ quả lắc về 02:15";
             }
 
             if (_altarSolved)
@@ -132,12 +169,16 @@ namespace HorrorGame.Core
             return SimpleJson.Serialize(new Dictionary<string, object>
             {
                 ["hasGardenKey"] = _hasGardenKey,
+                ["hasRoom301Key"] = _hasRoom301Key,
                 ["hasLongHook"] = _hasLongHook,
+                ["hasUtDoll"] = _hasUtDoll,
                 ["hasWitness1"] = _hasWitness1,
                 ["hasWitness2"] = _hasWitness2,
                 ["hasPondBox"] = _hasPondBox,
+                ["clockSolved"] = _clockSolved,
                 ["altarSolved"] = _altarSolved,
-                ["fuseBoxSolved"] = _fuseBoxSolved
+                ["fuseBoxSolved"] = _fuseBoxSolved,
+                ["lanternReleased"] = _lanternReleased
             });
         }
 
@@ -150,12 +191,16 @@ namespace HorrorGame.Core
             }
 
             _hasGardenKey = SimpleJson.GetBool(dict, "hasGardenKey", _hasGardenKey);
+            _hasRoom301Key = SimpleJson.GetBool(dict, "hasRoom301Key", _hasRoom301Key);
             _hasLongHook = SimpleJson.GetBool(dict, "hasLongHook", _hasLongHook);
+            _hasUtDoll = SimpleJson.GetBool(dict, "hasUtDoll", _hasUtDoll);
             _hasWitness1 = SimpleJson.GetBool(dict, "hasWitness1", _hasWitness1);
             _hasWitness2 = SimpleJson.GetBool(dict, "hasWitness2", _hasWitness2);
             _hasPondBox = SimpleJson.GetBool(dict, "hasPondBox", _hasPondBox);
+            _clockSolved = SimpleJson.GetBool(dict, "clockSolved", _clockSolved);
             _altarSolved = SimpleJson.GetBool(dict, "altarSolved", _altarSolved);
             _fuseBoxSolved = SimpleJson.GetBool(dict, "fuseBoxSolved", _fuseBoxSolved);
+            _lanternReleased = SimpleJson.GetBool(dict, "lanternReleased", _lanternReleased);
             PublishCurrent();
         }
     }

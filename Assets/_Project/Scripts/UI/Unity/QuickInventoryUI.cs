@@ -31,8 +31,10 @@ namespace HorrorGame.UI
         [SerializeField] private TMP_Text sectionTitleText;
         [SerializeField] private Button itemsTabButton;
         [SerializeField] private Button notesTabButton;
+        [SerializeField] private Button caseBoardTabButton;
         [SerializeField] private TMP_Text itemsTabLabel;
         [SerializeField] private TMP_Text notesTabLabel;
+        [SerializeField] private TMP_Text caseBoardTabLabel;
 
         [Header("Left List")]
         [SerializeField] private Transform listContainer;
@@ -50,6 +52,7 @@ namespace HorrorGame.UI
         private readonly List<TMP_Text> _entryLabels = new List<TMP_Text>();
 
         private QuickInventoryLogic _logic;
+        private CaseBoardLogic _caseBoard;
         private bool _subscribed;
         private int _toggledFrame = -1;
         private bool _isPointerDragging;
@@ -58,9 +61,34 @@ namespace HorrorGame.UI
         {
             if (itemsTabButton != null) itemsTabButton.onClick.AddListener(OnItemsTabClicked);
             if (notesTabButton != null) notesTabButton.onClick.AddListener(OnNotesTabClicked);
+            EnsureCaseBoardTabButton();
+            if (caseBoardTabButton != null) caseBoardTabButton.onClick.AddListener(OnCaseBoardTabClicked);
             if (entryTemplateButton != null) entryTemplateButton.gameObject.SetActive(false);
 
             SetPanelVisible(false);
+        }
+
+        private void EnsureCaseBoardTabButton()
+        {
+            if (caseBoardTabButton != null || notesTabButton == null)
+            {
+                return;
+            }
+
+            GameObject clone = Instantiate(notesTabButton.gameObject, notesTabButton.transform.parent);
+            clone.name = "Tab_CaseBoard";
+            RectTransform rt = clone.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchoredPosition += new Vector2(145f, 0f);
+            }
+
+            caseBoardTabButton = clone.GetComponent<Button>();
+            caseBoardTabLabel = clone.GetComponentInChildren<TMP_Text>(true);
+            if (caseBoardTabLabel != null)
+            {
+                caseBoardTabLabel.text = "HỒ SƠ";
+            }
         }
 
         private void OnEnable()
@@ -86,6 +114,9 @@ namespace HorrorGame.UI
             UnsubscribeEvents();
             if (itemsTabButton != null) itemsTabButton.onClick.RemoveListener(OnItemsTabClicked);
             if (notesTabButton != null) notesTabButton.onClick.RemoveListener(OnNotesTabClicked);
+            if (caseBoardTabButton != null) caseBoardTabButton.onClick.RemoveListener(OnCaseBoardTabClicked);
+            _caseBoard?.Dispose();
+            _caseBoard = null;
         }
 
         private void Update()
@@ -180,6 +211,13 @@ namespace HorrorGame.UI
             RefreshView();
         }
 
+        private void OnCaseBoardTabClicked()
+        {
+            if (_logic == null) return;
+            _logic.SetTab(QuickInventoryTab.CaseBoard);
+            RefreshView();
+        }
+
         private void RefreshView()
         {
             if (_logic == null)
@@ -187,30 +225,74 @@ namespace HorrorGame.UI
                 return;
             }
 
-            bool isItems = _logic.ActiveTab == QuickInventoryTab.Items;
+            QuickInventoryTab tab = _logic.ActiveTab;
             if (sectionTitleText != null)
             {
-                sectionTitleText.text = isItems ? "VẬT PHẨM" : "TÀI LIỆU";
+                sectionTitleText.text = tab == QuickInventoryTab.Items ? "VẬT PHẨM"
+                    : (tab == QuickInventoryTab.Notes ? "TÀI LIỆU" : "HỒ SƠ");
             }
-            if (itemsTabLabel != null) itemsTabLabel.color = isItems ? TabActiveColor : TabInactiveColor;
-            if (notesTabLabel != null) notesTabLabel.color = !isItems ? TabActiveColor : TabInactiveColor;
+            if (itemsTabLabel != null) itemsTabLabel.color = tab == QuickInventoryTab.Items ? TabActiveColor : TabInactiveColor;
+            if (notesTabLabel != null) notesTabLabel.color = tab == QuickInventoryTab.Notes ? TabActiveColor : TabInactiveColor;
+            if (caseBoardTabLabel != null) caseBoardTabLabel.color = tab == QuickInventoryTab.CaseBoard ? TabActiveColor : TabInactiveColor;
             if (controlsHintText != null)
             {
-                controlsHintText.text = isItems
+                controlsHintText.text = tab == QuickInventoryTab.Items
                     ? "[Chuột trái] Xoay  ·  [Cuộn] Thu phóng  ·  [Tab / ESC] Đóng"
-                    : "[Nhấn vào tài liệu để đọc]  ·  [Tab / ESC] Đóng";
+                    : (tab == QuickInventoryTab.Notes
+                        ? "[Nhấn vào tài liệu để đọc]  ·  [Tab / ESC] Đóng"
+                        : "[Chọn mục để xem hồ sơ điều tra]  ·  [Tab / ESC] Đóng");
             }
 
             ClearEntries();
 
-            if (isItems)
+            if (tab == QuickInventoryTab.Items)
             {
                 PopulateItems();
             }
-            else
+            else if (tab == QuickInventoryTab.Notes)
             {
                 PopulateNotes();
             }
+            else
+            {
+                PopulateCaseBoard();
+            }
+        }
+
+        private void PopulateCaseBoard()
+        {
+            HidePreview();
+            IReadOnlyList<CaseBoardEntry> entries = _caseBoard != null ? _caseBoard.BuildEntries() : null;
+            int count = entries != null ? entries.Count : 0;
+
+            if (emptyListText != null)
+            {
+                emptyListText.gameObject.SetActive(count == 0);
+                emptyListText.text = "Chưa có hồ sơ điều tra.";
+            }
+
+            if (count == 0)
+            {
+                SetDetailText(string.Empty, string.Empty);
+                return;
+            }
+
+            _logic.SelectIndex(_logic.SelectedIndex, count);
+
+            for (int i = 0; i < count; i++)
+            {
+                CaseBoardEntry entry = entries[i];
+                int captured = i;
+                CreateListEntry(entry.Title, i == _logic.SelectedIndex, () =>
+                {
+                    _logic.SelectIndex(captured, count);
+                    UpdateSelectionHighlight(captured);
+                    SetDetailText(entry.Title, entry.Detail);
+                });
+            }
+
+            CaseBoardEntry selected = entries[_logic.SelectedIndex];
+            SetDetailText(selected.Title, selected.Detail);
         }
 
         private void PopulateItems()
@@ -443,6 +525,11 @@ namespace HorrorGame.UI
             if (_logic == null && GameManager.Instance != null && GameManager.Instance.ModeStateMachine != null)
             {
                 _logic = new QuickInventoryLogic(GameManager.Instance.ModeStateMachine);
+            }
+
+            if (_caseBoard == null && GameManager.Instance != null && GameManager.Instance.Events != null)
+            {
+                _caseBoard = new CaseBoardLogic(GameManager.Instance.Events);
             }
         }
 

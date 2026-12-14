@@ -39,7 +39,9 @@ namespace HorrorGame.Core
 
             _triggered = true;
             InventoryModel inv = player.InventoryManager != null ? player.InventoryManager.Model : null;
-            EndingResult result = EndingEvaluationLogic.Evaluate(inv);
+            Interaction.LanternReleaseInteractable lantern = FindFirstObjectByType<Interaction.LanternReleaseInteractable>();
+            bool lanternReleased = lantern != null && lantern.IsReleased;
+            EndingResult result = EndingEvaluationLogic.Evaluate(inv, lanternReleased);
 
             if (endingScreen == null)
             {

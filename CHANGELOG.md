@@ -316,5 +316,13 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Đèn dầu an toàn (`SafeOilLampLogic` + `SafeOilLampInteractable`)**: Thắp bằng `item_matches`, tạo vùng đẩy lùi Stalker và lưu trạng thái qua `ISaveable`.
 - **Kiểm thử**: `109/109` bài test `.NET` xanh (`StalkerPatrolLogicTests`, `SafeOilLampLogicTests`), `0 Warning(s)`, `0 Error(s)`.
 
+### `feat(v3-04)` — Đồng hồ quả lắc (`02:15`), Thả Đèn Hoa Đăng Bến Nước, 3 Kết Thúc & Tab `HỒ SƠ`
+- **Đồng hồ quả lắc (`ClockPuzzleLogic` + `ClockPuzzle`)**: Kế thừa `BasePuzzle`, chỉnh kim giờ/phút về **`02:15`** (lưu tiến độ dở dang & `IsSolved` qua `ISaveable`), mở hộc bí mật chứa Búp bê Bé Út (`item_ut_doll`) và Thư tuyệt mệnh Bà Tư.
+- **Thả Đèn Hoa Đăng (`LanternReleaseLogic` + `LanternReleaseInteractable`)**: Nghi lễ tại Bến Nước Zone 4A yêu cầu đủ 3 vật phẩm (`item_ut_doll`, `item_paper_lantern`, `item_matches`), tiêu hao búp bê & đèn hoa đăng, phát `LanternReleasedEvent` và gọi `Stalker.Pacify()`.
+- **3 Kết thúc & Mục tiêu (`EndingEvaluationLogic`, `EndingTrigger`, `ObjectiveTrackerLogic`)**: Bổ sung `EndingType.SecretEnding` (**BẾN SEN ĐÓN EM VỀ**) khi thu thập đủ 3 Chứng Nhân + Đã thả Đèn Hoa Đăng.
+- **Tab `HỒ SƠ` (`CaseBoardLogic` + `QuickInventoryUI`)**: Bổ sung tab thứ 3 trong túi đồ `Tab` tổng hợp hồ sơ 5 nhân vật, mật mã đã khám phá và tiến độ giải oan.
+- **Kiểm thử**: `115/115` bài test `.NET` xanh (`ClockPuzzleLogicTests`, `LanternReleaseLogicTests`, `CaseBoardLogicTests`, `Phase5ProgressionTests`), `0 Warning(s)`, `0 Error(s)`.
+
+
 
 

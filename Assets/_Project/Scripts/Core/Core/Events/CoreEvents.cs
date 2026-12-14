@@ -188,4 +188,8 @@ namespace HorrorGame.Core
             StalkerId = stalkerId ?? string.Empty;
         }
     }
+
+    public readonly struct LanternReleasedEvent
+    {
+    }
 }

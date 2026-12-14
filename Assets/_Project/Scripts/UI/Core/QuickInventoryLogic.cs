@@ -6,7 +6,8 @@ namespace HorrorGame.UI
     public enum QuickInventoryTab
     {
         Items = 0,
-        Notes = 1
+        Notes = 1,
+        CaseBoard = 2
     }
 
     /// <summary>
