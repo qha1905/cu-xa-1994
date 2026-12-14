@@ -19,6 +19,8 @@ namespace HorrorGame.Interaction
         [SerializeField] private string saveUniqueId = "dt_pond_retrieval";
         [SerializeField] private UnityEvent onRetrieved;
 
+        public UnityEvent OnRetrieved => onRetrieved;
+
         private PondRetrievalLogic _logic;
 
         private void Awake()

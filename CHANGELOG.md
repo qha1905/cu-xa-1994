@@ -258,3 +258,11 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - Bổ sung 4 prefab 3D chi tiết (`Prefab_DT_GardenKey`, `Prefab_DT_Matches`, `Prefab_DT_LongHook`, `Prefab_DT_PondBox`).
 - **Kiểm thử**: `92/92` bài test `.NET` xanh (`GardenPuzzleTests`), Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.
 
+### `feat(expansion-phase4)` — Sự kiện kinh dị ngoài vườn (Bù nhìn xoay đầu, Bóng ma rặng chuối, Chuồng gà hoảng loạn & Ảo giác mặt ao bèo)
+- **Bù nhìn xoay đầu (`Prop_Z4B_Scarecrow`)**: Tách `HeadPivot` và gắn `StatueShiftController` (`dt_shift_z4b_scarecrow`), tự động xoay đầu nhìn theo người chơi mỗi khi rời khỏi góc nhìn camera.
+- **Bóng ma Áo dài rặng chuối (`Ghost_Z4B_BananaStalker`)**: Kích hoạt qua `Scare_Z4B_BananaPath` (`dt_scare_z4b_banana`) khi đi qua lối mòn đá giữa vườn chuối Zone 4B.
+- **Chuồng gà hoảng loạn (`Scare_Z4C_CoopPanic`)**: Khi bước vào bên trong Chuồng gà Zone 4C tìm manh mối, `ScareTrigger` (`dt_scare_z4c_coop`) phát âm thanh giật mình, đóng sập cửa lưới `Door_Z4C_ChickenCoop.SlamShut()` và tắt phụt đèn vàng `Light_Z4C_CoopWarm`.
+- **Ảo giác mặt ao bèo (`Ghost_Z4D_PondReflection`)**: Gắn sự kiện `OnRetrieved` của `PondRetrievalInteractable` (`PondSpot_Z4D_TinBox`) để bóng ma thoắt hiện ngay trên mặt ao khi người chơi vớt hộp thiếc lên.
+- **Kiểm thử**: `92/92` bài test `.NET` đạt, Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` và xác nhận đầy đủ 4 điểm kinh dị trong scene.
+
+

@@ -223,7 +223,7 @@ namespace HorrorGame.EditorTools
             // =========================================================================
             GameObject z4Garden = MakeGroup("Zone4_BackyardBananaCoopAndPond", envRoot.transform);
             BuildZone4Garden(z4Garden.transform, gameplayRoot.transform, pal,
-                noteCoopClue, itemMatches, itemBattery, itemLongHook, itemPondBox, sfxCreak, sfxClick, sfxDrip);
+                noteCoopClue, itemMatches, itemBattery, itemLongHook, itemPondBox, sfxCreak, sfxClick, sfxDrip, sfxScare, sfxStatueCrk);
 
             // =========================================================================
             // ZONE 5 (Phòng Thờ Cấm: X[-12..-4], Z[35..43])
@@ -603,7 +603,7 @@ namespace HorrorGame.EditorTools
         private static void BuildZone4Garden(
             Transform parent, Transform gpRoot, Palette pal,
             NoteData noteCoopClue, ItemData itemMatches, ItemData itemBattery, ItemData itemLongHook, ItemData itemPondBox,
-            AudioClip sfxCreak, AudioClip sfxClick, AudioClip sfxDrip)
+            AudioClip sfxCreak, AudioClip sfxClick, AudioClip sfxDrip, AudioClip sfxScare, AudioClip sfxStatueCrk)
         {
             // Zone 4B Muddy Garden Ground: X[-30..-14], Z[20..36] (leave pond cutout by keeping mud floor around/below pond)
             MakeFloor("Floor_Z4B_GardenSouth", parent, new Vector3(-22f, -0.02f, 24.5f), new Vector3(16f, 0.1f, 9f), pal.FloorMudGarden, FootstepSurface.Default);
@@ -640,14 +640,38 @@ namespace HorrorGame.EditorTools
                 BuildBananaClump("Prop_BananaClump_" + i, parent, bananaPositions[i], i * 37f, pal);
             }
 
-            // Scarecrow in Ao Ba Ba standing eerily in the banana grove!
-            GameObject scarecrow = MakePropRoot("Prop_Z4B_Scarecrow", parent, new Vector3(-19.8f, 0f, 28.2f));
+            // Scarecrow in Ao Ba Ba standing eerily in the banana grove - silently turns head when player looks away!
+            GameObject scarecrow = MakePropRoot("Prop_Z4B_Scarecrow", gpRoot, new Vector3(-19.8f, 0f, 28.2f));
             scarecrow.transform.localRotation = Quaternion.Euler(0f, 65f, 0f);
             MakeVisualPart("PoleV", scarecrow.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.95f, 0f), Vector3.zero, new Vector3(0.06f, 0.95f, 0.06f), pal.WoodDark);
             MakeVisualPart("PoleH", scarecrow.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.38f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.045f, 0.65f, 0.045f), pal.WoodDark);
             MakeVisualPart("TorsoShirt", scarecrow.transform, PrimitiveType.Cube, new Vector3(0f, 1.25f, 0f), Vector3.zero, new Vector3(0.42f, 0.58f, 0.18f), pal.FabricWhiteSheer);
-            MakeVisualPart("StrawHead", scarecrow.transform, PrimitiveType.Sphere, new Vector3(0f, 1.70f, 0f), Vector3.zero, new Vector3(0.24f, 0.26f, 0.24f), pal.StrawYellow);
-            MakeVisualPart("ConicalHat", scarecrow.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.84f, 0f), new Vector3(8f, 0f, 0f), new Vector3(0.55f, 0.04f, 0.55f), pal.StrawYellow);
+            GameObject scarecrowHead = new GameObject("HeadPivot");
+            scarecrowHead.transform.SetParent(scarecrow.transform, false);
+            scarecrowHead.transform.localPosition = new Vector3(0f, 1.70f, 0f);
+            MakeVisualPart("StrawHead", scarecrowHead.transform, PrimitiveType.Sphere, Vector3.zero, Vector3.zero, new Vector3(0.24f, 0.26f, 0.24f), pal.StrawYellow);
+            MakeVisualPart("ConicalHat", scarecrowHead.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.14f, 0f), new Vector3(8f, 0f, 0f), new Vector3(0.55f, 0.04f, 0.55f), pal.StrawYellow);
+            StatueShiftController scarecrowShift = scarecrow.AddComponent<StatueShiftController>();
+            SetSerializedString(scarecrowShift, "saveUniqueId", "dt_shift_z4b_scarecrow");
+            SetSerializedObject(scarecrowShift, "targetPart", scarecrowHead.transform);
+            SetSerializedObject(scarecrowShift, "woodCreakSfx", sfxStatueCrk);
+            SetSerializedFloat(scarecrowShift, "activationRadius", 14f);
+            SetSerializedBool(scarecrowShift, "loopPoses", true);
+            SerializedObject scSo = new SerializedObject(scarecrowShift);
+            SerializedProperty posesProp = scSo.FindProperty("localEulerPoses");
+            if (posesProp != null)
+            {
+                posesProp.arraySize = 4;
+                posesProp.GetArrayElementAtIndex(0).vector3Value = Vector3.zero;
+                posesProp.GetArrayElementAtIndex(1).vector3Value = new Vector3(10f, 48f, 8f);
+                posesProp.GetArrayElementAtIndex(2).vector3Value = new Vector3(-8f, -52f, -10f);
+                posesProp.GetArrayElementAtIndex(3).vector3Value = new Vector3(15f, 110f, 6f);
+                scSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Banana Grove Stalker Ghost peeking behind banana clump on stepping-stone path
+            GhostEventController bananaGhost = BuildGhost("Ghost_Z4B_BananaStalker", gpRoot, new Vector3(-22.8f, 0f, 29.3f), 145f, pal, sfxScare, GhostScenarioType.FlashAppear);
+            BuildSimpleGhostTrigger("Scare_Z4B_BananaPath", gpRoot, new Vector3(-18.2f, 1.2f, 28.0f), new Vector3(2.4f, 2.4f, 3.2f), "dt_scare_z4b_banana", bananaGhost);
 
             // Small Roadside Earth Shrine (Miếu Thổ Địa ven rào) - Player lights with Matches to reveal hidden Battery!
             GameObject shrine = MakePropRoot("Prop_Z4B_GardenShrine", parent, new Vector3(-28.4f, 0f, 27.8f));
@@ -683,7 +707,7 @@ namespace HorrorGame.EditorTools
             UnityEditor.Events.UnityEventTools.AddBoolPersistentListener(ritualShrine.OnLit, shrineBattery.SetActive, true);
 
             // === ZONE 4C: CHUỒNG GÀ MIỀN TÂY & CHÒI KHO NÔNG CỤ ===
-            BuildChickenCoop("Prop_Z4C_ChickenCoop", parent, gpRoot, new Vector3(-21.2f, 0f, 22.8f), pal, noteCoopClue, sfxCreak);
+            BuildChickenCoop("Prop_Z4C_ChickenCoop", parent, gpRoot, new Vector3(-21.2f, 0f, 22.8f), pal, noteCoopClue, sfxCreak, sfxScare);
             BuildGardenShed("Prop_Z4C_GardenShed", parent, gpRoot, new Vector3(-26.8f, 0f, 22.6f), pal, itemLongHook, sfxClick);
 
             // === ZONE 4D: AO BÈO NHỎ & CẦU KHỈ GỖ MỤC (X[-28.5..-17.5], Z[29..35.4]) ===
@@ -716,7 +740,9 @@ namespace HorrorGame.EditorTools
             // Subtle eerie cold moonlight glow over pond
             MakeCandleLight("Light_Z4D_PondEerie", parent, new Vector3(-21.2f, 0.9f, 32.0f), new Color(0.45f, 0.72f, 0.68f), 1.4f, 7.0f);
 
-            // Submerged Pond Tin Box Retrieval Spot near the tip of Dock_Z4D_PondPlank (requires Long Hook!)
+            // Submerged Pond Tin Box Retrieval Spot near the tip of Dock_Z4D_PondPlank (requires Long Hook!) + Pond Reflection Ghost!
+            GhostEventController pondGhost = BuildGhost("Ghost_Z4D_PondReflection", gpRoot, new Vector3(-21.9f, -0.45f, 32.0f), 90f, pal, sfxScare, GhostScenarioType.FlashAppear);
+
             GameObject pondSpot = new GameObject("PondSpot_Z4D_TinBox");
             pondSpot.layer = _layerInteractable;
             pondSpot.transform.SetParent(gpRoot, false);
@@ -732,6 +758,7 @@ namespace HorrorGame.EditorTools
             SetSerializedObject(pondRet, "submergedVisual", submergedVis);
             SetSerializedObject(pondRet, "retrieveSfx", sfxDrip);
             SetSerializedString(pondRet, "saveUniqueId", "dt_pond_retrieval");
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(pondRet.OnRetrieved, pondGhost.TriggerGhost);
         }
 
         private static void BuildWireFenceLine(string name, Transform parent, Vector3 center, float length, float rotY, Palette pal)
@@ -769,7 +796,7 @@ namespace HorrorGame.EditorTools
             }
         }
 
-        private static void BuildChickenCoop(string name, Transform parent, Transform gpRoot, Vector3 pos, Palette pal, NoteData noteCoopClue, AudioClip sfxCreak)
+        private static void BuildChickenCoop(string name, Transform parent, Transform gpRoot, Vector3 pos, Palette pal, NoteData noteCoopClue, AudioClip sfxCreak, AudioClip sfxScare)
         {
             GameObject coop = MakePropRoot(name, parent, pos);
             // Elevated wooden floor + bamboo back/side walls + slanted rusty corrugated metal roof
@@ -784,7 +811,7 @@ namespace HorrorGame.EditorTools
             roof.transform.localRotation = Quaternion.Euler(7f, 0f, 0f);
 
             // Interactive Coop Door
-            BuildDoor("Door_Z4C_ChickenCoop", gpRoot, pos + new Vector3(-0.48f, 0.21f, 1.15f), 0.96f, 1.55f, pal.WallWireMesh,
+            DoorInteractable coopDoor = BuildDoor("Door_Z4C_ChickenCoop", gpRoot, pos + new Vector3(-0.48f, 0.21f, 1.15f), 0.96f, 1.55f, pal.WallWireMesh,
                 lockedByPuzzle: false, keyItem: null, sfxCreak: sfxCreak, saveId: "dt_door_z4c_coop", rotY: 0f);
 
             // Inside Coop: 2 Straw Nests (ổ rơm) + wooden feed trough + Clue Note (__29)
@@ -796,7 +823,42 @@ namespace HorrorGame.EditorTools
             }
             BuildNotePickup("Note_Z4C_CoopClue", gpRoot, pos + new Vector3(-0.85f, 0.42f, -0.55f), noteCoopClue, pal);
             MakeBox("FeedTrough", coop.transform, new Vector3(0.3f, 0.28f, 0.35f), new Vector3(0.95f, 0.14f, 0.28f), pal.WoodDark, true);
-            MakeCandleLight("Light_Z4C_CoopWarm", coop.transform, new Vector3(0f, 1.65f, 0.3f), new Color(1f, 0.68f, 0.30f), 1.4f, 5.5f);
+            Light coopLight = MakeCandleLight("Light_Z4C_CoopWarm", coop.transform, new Vector3(0f, 1.65f, 0.3f), new Color(1f, 0.68f, 0.30f), 1.4f, 5.5f);
+
+            // Coop Panic Scare: Entering the coop slams the wire door shut and snaps out the light!
+            GameObject coopScare = new GameObject("Scare_Z4C_CoopPanic");
+            coopScare.transform.SetParent(gpRoot, false);
+            coopScare.transform.position = pos + new Vector3(0f, 1.0f, -0.15f);
+            BoxCollider scBc = coopScare.AddComponent<BoxCollider>();
+            scBc.isTrigger = true;
+            scBc.size = new Vector3(2.2f, 1.8f, 1.4f);
+            ScareTrigger st = coopScare.AddComponent<ScareTrigger>();
+            SetSerializedString(st, "saveUniqueId", "dt_scare_z4c_coop");
+            SerializedObject scSo = new SerializedObject(st);
+            SerializedProperty stepsProp = scSo.FindProperty("steps");
+            if (stepsProp != null)
+            {
+                stepsProp.arraySize = 1;
+                stepsProp.GetArrayElementAtIndex(0).FindPropertyRelative("delaySeconds").floatValue = 0.35f;
+                stepsProp.GetArrayElementAtIndex(0).FindPropertyRelative("sfx3DClip").objectReferenceValue = sfxScare;
+                scSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            var field = typeof(ScareTrigger).GetField("steps", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (field != null && field.GetValue(st) is Array arr && arr.Length >= 1)
+            {
+                var evt = arr.GetValue(0).GetType().GetField("onStepTriggered")?.GetValue(arr.GetValue(0)) as UnityEvent;
+                if (evt != null)
+                {
+                    if (coopDoor != null)
+                    {
+                        UnityEditor.Events.UnityEventTools.AddPersistentListener(evt, coopDoor.SlamShut);
+                    }
+                    if (coopLight != null)
+                    {
+                        UnityEditor.Events.UnityEventTools.AddBoolPersistentListener(evt, coopLight.gameObject.SetActive, false);
+                    }
+                }
+            }
         }
 
         private static void BuildGardenShed(string name, Transform parent, Transform gpRoot, Vector3 pos, Palette pal, ItemData itemLongHook, AudioClip sfxClick)
