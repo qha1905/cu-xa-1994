@@ -35,12 +35,14 @@ namespace HorrorGame.Puzzles
         [SerializeField] private Transform dialNeedle;
         [SerializeField] private Vector3 needleMinLocalPos = new Vector3(-0.14f, 0f, 0f);
         [SerializeField] private Vector3 needleMaxLocalPos = new Vector3(0.14f, 0f, 0f);
+        [SerializeField] private TMPro.TMP_Text frequencyDisplayText;
         [SerializeField] private float cameraLerpDuration = 0.35f;
 
         [Header("Audio")]
         [SerializeField] private AudioSource staticLoopSource;
         [SerializeField] private AudioSource clueLoopSource;
         [SerializeField] private AudioClip solvedChimeSfx;
+        [SerializeField] private AudioClip solvedVoiceClip;
 
         private RadioTunerLogic _logic;
         private FirstPersonController _activePlayer;
@@ -206,6 +208,11 @@ namespace HorrorGame.Puzzles
         private void HandleLocalSolved()
         {
             Play3D(solvedChimeSfx);
+            if (solvedVoiceClip != null && AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySfx2D(solvedVoiceClip);
+            }
+
             UpdateDialVisual();
             ApplyLocalSolvedState();
             BeginExit(solved: true);
@@ -308,9 +315,19 @@ namespace HorrorGame.Puzzles
 
         private void UpdateDialVisual()
         {
-            if (dialNeedle != null && _logic != null)
+            if (_logic == null)
+            {
+                return;
+            }
+
+            if (dialNeedle != null)
             {
                 dialNeedle.localPosition = Vector3.Lerp(needleMinLocalPos, needleMaxLocalPos, _logic.NormalizedDial);
+            }
+
+            if (frequencyDisplayText != null)
+            {
+                frequencyDisplayText.text = _logic.CurrentFrequency.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " MHz";
             }
         }
 

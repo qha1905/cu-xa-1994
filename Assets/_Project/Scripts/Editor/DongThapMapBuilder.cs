@@ -114,12 +114,12 @@ namespace HorrorGame.EditorTools
                 "Đêm rằm tháng 7 năm Giáp Tuất, hành lang tầng trệt xảy ra chuyện chẳng lành. Ban quản lý đã khóa cổng sắt bãi giữ xe và ngắt cầu dao tổng.\n" +
                 "Ai còn kẹt lại tuyệt đối không được nhìn thẳng vào bóng áo dài nơi cuối hành lang.");
             NoteData noteKitchen = MakeNote("Note_DT_Kitchen", "note_dt_kitchen", "Mảnh giấy trên bàn bếp",
-                "Ngõ sau dẫn ra sân gạch tàu bị chăng đầy dây chỉ đỏ và bùa chú. Cây kéo sắt để ngay cạnh lu nước mưa trong bếp.\n\n" +
+                "Ngõ sau dẫn ra sân gạch tàu bị chăng đầy dây chỉ đỏ và bùa chú. Cây kéo sắt nằm ngay trên nắp lu nước mưa ở giữa trong bếp.\n\n" +
                 "Bà Năm để quên chìa khóa Gian Thờ và chén nước cúng ngoài cầu gỗ bến nước ven kênh. Hãy mang đèn pin khi bước ra ngoài sương dày.");
             NoteData noteRitual = MakeNote("Note_DT_Ritual", "note_dt_ritual", "Sổ Ghi Chép Nghi Lễ Trấn Yểm",
-                "Muốn mở phong ấn lấy cặp cầu chì tổng, phải bày đủ 3 lễ vật lên Mâm Đồng giữa phòng:\n" +
+                "Muốn mở phong ấn lấy cặp cầu chì tổng (2 viên), phải bày đủ 3 lễ vật lên Mâm Đồng giữa phòng:\n" +
                 "1. Bó nhang trầm (Gian bếp)\n2. Chén nước cúng (Bến nước ven kênh)\n3. Lá bùa trấn trạch (Cạnh bàn thờ phụ)\n\n" +
-                "Sau đó xoay 4 Tượng Rối Gỗ quay đúng hướng lễ (mỗi tượng 1-3 lần nhấn E) cho tới khi phong ấn rung chuyển và giải trừ.");
+                "Sau đó xoay 4 Tượng Rối Gỗ (đánh số I, II, III, IV trên đế) đúng số lần khắc bằng mực đỏ rải rác trên tường ở Phòng khách, Hành lang, Gian bếp và Sân gạch tàu!");
 
             // Load audio clips
             AudioClip ambIndoor = LoadClip(AudioRoot + "Amb_Night1994.wav");
@@ -133,6 +133,7 @@ namespace HorrorGame.EditorTools
             AudioClip sfxSnip = LoadClip(AudioDtRoot + "Sfx_ScissorsSnip.wav");
             AudioClip sfxRadStatic = LoadClip(AudioDtRoot + "Sfx_RadioStatic.wav");
             AudioClip sfxRadClue = LoadClip(AudioDtRoot + "Sfx_RadioClue.wav");
+            AudioClip sfxRadVoice = LoadClip(AudioDtRoot + "Sfx_RadioVoice_Clue.wav");
             AudioClip sfxStatueCrk = LoadClip(AudioDtRoot + "Sfx_StatueCreak.wav");
             AudioClip sfxCrt = LoadClip(AudioDtRoot + "Sfx_CrtStatic.wav");
             AudioClip sfxDrip = LoadClip(AudioDtRoot + "Sfx_WaterDrip.wav");
@@ -161,7 +162,7 @@ namespace HorrorGame.EditorTools
             // =========================================================================
             GameObject z2 = MakeGroup("Zone2_ApartmentHallway", envRoot.transform);
             BuildZone2(z2.transform, gameplayRoot.transform, pal, noteObituary, itemCassette,
-                sfxBuzz, sfxCreak, sfxGate, sfxRadStatic, sfxRadClue, sfxScare, sfxClick,
+                sfxBuzz, sfxCreak, sfxGate, sfxRadStatic, sfxRadClue, sfxRadVoice, sfxScare, sfxClick,
                 mainDoor, livingFan, crtTv, out SlidingIronGateInteractable parkingGate);
 
             // =========================================================================
@@ -308,11 +309,12 @@ namespace HorrorGame.EditorTools
             crtTv = BuildCrtTv("Prop_CRT_TV_Z1B", gpRoot, new Vector3(7.35f, 1.22f, -0.5f), pal, sfxCrt);
             BuildItemPickup("Pickup_Z1B_Cassette", gpRoot, new Vector3(7.25f, 1.02f, 0.15f), itemCassette, "dt_pickup_cassette", pal.IronDark);
 
-            // Round Feast Table (Mâm cỗ trái cây miền Tây) + Battery pickup
+            // Round Feast Table (Mâm cỗ trái cây miền Tây) + Battery pickup + Wall Hint I (TƯỢNG I : 2)
             MakeVisualPart("TableTop", parent, PrimitiveType.Cylinder, new Vector3(4.6f, 0.75f, -0.6f), Vector3.zero, new Vector3(1.35f, 0.04f, 1.35f), pal.FabricRed);
             MakeBox("TableBase", parent, new Vector3(4.6f, 0.37f, -0.6f), new Vector3(0.35f, 0.74f, 0.35f), pal.WoodDark, true);
             MakeVisualPart("FruitBowl", parent, PrimitiveType.Sphere, new Vector3(4.5f, 0.85f, -0.6f), Vector3.zero, new Vector3(0.35f, 0.16f, 0.35f), pal.AltarYellow);
             BuildItemPickup("Pickup_Z1B_Battery01", gpRoot, new Vector3(4.95f, 0.83f, -0.25f), itemBattery, "dt_pickup_bat01", pal.PlasticRed);
+            MakeWallSign("Hint_Z1B_Puppet1", parent, new Vector3(1.13f, 1.75f, -2.2f), new Vector3(0f, -90f, 0f), "TƯỢNG I : 2", new Color(0.75f, 0.10f, 0.08f));
         }
 
         // =========================================================================
@@ -322,7 +324,7 @@ namespace HorrorGame.EditorTools
             Transform parent, Transform gpRoot, Palette pal,
             NoteData noteObituary, ItemData itemCassette,
             AudioClip sfxBuzz, AudioClip sfxCreak, AudioClip sfxGate,
-            AudioClip sfxRadStatic, AudioClip sfxRadClue, AudioClip sfxScare, AudioClip sfxClick,
+            AudioClip sfxRadStatic, AudioClip sfxRadClue, AudioClip sfxRadVoice, AudioClip sfxScare, AudioClip sfxClick,
             DoorInteractable mainDoor, CeilingFanSpinner livingFan, CrtTvScareProp crtTv,
             out SlidingIronGateInteractable parkingGate)
         {
@@ -346,8 +348,9 @@ namespace HorrorGame.EditorTools
             // South wall extension X[8..12] at Z=4
             MakeBox("Wall_Z2_South_Ext", parent, new Vector3(10f, 1.7f, 4f), new Vector3(4.2f, 3.4f, 0.2f), pal.WallTealMold, true);
 
-            // Hand-painted wall sign "BÃI GIỮ XE ->"
-            MakeWallSign("Sign_BaiGiuXe", parent, new Vector3(9.5f, 1.95f, 14.88f), Vector3.zero, "BÃI GIỮ XE\nđi lối này →", new Color(0.18f, 0.08f, 0.06f));
+            // Hand-painted wall sign "BÃI GIỮ XE ->" & Wall Hint II (TƯỢNG II : 1)
+            MakeWallSign("Sign_BaiGiuXe", parent, new Vector3(9.5f, 1.95f, 14.88f), Vector3.zero, "BÃI GIỮ XE\nđi lối này →", new Color(0.55f, 0.12f, 0.08f));
+            MakeWallSign("Hint_Z2_Puppet2", parent, new Vector3(2.5f, 1.85f, 14.87f), Vector3.zero, "TƯỢNG II : 1", new Color(0.75f, 0.10f, 0.08f));
 
             // Decorative Sliding Iron Gates (cửa sắt xếp hành lang) + Interactive Gate to Zone 6 Parking
             BuildDecorativeIronGate("Gate_Z2_Apt301", parent, new Vector3(4.5f, 0f, 14.85f), 1.4f, 2.3f, pal.IronGateWhite);
@@ -362,8 +365,8 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("IncenseBowl", sceneProp.transform, PrimitiveType.Cylinder, new Vector3(0.95f, 0.14f, -0.35f), Vector3.zero, new Vector3(0.22f, 0.14f, 0.22f), pal.ClayPot);
             MakeVisualPart("RedStool", sceneProp.transform, PrimitiveType.Cube, new Vector3(1.1f, 0.22f, 0.45f), Vector3.zero, new Vector3(0.36f, 0.44f, 0.36f), pal.PlasticRed);
 
-            // RadioTunerPuzzle sitting on the red plastic stool!
-            BuildRadioTuner("Radio_Z2_Hallway", gpRoot, new Vector3(4.3f, 0.56f, 10.65f), itemCassette, pal, sfxRadStatic, sfxRadClue, sfxClick);
+            // RadioTunerPuzzle sitting on the red plastic stool with real Vietnamese clue voice!
+            BuildRadioTuner("Radio_Z2_Hallway", gpRoot, new Vector3(4.3f, 0.56f, 10.65f), itemCassette, pal, sfxRadStatic, sfxRadClue, sfxRadVoice, sfxClick);
 
             // Note Obituary posted on wall
             BuildNotePickup("Note_Z2_Obituary", gpRoot, new Vector3(0.6f, 1.45f, 14.85f), noteObituary, pal, rotX: 90f);
@@ -401,13 +404,15 @@ namespace HorrorGame.EditorTools
             MakeBox("Wall_Z3A_North_R", parent, new Vector3(-3.75f, 1.65f, 14f), new Vector3(3.5f, 3.3f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Wall_Z3A_North_Top", parent, new Vector3(-6.5f, 2.85f, 14f), new Vector3(2.0f, 1.0f, 0.2f), pal.WallRawBrick, true);
 
-            // Kitchen Props: Lu/Khạp nước mưa, chum vại bịt vải, bàn bếp quê & đèn dầu, mẹt tre
+            // Kitchen Props: Lu/Khạp nước mưa, chum vại bịt vải, bàn bếp quê & đèn dầu + Wall Hint III (TƯỢNG III : 3)
             for (int i = 0; i < 3; i++)
             {
                 GameObject jar = MakePropRoot("Prop_ClayJar_" + i, parent, new Vector3(-9.2f, 0f, 7.4f + i * 1.15f));
                 MakeVisualPart("Pot", jar.transform, PrimitiveType.Sphere, new Vector3(0f, 0.42f, 0f), Vector3.zero, new Vector3(0.68f, 0.82f, 0.68f), pal.ClayPot);
                 MakeVisualPart("ClothLid", jar.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.80f, 0f), Vector3.zero, new Vector3(0.45f, 0.05f, 0.45f), pal.FabricWhiteSheer);
             }
+            MakeWallSign("Hint_Z3A_Puppet3", parent, new Vector3(-7.8f, 1.85f, 6.13f), new Vector3(0f, 180f, 0f), "TƯỢNG III : 3", new Color(0.75f, 0.10f, 0.08f));
+
             MakeBox("Table_Z3A_Kitchen", parent, new Vector3(-5.2f, 0.78f, 10.2f), new Vector3(1.6f, 0.08f, 0.9f), pal.WoodDark, true);
             MakeVisualPart("KitchenLegFL", parent, PrimitiveType.Cube, new Vector3(-5.92f, 0.39f, 9.82f), Vector3.zero, new Vector3(0.07f, 0.78f, 0.07f), pal.WoodDark);
             MakeVisualPart("KitchenLegFR", parent, PrimitiveType.Cube, new Vector3(-4.48f, 0.39f, 9.82f), Vector3.zero, new Vector3(0.07f, 0.78f, 0.07f), pal.WoodDark);
@@ -419,7 +424,8 @@ namespace HorrorGame.EditorTools
             MakeCandleLight("Light_Z3A_OilLamp", parent, new Vector3(-5.5f, 1.08f, 10.2f), new Color(1f, 0.62f, 0.24f), 2.8f, 7.5f);
 
             BuildNotePickup("Note_Z3_Kitchen", gpRoot, new Vector3(-5.0f, 0.85f, 10.2f), noteKitchen, pal);
-            BuildItemPickup("Pickup_Z3_Scissors", gpRoot, new Vector3(-8.4f, 0.78f, 8.6f), itemScissors, "dt_pickup_scissors", pal.Silver);
+            // Scissors resting flush on the middle clay jar lid (-9.2, 0.86, 8.55) with real scissors silhouette!
+            BuildScissorsPickup("Pickup_Z3_Scissors", gpRoot, new Vector3(-9.2f, 0.865f, 8.55f), itemScissors, "dt_pickup_scissors", pal);
             BuildItemPickup("Pickup_Z3_Incense", gpRoot, new Vector3(-4.2f, 0.94f, 6.45f), itemIncense, "dt_pickup_incense", pal.CandleRed);
 
             // Zone 3B Narrow Red-Thread Alley: X[-7.5..-5.5], Z[14..21]
@@ -455,17 +461,31 @@ namespace HorrorGame.EditorTools
             MakeFloor("Floor_Z4_Courtyard", parent, new Vector3(-7.5f, 0f, 28f), new Vector3(13f, 0.1f, 14f), pal.FloorGachTauWet, FootstepSurface.Tile);
             MakeFloor("Floor_Z4_EastApron", parent, new Vector3(2.5f, 0f, 24f), new Vector3(7f, 0.1f, 6f), pal.FloorGachTauWet, FootstepSurface.Tile);
 
-            // Canal Water + Wooden Dock (Bến nước) + Rocking Sampan (Xuồng ba lá)
-            GameObject water = MakeVisualPart("Canal_WaterSurface", parent, PrimitiveType.Cube, new Vector3(2.5f, -0.35f, 31f), Vector3.zero, new Vector3(8f, 0.1f, 9f), pal.WaterCanal);
-            MakeFloor("Dock_Z4_WoodPier", parent, new Vector3(0.8f, 0.02f, 30.2f), new Vector3(2.8f, 0.12f, 1.8f), pal.FloorWood, FootstepSurface.Wood);
+            // Canal Water WITH solid safety floor collider underneath + invisible canal-edge guard rails (player can NEVER fall out of map!)
+            MakeBox("Canal_WaterSurface", parent, new Vector3(2.5f, -0.35f, 31f), new Vector3(8.5f, 0.2f, 9.0f), pal.WaterCanal, true);
+            MakeFloor("Dock_Z4_WoodPier", parent, new Vector3(0.6f, 0.03f, 30.2f), new Vector3(3.4f, 0.12f, 2.0f), pal.FloorWood, FootstepSurface.Wood);
+            // 4 wooden pier posts into the water
+            MakeVisualPart("PierPost1", parent, PrimitiveType.Cylinder, new Vector3(-0.85f, -0.2f, 29.35f), Vector3.zero, new Vector3(0.12f, 0.45f, 0.12f), pal.WoodDark);
+            MakeVisualPart("PierPost2", parent, PrimitiveType.Cylinder, new Vector3( 2.15f, -0.2f, 29.35f), Vector3.zero, new Vector3(0.12f, 0.45f, 0.12f), pal.WoodDark);
+            MakeVisualPart("PierPost3", parent, PrimitiveType.Cylinder, new Vector3(-0.85f, -0.2f, 31.05f), Vector3.zero, new Vector3(0.12f, 0.45f, 0.12f), pal.WoodDark);
+            MakeVisualPart("PierPost4", parent, PrimitiveType.Cylinder, new Vector3( 2.15f, -0.2f, 31.05f), Vector3.zero, new Vector3(0.12f, 0.45f, 0.12f), pal.WoodDark);
 
-            GameObject boat = MakePropRoot("Prop_XuongBaLa", gpRoot, new Vector3(3.4f, -0.22f, 30.4f));
+            // Invisible canal edge blockers around the water (leaving dock walkway at X[-1..2.3], Z[29.2..31.2] completely open!)
+            MakeInvisibleBlocker("CanalGuard_South", parent, new Vector3(2.5f, 1.2f, 27.05f), new Vector3(7.2f, 2.4f, 0.25f));
+            MakeInvisibleBlocker("CanalGuard_WestS", parent, new Vector3(-0.95f, 1.2f, 28.1f), new Vector3(0.25f, 2.4f, 2.2f));
+            MakeInvisibleBlocker("CanalGuard_WestN", parent, new Vector3(-0.95f, 1.2f, 33.1f), new Vector3(0.25f, 2.4f, 3.8f));
+            MakeInvisibleBlocker("CanalGuard_PierN", parent, new Vector3(0.6f, 1.2f, 31.25f), new Vector3(3.4f, 2.4f, 0.2f));
+            MakeInvisibleBlocker("CanalGuard_PierS", parent, new Vector3(0.6f, 1.2f, 29.15f), new Vector3(3.4f, 2.4f, 0.2f));
+            MakeInvisibleBlocker("CanalGuard_PierE", parent, new Vector3(2.35f, 1.2f, 30.2f), new Vector3(0.2f, 2.4f, 2.2f));
+
+            GameObject boat = MakePropRoot("Prop_XuongBaLa", gpRoot, new Vector3(3.4f, -0.20f, 30.4f));
             MakeVisualPart("Hull", boat.transform, PrimitiveType.Cube, Vector3.zero, new Vector3(0f, 14f, 0f), new Vector3(0.95f, 0.28f, 3.2f), pal.WoodDark);
             MakeVisualPart("Bench", boat.transform, PrimitiveType.Cube, new Vector3(0f, 0.12f, 0f), new Vector3(0f, 14f, 0f), new Vector3(0.85f, 0.05f, 0.28f), pal.WallBambooWood);
             boat.AddComponent<BoatGentleRock>();
 
-            // Perimeter walls / fences keeping player cleanly inside Zone 4 (sealed 100%)
+            // Perimeter walls / fences keeping player cleanly inside Zone 4 (sealed 100%) + Wall Hint IV (TƯỢNG IV : 2)
             MakeBox("Fence_Z4_West", parent, new Vector3(-14f, 1.3f, 28f), new Vector3(0.2f, 2.6f, 14.2f), pal.WallRawBrick, true);
+            MakeWallSign("Hint_Z4_Puppet4", parent, new Vector3(-13.85f, 1.65f, 26.5f), new Vector3(0f, -90f, 0f), "TƯỢNG IV : 2", new Color(0.75f, 0.10f, 0.08f));
             MakeBox("Fence_Z4_SouthL", parent, new Vector3(-10.75f, 1.3f, 21f), new Vector3(6.5f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_SouthR", parent, new Vector3(0.25f, 1.3f, 21f), new Vector3(11.5f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_East", parent, new Vector3(6f, 1.3f, 28f), new Vector3(0.2f, 2.6f, 14.2f), pal.IronDark, true);
@@ -975,7 +995,7 @@ namespace HorrorGame.EditorTools
         }
 
         private static void BuildRadioTuner(string name, Transform parent, Vector3 pos, ItemData cassetteItem,
-            Palette pal, AudioClip staticClip, AudioClip clueClip, AudioClip solvedClip)
+            Palette pal, AudioClip staticClip, AudioClip clueClip, AudioClip voiceClip, AudioClip solvedClip)
         {
             GameObject root = new GameObject(name);
             root.layer = _layerInteractable;
@@ -991,9 +1011,23 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("DialPanel", vis.transform, PrimitiveType.Cube, new Vector3(0f, 0.04f, -0.072f), Vector3.zero, new Vector3(0.30f, 0.06f, 0.01f), pal.AltarYellow);
             GameObject needle = MakeVisualPart("Needle", vis.transform, PrimitiveType.Cube, new Vector3(-0.12f, 0.04f, -0.08f), Vector3.zero, new Vector3(0.012f, 0.065f, 0.012f), pal.PlasticRed);
 
+            // Digital/etched frequency readout on the front face of the radio so players see MHz clearly while tuning!
+            GameObject freqGo = new GameObject("FreqDisplay");
+            freqGo.layer = _layerInteractable;
+            freqGo.transform.SetParent(vis.transform, false);
+            freqGo.transform.localPosition = new Vector3(0f, -0.045f, -0.076f);
+            TextMeshPro freqTmp = freqGo.AddComponent<TextMeshPro>();
+            freqTmp.text = "89.2 MHz";
+            freqTmp.fontSize = 0.42f;
+            freqTmp.fontStyle = FontStyles.Bold;
+            freqTmp.alignment = TextAlignmentOptions.Center;
+            freqTmp.color = new Color(0.95f, 0.25f, 0.18f, 1f);
+            RectTransform frt = freqGo.GetComponent<RectTransform>();
+            if (frt != null) frt.sizeDelta = new Vector2(0.34f, 0.08f);
+
             GameObject fp = new GameObject("FocusPoint");
             fp.transform.SetParent(root.transform, false);
-            fp.transform.localPosition = new Vector3(0f, 0.05f, -0.52f);
+            fp.transform.localPosition = new Vector3(0f, 0.02f, -0.50f);
 
             AudioSource srcStatic = root.AddComponent<AudioSource>();
             srcStatic.clip = staticClip;
@@ -1012,9 +1046,11 @@ namespace HorrorGame.EditorTools
             SetSerializedObject(radio, "requiredCassette", cassetteItem);
             SetSerializedObject(radio, "cameraFocusPoint", fp.transform);
             SetSerializedObject(radio, "dialNeedle", needle.transform);
+            SetSerializedObject(radio, "frequencyDisplayText", freqTmp);
             SetSerializedObject(radio, "staticLoopSource", srcStatic);
             SetSerializedObject(radio, "clueLoopSource", srcClue);
             SetSerializedObject(radio, "solvedChimeSfx", solvedClip);
+            SetSerializedObject(radio, "solvedVoiceClip", voiceClip);
         }
 
         private static void BuildRedThreadBarrier(string name, Transform parent, Vector3 pos, ItemData scissorsItem, Palette pal, AudioClip snipSfx)
@@ -1081,7 +1117,7 @@ namespace HorrorGame.EditorTools
             SetSerializedObject(ritual, "puppetRotateSfx", rotateSfx);
             SetSerializedObject(ritual, "ritualSolvedSfx", solvedSfx);
 
-            // 4 Large Lacquered Wooden Puppets around the brass tray (AltarPuppetInteractable)
+            // 4 Large Lacquered Wooden Puppets around the brass tray with Roman numeral I..IV plaques!
             Vector3[] pOffsets = {
                 new Vector3(-1.55f, 0f, -1.25f),
                 new Vector3( 1.55f, 0f, -1.25f),
@@ -1089,11 +1125,12 @@ namespace HorrorGame.EditorTools
                 new Vector3( 1.55f, 0f,  1.25f)
             };
             int[] targetSteps = { 2, 1, 3, 2 };
+            string[] romanLabels = { "I", "II", "III", "IV" };
             Transform[] puppetTrs = new Transform[4];
 
             for (int i = 0; i < 4; i++)
             {
-                GameObject pGo = new GameObject("RitualPuppet_" + i);
+                GameObject pGo = new GameObject("RitualPuppet_" + romanLabels[i]);
                 pGo.layer = _layerInteractable;
                 pGo.transform.SetParent(root.transform, false);
                 pGo.transform.localPosition = pOffsets[i];
@@ -1102,6 +1139,19 @@ namespace HorrorGame.EditorTools
                 pbc.size = new Vector3(0.55f, 1.44f, 0.55f);
 
                 BuildWoodenPuppetMesh(pGo.transform, pal, scale: 1.45f);
+
+                // Fixed Roman numeral floor plaque next to puppet base so players can match Wall Hints I..IV!
+                GameObject lblGo = new GameObject("Label_" + romanLabels[i]);
+                lblGo.transform.SetParent(root.transform, false);
+                lblGo.transform.localPosition = pOffsets[i] + new Vector3(0f, 0.05f, -0.45f);
+                lblGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                TextMeshPro ltmp = lblGo.AddComponent<TextMeshPro>();
+                ltmp.text = romanLabels[i];
+                ltmp.fontSize = 2.4f;
+                ltmp.fontStyle = FontStyles.Bold;
+                ltmp.alignment = TextAlignmentOptions.Center;
+                ltmp.color = new Color(0.95f, 0.80f, 0.42f, 1f);
+
                 AltarPuppetInteractable pi = pGo.AddComponent<AltarPuppetInteractable>();
                 SetSerializedObject(pi, "ownerPuzzle", ritual);
                 SetSerializedInt(pi, "puppetIndex", i);
@@ -1141,7 +1191,7 @@ namespace HorrorGame.EditorTools
             }
         }
 
-        private static void BuildFuseBox(string name, Transform parent, Vector3 pos, ItemData fuseItem, int slots, Palette pal,
+        private static void BuildFuseBox(string name, Transform parent, Vector3 pos, ItemData fuseItem, int slotCount, Palette pal,
             AudioClip clickSfx, FlickeringLight targetLight, SlidingIronGateInteractable exitGate, GhostEventController finalGhost)
         {
             GameObject root = new GameObject(name);
@@ -1153,21 +1203,33 @@ namespace HorrorGame.EditorTools
             bc.size = new Vector3(0.55f, 0.65f, 0.25f);
             MakeVisualPart("Visual", root.transform, PrimitiveType.Cube, Vector3.zero, Vector3.zero, new Vector3(0.48f, 0.58f, 0.16f), pal.IronDark);
 
+            // Visual installed fuses inside the fusebox (appear as player installs each of the 2 fuses)
+            GameObject[] fuseVis = new GameObject[slotCount];
+            for (int i = 0; i < slotCount; i++)
+            {
+                float x = (i - (slotCount - 1) * 0.5f) * 0.14f;
+                fuseVis[i] = MakeVisualPart("InstalledFuse_" + i, root.transform, PrimitiveType.Cylinder, new Vector3(x, 0.04f, -0.09f), Vector3.zero, new Vector3(0.05f, 0.12f, 0.05f), pal.Silver);
+                fuseVis[i].SetActive(false);
+            }
+
             FuseBoxPuzzle fb = root.AddComponent<FuseBoxPuzzle>();
             SetSerializedString(fb, "saveUniqueId", "dt_fusebox_z6");
-            SetSerializedObject(fb, "installFuseSfx", clickSfx);
-            SetSerializedObject(fb, "powerOnSfx", clickSfx);
+            SetSerializedObject(fb, "insertFuseSfx", clickSfx);
+            SetSerializedObject(fb, "powerRestoredSfx", clickSfx);
 
+            // IMPORTANT: FuseBoxPuzzle field is named "slots" with child "requiredItem" & "installedVisual"!
             SerializedObject so = new SerializedObject(fb);
-            SerializedProperty slotArr = so.FindProperty("fuseSlots");
+            SerializedProperty slotArr = so.FindProperty("slots");
             if (slotArr != null)
             {
-                slotArr.arraySize = slots;
-                for (int i = 0; i < slots; i++)
+                slotArr.arraySize = slotCount;
+                for (int i = 0; i < slotCount; i++)
                 {
                     SerializedProperty el = slotArr.GetArrayElementAtIndex(i);
-                    SerializedProperty reqProp = el.FindPropertyRelative("requiredFuse");
+                    SerializedProperty reqProp = el.FindPropertyRelative("requiredItem");
                     if (reqProp != null) reqProp.objectReferenceValue = fuseItem;
+                    SerializedProperty visProp = el.FindPropertyRelative("installedVisual");
+                    if (visProp != null) visProp.objectReferenceValue = fuseVis[i];
                 }
             }
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -1252,11 +1314,73 @@ namespace HorrorGame.EditorTools
             root.transform.position = pos;
             root.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
 
+            // Reuse detailed Vietnamese Ao Dai Ghost materials from Props (with fallback to Palette)
+            Material matCloth  = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Props/Mat_Ghost_AoDai.mat") ?? pal.FabricWhiteSheer;
+            Material matFace   = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Props/Mat_Ghost_PaleFace.mat") ?? pal.FabricWhiteSheer;
+            Material matBlood  = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Props/Mat_Ghost_BloodStain.mat") ?? pal.CandleRed;
+            Material matHair   = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Props/Mat_Ghost_HairBlack.mat") ?? pal.IronDark;
+            Material matHollow = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Props/Mat_Ghost_Hollow.mat") ?? pal.IronDark;
+            Material matPupil  = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Props/Mat_Ghost_PupilGlow.mat") ?? pal.LampEmissive;
+
             GameObject vis = MakePropRoot("Visual", root.transform, Vector3.zero);
-            MakeVisualPart("AoDai", vis.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.65f, 0f), Vector3.zero, new Vector3(0.32f, 0.52f, 0.22f), pal.FabricWhiteSheer);
-            MakeVisualPart("Torso", vis.transform, PrimitiveType.Capsule, new Vector3(0f, 1.32f, 0f), Vector3.zero, new Vector3(0.30f, 0.22f, 0.18f), pal.FabricWhiteSheer);
-            MakeVisualPart("Head", vis.transform, PrimitiveType.Sphere, new Vector3(0f, 1.70f, 0.02f), new Vector3(10f, 0f, 20f), new Vector3(0.21f, 0.25f, 0.21f), pal.FabricWhiteSheer);
-            MakeVisualPart("Hair", vis.transform, PrimitiveType.Cube, new Vector3(0f, 1.36f, -0.10f), Vector3.zero, new Vector3(0.28f, 0.72f, 0.08f), pal.IronDark);
+            // Soft Ao Dai skirt + hem blood stains + slender waist/chest + traditional standing collar
+            MakeVisualPart("AoDai_Skirt", vis.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.62f, 0f), Vector3.zero, new Vector3(0.32f, 0.46f, 0.21f), matCloth);
+            MakeVisualPart("HemStain1",   vis.transform, PrimitiveType.Cube,     new Vector3(-0.05f, 0.28f, 0.105f), new Vector3(-4f, 0f, 6f), new Vector3(0.12f, 0.22f, 0.015f), matBlood);
+            MakeVisualPart("HemStain2",   vis.transform, PrimitiveType.Cube,     new Vector3( 0.06f, 0.24f, 0.102f), new Vector3(-4f, 0f, -8f), new Vector3(0.10f, 0.18f, 0.015f), matBlood);
+            MakeVisualPart("Waist",       vis.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.12f, 0f), Vector3.zero, new Vector3(0.24f, 0.12f, 0.16f), matCloth);
+            MakeVisualPart("Chest",       vis.transform, PrimitiveType.Capsule,  new Vector3(0f, 1.34f, 0f), Vector3.zero, new Vector3(0.32f, 0.20f, 0.19f), matCloth);
+            MakeVisualPart("Collar",      vis.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.53f, 0.01f), Vector3.zero, new Vector3(0.125f, 0.045f, 0.125f), matCloth);
+            MakeVisualPart("ShoulderL",   vis.transform, PrimitiveType.Sphere,   new Vector3(-0.18f, 1.44f, 0f), Vector3.zero, new Vector3(0.12f, 0.11f, 0.12f), matCloth);
+            MakeVisualPart("ShoulderR",   vis.transform, PrimitiveType.Sphere,   new Vector3( 0.18f, 1.44f, 0f), Vector3.zero, new Vector3(0.12f, 0.11f, 0.12f), matCloth);
+
+            // Thin arms + bony hands with 4 elongated fingers
+            MakeVisualPart("UpperArmL", vis.transform, PrimitiveType.Capsule, new Vector3(-0.21f, 1.28f, 0.02f), new Vector3(8f, 0f, -10f), new Vector3(0.085f, 0.18f, 0.085f), matCloth);
+            MakeVisualPart("UpperArmR", vis.transform, PrimitiveType.Capsule, new Vector3( 0.21f, 1.28f, 0.02f), new Vector3(8f, 0f,  10f), new Vector3(0.085f, 0.18f, 0.085f), matCloth);
+            MakeVisualPart("ForeArmL",  vis.transform, PrimitiveType.Capsule, new Vector3(-0.24f, 1.03f, 0.07f), new Vector3(16f, 0f, -6f), new Vector3(0.075f, 0.16f, 0.075f), matCloth);
+            MakeVisualPart("ForeArmR",  vis.transform, PrimitiveType.Capsule, new Vector3( 0.24f, 1.03f, 0.07f), new Vector3(16f, 0f,  6f), new Vector3(0.075f, 0.16f, 0.075f), matCloth);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                GameObject hand = MakePropRoot(s < 0 ? "HandL" : "HandR", vis.transform, new Vector3(s * 0.255f, 0.87f, 0.11f));
+                hand.transform.localRotation = Quaternion.Euler(20f, 0f, s * 8f);
+                MakeVisualPart("Palm", hand.transform, PrimitiveType.Sphere, Vector3.zero, Vector3.zero, new Vector3(0.055f, 0.075f, 0.032f), matFace);
+                for (int f = 0; f < 4; f++)
+                {
+                    float fx = (f - 1.5f) * 0.015f;
+                    MakeVisualPart("Finger_" + f, hand.transform, PrimitiveType.Capsule, new Vector3(fx, -0.055f, 0.01f), new Vector3(18f, 0f, 0f), new Vector3(0.012f, 0.042f, 0.012f), matFace);
+                }
+            }
+
+            // Natural draped long black hair down the back
+            MakeVisualPart("HairBackMain", vis.transform, PrimitiveType.Cube, new Vector3(0f, 1.36f, -0.11f), new Vector3(4f, 0f, 0f), new Vector3(0.30f, 0.78f, 0.07f), matHair);
+            MakeVisualPart("HairBackL",    vis.transform, PrimitiveType.Cube, new Vector3(-0.10f, 1.36f, -0.11f), new Vector3(4f, 0f, -4f), new Vector3(0.09f, 0.64f, 0.07f), matHair);
+            MakeVisualPart("HairBackR",    vis.transform, PrimitiveType.Cube, new Vector3( 0.10f, 1.36f, -0.11f), new Vector3(4f, 0f,  4f), new Vector3(0.09f, 0.68f, 0.07f), matHair);
+
+            // Neck + Eerily tilted head (22 deg) with hollow sockets, glowing pale pupils, open mouth & blood streak
+            MakeVisualPart("Neck", vis.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.59f, 0.01f), new Vector3(8f, 0f, 10f), new Vector3(0.085f, 0.06f, 0.085f), matFace);
+            GameObject headPivot = MakePropRoot("HeadPivot", vis.transform, new Vector3(0.015f, 1.71f, 0.03f));
+            headPivot.transform.localRotation = Quaternion.Euler(10f, 0f, 22f);
+            MakeVisualPart("Skull",      headPivot.transform, PrimitiveType.Sphere, new Vector3(0f, 0.02f, 0f), Vector3.zero, new Vector3(0.20f, 0.25f, 0.21f), matFace);
+            MakeVisualPart("Jaw",        headPivot.transform, PrimitiveType.Sphere, new Vector3(0f, -0.075f, 0.025f), Vector3.zero, new Vector3(0.135f, 0.13f, 0.15f), matFace);
+            MakeVisualPart("EyeSocketL", headPivot.transform, PrimitiveType.Sphere, new Vector3(-0.044f, 0.018f, 0.092f), Vector3.zero, new Vector3(0.046f, 0.056f, 0.032f), matHollow);
+            MakeVisualPart("EyeSocketR", headPivot.transform, PrimitiveType.Sphere, new Vector3( 0.044f, 0.018f, 0.092f), Vector3.zero, new Vector3(0.046f, 0.056f, 0.032f), matHollow);
+            MakeVisualPart("PupilL",     headPivot.transform, PrimitiveType.Sphere, new Vector3(-0.042f, 0.018f, 0.106f), Vector3.zero, new Vector3(0.013f, 0.013f, 0.008f), matPupil);
+            MakeVisualPart("PupilR",     headPivot.transform, PrimitiveType.Sphere, new Vector3( 0.042f, 0.018f, 0.106f), Vector3.zero, new Vector3(0.013f, 0.013f, 0.008f), matPupil);
+            MakeVisualPart("MouthOpen",  headPivot.transform, PrimitiveType.Sphere, new Vector3(0f, -0.072f, 0.092f), Vector3.zero, new Vector3(0.048f, 0.068f, 0.032f), matHollow);
+            MakeVisualPart("BloodTear",  headPivot.transform, PrimitiveType.Cube,   new Vector3(0.022f, -0.108f, 0.096f), new Vector3(0f, 0f, -8f), new Vector3(0.010f, 0.045f, 0.008f), matBlood);
+            MakeVisualPart("HairCrown",  headPivot.transform, PrimitiveType.Sphere, new Vector3(0f, 0.045f, -0.022f), Vector3.zero, new Vector3(0.235f, 0.24f, 0.245f), matHair);
+            MakeVisualPart("HairVeilL",  headPivot.transform, PrimitiveType.Cube,   new Vector3(-0.062f, -0.05f, 0.102f), new Vector3(0f, 0f, -10f), new Vector3(0.028f, 0.26f, 0.012f), matHair);
+            MakeVisualPart("HairVeilR",  headPivot.transform, PrimitiveType.Cube,   new Vector3( 0.072f, -0.03f, 0.098f), new Vector3(0f, 0f,  12f), new Vector3(0.022f, 0.22f, 0.012f), matHair);
+
+            // Subtle cold rim light attached to Ghost Visual (turns off automatically when ghost vanishes!)
+            GameObject eerieGo = new GameObject("Ghost_EerieLight");
+            eerieGo.transform.SetParent(vis.transform, false);
+            eerieGo.transform.localPosition = new Vector3(0f, 1.55f, 0.52f);
+            Light el = eerieGo.AddComponent<Light>();
+            el.type = LightType.Point;
+            el.color = new Color(0.50f, 0.78f, 0.72f, 1f);
+            el.intensity = 0.40f;
+            el.range = 2.2f;
+            el.shadows = LightShadows.None;
 
             GhostEventController ctrl = root.AddComponent<GhostEventController>();
             SetSerializedString(ctrl, "saveUniqueId", "dt_" + name.ToLower());
@@ -1266,6 +1390,38 @@ namespace HorrorGame.EditorTools
             SerializedProperty scen = so.FindProperty("scenario");
             if (scen != null) { scen.enumValueIndex = (int)scenario; so.ApplyModifiedPropertiesWithoutUndo(); }
             return ctrl;
+        }
+
+        private static void BuildScissorsPickup(string name, Transform parent, Vector3 pos, ItemData itemData, string saveId, Palette pal)
+        {
+            GameObject go = new GameObject(name);
+            go.layer = _layerInteractable;
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.size = new Vector3(0.28f, 0.10f, 0.16f);
+
+            GameObject vis = MakePropRoot("Visual", go.transform, Vector3.zero);
+            // Two crossed metallic blades + pivot screw + two dark handle rings resting flat on jar lid!
+            MakeVisualPart("Blade1", vis.transform, PrimitiveType.Cube, new Vector3(0.05f, 0.008f, 0.01f), new Vector3(0f, 12f, 0f), new Vector3(0.16f, 0.008f, 0.018f), pal.Silver);
+            MakeVisualPart("Blade2", vis.transform, PrimitiveType.Cube, new Vector3(0.05f, 0.014f, -0.01f), new Vector3(0f, -12f, 0f), new Vector3(0.16f, 0.008f, 0.018f), pal.Silver);
+            MakeVisualPart("Pivot",  vis.transform, PrimitiveType.Cylinder, new Vector3(-0.01f, 0.011f, 0f), Vector3.zero, new Vector3(0.016f, 0.01f, 0.016f), pal.Brass);
+            MakeVisualPart("Loop1",  vis.transform, PrimitiveType.Cylinder, new Vector3(-0.075f, 0.01f,  0.032f), Vector3.zero, new Vector3(0.055f, 0.008f, 0.045f), pal.IronDark);
+            MakeVisualPart("Loop2",  vis.transform, PrimitiveType.Cylinder, new Vector3(-0.075f, 0.01f, -0.032f), Vector3.zero, new Vector3(0.055f, 0.008f, 0.045f), pal.IronDark);
+
+            ItemPickup pickup = go.AddComponent<ItemPickup>();
+            SetSerializedObject(pickup, "itemData", itemData);
+            SetSerializedString(pickup, "saveUniqueId", saveId);
+        }
+
+        private static void MakeInvisibleBlocker(string name, Transform parent, Vector3 pos, Vector3 size)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.isStatic = true;
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.size = size;
         }
 
         private static void BuildScareTrigger(string name, Transform parent, Vector3 pos, Vector3 size, string saveId,

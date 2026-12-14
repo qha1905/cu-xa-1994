@@ -186,8 +186,12 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Bít kín 2 khe hở tường**: Kéo dài `Wall_Z2_East_N` tới `Z = 16.1` (bít góc tây bắc Zone 6) và bổ sung `Fence_Z4_NorthL` (bít góc tây bắc Zone 4 cạnh Phòng Thờ Cấm).
 - **Hoàn thiện thẩm mỹ**: Chuyển mùng ngủ sang URP Transparent (`Mat_DT_MosquitoNet`, alpha `0.24`), thêm 2 chân đỡ kệ bếp `Shelf_Z3A_Brick`, thêm phát sáng đỏ nhẹ (`Mat_DT_RedThreadGlow`) cho mạng dây chỉ đỏ trong ngõ hẹp.
 
-
-
-
-
-
+### `fix(phase-e5)` — Bổ sung manh mối số đỏ trên tường cho 4 Tượng Rối Gỗ, tạo hình con ma chi tiết, đặt kéo trên nắp lu, giọng nói radio tiếng Việt, chặn rơi khỏi hồ nước và sửa hộp cầu dao thành 2 khe
+- **Manh mối xoay 4 Tượng Rối Gỗ (`2, 1, 3, 2`)**:
+  - Đặt 4 dòng chữ đỏ trên tường rải rác ở 4 khu vực (`Hint_Z1B_Puppet1`: `TƯỢNG I : 2`, `Hint_Z2_Puppet2`: `TƯỢNG II : 1`, `Hint_Z3A_Puppet3`: `TƯỢNG III : 3`, `Hint_Z4_Puppet4`: `TƯỢNG IV : 2`) kèm biển đánh số La Mã `I–IV` dưới chân 4 tượng trong Phòng Thờ Cấm (`Zone 5`) và cập nhật nội dung `Note_DT_Ritual`/`Note_DT_Kitchen`.
+- **Nâng cấp tạo hình Bóng Ma (`BuildGhost`)**: Tạo hình chi tiết áo dài trắng rách vấy máu, cổ áo đứng, cánh tay và các ngón tay xương xẩu, mái tóc đen dài phủ lưng, đầu nghiêng 22°, hốc mắt đen sâu có đồng tử phát sáng lạnh, miệng há và vết lệ máu, kèm ánh sáng lạnh nhẹ `Ghost_EerieLight`.
+- **Sửa cây kéo bay lơ lửng (`BuildScissorsPickup`)**: Thay khối hộp thành hình dáng 2 lưỡi kéo bắt chéo + 2 quai tròn đặt khít trên nắp lu nước mưa giữa gian bếp `(-9.2, 0.865, 8.55)`.
+- **Giọng nói tiếng Việt khi dò đúng sóng Radio (`RadioTunerPuzzle.cs` & `Sfx_RadioVoice_Clue.wav`)**: Thêm `solvedVoiceClip` và đồng hồ hiển thị tần số 3D `FreqDisplay` trên mặt đài (`89.2 MHz` → `94.5 MHz`); khi dò đúng `94.5 MHz` sẽ phát giọng nói tiếng Việt xử lý hiệu ứng radio AM 1994 chỉ dẫn tìm cây kéo và manh mối xoay tượng.
+- **Chặn lỗi rơi khỏi bản đồ ở bến nước/hồ kênh (`Zone 4`)**: Giữ Collider đặc trên `Canal_WaterSurface`, nối dài cầu gỗ `Dock_Z4_WoodPier` khít mép sân gạch tàu kèm 4 cọc gỗ và đặt 6 `CanalGuard_*` vô hình bao quanh mép nước và cầu gỗ.
+- **Sửa hộp cầu dao thành 2 khe (`BuildFuseBox`)**: Sửa tên trường serialized từ `fuseSlots` thành `slots` (`arraySize = 2`), gắn đúng `requiredItem = Item_DT_Fuse`, 2 `InstalledFuse_*` hiển thị khi lắp và âm thanh `insertFuseSfx`/`powerRestoredSfx`.
+- **Kiểm thử**: `85/85` bài test `.NET` xanh, Unity 6 URP biên dịch `0 Error`, `DongThap1994_Full.unity` tái tạo và xác minh tự động toàn bộ 6 hạng mục.
