@@ -58,8 +58,8 @@ namespace HorrorGame.Core
                     EndingType.TrueEnding,
                     "KẾT THÚC THẬT (TRUE ENDING)",
                     "GIẢI OAN CƯ XÁ 1994",
-                    "Cả 3 Chứng Nhân Rối Gỗ đã được đưa ra ánh sáng trước khi rời khỏi khu cư xá.\n"
-                    + "Tiếng đờn ca tài tử ma mị trong hành lang lặng bặt, màn sương Đồng Tháp tan dần nhường chỗ cho bình minh trên bến nước.",
+                    "Khi cổng sắt mở ra, trời vừa hửng sáng trên con rạch Đồng Tháp. Sương mù tan dần; ba con rối gỗ giữ vía nứt vỡ, giải phóng linh hồn bé Út khỏi lời nguyền 5 năm.\n"
+                    + "Ngoài bến nước, chiếc xuồng ba lá nhẹ trôi ra giữa đầm sen; bóng dáng em gái ngoái lại vẫy tay lần cuối rồi tan vào nắng sớm. Hải đối diện được với lỗi lầm năm 1994 và rời khỏi khu cư xá trong thanh thản.",
                     count,
                     RequiredWitnesses);
             }
@@ -68,8 +68,8 @@ namespace HorrorGame.Core
                 EndingType.NormalEnding,
                 "KẾT THÚC THƯỜNG (NORMAL ENDING)",
                 "CHẠY TRỐN TRONG ĐÊM",
-                "Bạn đã mở được cổng sắt thoát khỏi khu cư xá 1994 giữa đêm sương.\n"
-                + "Thế nhưng những oan khuất dưới ao bèo và sau rặng chuối vẫn còn bị chôn vùi — tiếng gõ cửa sắt dường như vẫn vọng theo sau lưng.",
+                "Hải kéo mở cổng sắt lao ra khỏi khu cư xá trong cơn hoảng loạn mà bỏ lại những mảnh chứng nhân bị chôn giấu.\n"
+                + "Phía sau tiếng côn trùng đêm Đồng Tháp, ánh đèn thờ đỏ từ Phòng 304 vẫn lập lòe không tắt, và giọng radio rè vẫn vọng theo câu chuyện về bóng áo dài trắng ngoài bến nước — lời nguyền năm 1994 vẫn chưa bao giờ kết thúc.",
                 count,
                 RequiredWitnesses);
         }

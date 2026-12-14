@@ -275,6 +275,12 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - `PondSpot_Z4D_TinBox` (`item_pond_box` — *Hộp thiếc / Chứng Nhân #3: Rối Đáy Ao*) vớt dưới Ao Bèo Zone 4D.
 - **Kiểm thử**: `95/95` bài test `.NET` đạt (`Phase5ProgressionTests`), Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.
 
+### `docs(story)` — Đồng bộ 100% lời thoại `NoteData`, mô tả 3 Chứng Nhân Rối Gỗ và 2 Kết thúc theo `docs/story-design.md`
+- Cập nhật toàn bộ nội dung `NoteData` trong `DongThapMapBuilder.cs` (`Note_DT_Diary1994`, `Note_DT_Obituary`, `Note_DT_Kitchen`, `Note_DT_Ritual`, `Note_DT_CalendarClue`, `Note_DT_CoopClue`) và mô tả 3 Chứng Nhân (`Item_DT_Witness1`, `Item_DT_Witness2`, `Item_DT_PondBox`) gắn liền với các nhân vật **Hải**, **Bé Út**, **Ông Bảy Thầy**, **Bà Tư** và **Cư Xá Bến Sen (1994)**.
+- Đồng bộ văn bản `TrueEnding` (*Giải Oan Cư Xá 1994*) và `NormalEnding` (*Chạy Trốn Trong Đêm*) trong `EndingEvaluationLogic.cs`.
+- Chạy `95/95` test `.NET` đạt, biên dịch Unity `0 Error` và tái tạo `DongThap1994_Full.unity` để cập nhật toàn bộ `.asset`.
+
+
 ---
 
 ## Tài liệu Thiết kế Cốt truyện (`2026-12-14`)

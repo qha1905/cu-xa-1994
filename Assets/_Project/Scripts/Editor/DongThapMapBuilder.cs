@@ -129,37 +129,38 @@ namespace HorrorGame.EditorTools
             ItemData itemGardenKey = MakeItem("Item_DT_GardenKey", "item_garden_key", "Chìa khóa cổng vườn","Chìa sắt cũ mở cổng tre dẫn ra vườn chuối sau nhà.", true, pfGardenKey);
             ItemData itemMatches   = MakeItem("Item_DT_Matches",   "item_matches",    "Hộp diêm Thống Nhất","Hộp diêm 1994 còn nguyên que dùng thắp nhang ngoài miếu.", true, pfMatches);
             ItemData itemLongHook  = MakeItem("Item_DT_LongHook",  "item_long_hook",  "Cây móc sắt dài",    "Sào gỗ gắn móc sắt dùng vớt đồ chìm dưới ao bèo.", true, pfLongHook);
-            ItemData itemPondBox   = MakeItem("Item_DT_PondBox",   "item_pond_box",   "Hộp thiếc (Chứng Nhân #3)", "Hộp thiếc rỉ chứa Chứng Nhân #3: Rối Đáy Ao. Trên nắp khắc: 'Số 3 — Đủ 3 chứng nhân mới giải được oan.'", true, pfPondBox);
-            ItemData itemWitness1  = MakeItem("Item_DT_Witness1",  "item_witness_1",  "Chứng Nhân #1: Rối Bếp Cũ",  "Con rối gỗ khắc mờ sau lưng: 'Số 1 — Đêm 14/07, tiếng khóc tắt dần trong gian bếp...'", true, pfWitness1);
-            ItemData itemWitness2  = MakeItem("Item_DT_Witness2",  "item_witness_2",  "Chứng Nhân #2: Rối Chuồng Gà","Con rối ám khói nhang: 'Số 2 — Đứa trẻ trốn sau bụi chuối không bao giờ trở lại...'", true, pfWitness2);
+            ItemData itemPondBox   = MakeItem("Item_DT_PondBox",   "item_pond_box",   "Hộp thiếc (Chứng Nhân #3)", "Chứng Nhân #3: Rối Đáy Ao của Ông Bảy Thầy. Mặt dưới khắc: 'Số 3 — Vía bé Út (1994) chôn dưới ao bèo. Đủ 3 chứng nhân mới giải được oan.'", true, pfPondBox);
+            ItemData itemWitness1  = MakeItem("Item_DT_Witness1",  "item_witness_1",  "Chứng Nhân #1: Rối Bếp Cũ",  "Con rối gỗ ám khói bếp khắc vội: 'Số 1 — Đêm rằm tháng 7/1994, ông Bảy dụ bé Út vào ngõ chỉ đỏ sau gian bếp.'", true, pfWitness1);
+            ItemData itemWitness2  = MakeItem("Item_DT_Witness2",  "item_witness_2",  "Chứng Nhân #2: Rối Chuồng Gà","Con rối gỗ giấu trong ổ rơm, ghi rõ: 'Số 2 — Bà Tư chứng kiến ông Bảy giấu vía con gái thứ hai trong chuồng gà.'", true, pfWitness2);
 
             Sprite puppetDiagramSprite = AssetDatabase.LoadAssetAtPath<Sprite>(TexRoot + "Tex_Note_PuppetDiagram.png");
 
-            NoteData noteDiary = MakeNote("Note_DT_Diary1994", "note_dt_diary", "Nhật ký Cư Xá Đồng Tháp — 14/07/1994",
-                "Đêm nào nước kênh cũng lên sát bậc gạch tàu. Cửa chính khu tập thể đã bị khóa mã 4 số.\n\n" +
-                "Ông Hai dặn mật mã được khắc dưới đáy bức tượng gỗ đặt trên đôn giữa phòng. Nếu ra được hành lang, hãy tìm cuộn băng cassette ở phòng khách để nghe chiếc radio đặt bên hiện trường...");
-            NoteData noteObituary = MakeNote("Note_DT_Obituary", "note_dt_obituary", "Tờ Cáo Phó Ố Vàng (1994)",
-                "CÁO PHÓ — Khu tập thể thị trấn Cao Lãnh, Đồng Tháp.\n" +
-                "Đêm rằm tháng 7 năm Giáp Tuất, hành lang tầng trệt xảy ra chuyện chẳng lành. Ban quản lý đã khóa cổng sắt bãi giữ xe và ngắt cầu dao tổng.\n" +
-                "Ai còn kẹt lại tuyệt đối không được nhìn thẳng vào bóng áo dài nơi cuối hành lang.");
-            NoteData noteKitchen = MakeNote("Note_DT_Kitchen", "note_dt_kitchen", "Mảnh giấy trên bàn bếp",
-                "Ngõ sau dẫn ra sân gạch tàu bị chăng đầy dây chỉ đỏ và bùa chú. Cây kéo sắt nằm ngay trên nắp lu nước mưa ở giữa trong bếp.\n\n" +
-                "Chìa khóa cổng tre ra vườn chuối treo trên trang thờ đầu hành lang. Còn chìa Gian Thờ và chén nước cúng thì để ngoài cầu gỗ bến kênh.");
-            NoteData noteRitual = MakeNote("Note_DT_Ritual", "note_dt_ritual", "Sổ Ghi Chép Nghi Lễ Trấn Yểm",
-                "Muốn mở phong ấn lấy cặp cầu chì tổng (2 viên), phải bày đủ 3 lễ vật lên Mâm Đồng giữa phòng:\n" +
-                "1. Bó nhang trầm (Gian bếp)\n2. Chén nước cúng (Bến nước ven kênh)\n3. Lá bùa trấn trạch (Cạnh bàn thờ phụ)\n\n" +
+            NoteData noteDiary = MakeNote("Note_DT_Diary1994", "note_dt_diary", "Nhật ký Phòng 302 — Đêm Rằm Tháng 7/1994",
+                "Cư Xá Thủy Lợi (Bến Sen), Đồng Tháp — 14/07/1994.\n\n" +
+                "Mùa nước nổi năm nay nước rạch lên sát bậc gạch tàu. Mẹ dặn Hải (21 tuổi) tối nay trông chừng bé Út, tuyệt đối đừng cho em lại gần phòng 304 của Ông Bảy Thầy.\n\n" +
+                "Mật mã mở cửa phòng đã khắc dưới đáy tượng gỗ đặt trên đôn giữa phòng. Nếu ra được hành lang, hãy tìm cuộn băng cassette ở phòng khách để nghe đài radio cũ...");
+            NoteData noteObituary = MakeNote("Note_DT_Obituary", "note_dt_obituary", "Thông báo Niêm Phong Cư Xá Bến Sen (1994)",
+                "BAN QUẢN LÝ KHU CƯ XÁ THỦY LỢI ĐỒNG THÁP — THÔNG BÁO KHẨN.\n\n" +
+                "Sau thảm kịch đêm rằm tháng 7 năm Giáp Tuất (1994) khiến Ông Bảy Thầy tử vong tại hành lang và bé Út (Phòng 302) mất tích, khu tập thể bị niêm phong Phòng 304 và ngắt cầu dao tổng khu bãi giữ xe.\n" +
+                "Bà Tư (Phòng 301) đã để lại chìa khóa cổng vườn sau trên trang thờ hành lang trước khi rời đi.");
+            NoteData noteKitchen = MakeNote("Note_DT_Kitchen", "note_dt_kitchen", "Sổ Ghi Chép Gian Bếp (Ông Bảy Thầy)",
+                "Ngõ sau nối ra sân gạch tàu đã bị chăng kín mạng dây chỉ đỏ dẫn hồn. Cây kéo sắt nằm trên nắp lu nước mưa giữa bếp, bên cạnh hộp diêm để thắp nhang ngoài Bàn thờ Ông Thiên.\n\n" +
+                "Bà Tư nhắc: Ông Bảy giấu 3 Chứng Nhân Rối Gỗ quanh Gian Bếp, Chuồng Gà và dưới đáy Ao Bèo. Còn chìa Gian Thờ 304 và chén nước cúng nằm ngoài cầu gỗ bến xuồng.");
+            NoteData noteRitual = MakeNote("Note_DT_Ritual", "note_dt_ritual", "Sổ Nghi Lễ Trấn Yểm — Phòng 304",
+                "Nghi thức tráo vía của Ông Bảy Thầy: muốn mở phong ấn lấy cặp cầu chì tổng (2 viên) xuống Bãi Giữ Xe, phải bày đủ 3 lễ vật lên Mâm Đồng:\n" +
+                "1. Bó nhang trầm (Gian bếp)\n2. Chén nước cúng (Bến nước xuồng ba lá)\n3. Lá bùa trấn trạch (Cạnh bàn thờ phụ)\n\n" +
                 "Sau đó xem tờ \"Pháp Đồ Trấn Yêu — Tứ Tượng\" trên bục gỗ cạnh cửa vào để xoay 4 Tượng Rối Gỗ (I, II, III, IV) đúng theo chiều mũi tên đỏ!");
             NoteData noteDiagram = MakeNote("Note_DT_PuppetDiagram", "note_dt_puppet_diagram", "Pháp Đồ Trấn Yêu — Tứ Tượng",
                 "Xoay mặt bốn tượng rối gỗ theo đúng chiều mũi tên đỏ.",
                 puppetDiagramSprite);
-            NoteData noteCalendarClue = MakeNote("Note_DT_CalendarClue", "note_dt_calendar_clue", "Mảnh giấy kẹp Lịch 1994",
-                "Mặt sau tờ lịch cũ có ghi vội bằng bút bi:\n\n" +
-                "\"Hai số đầu mở hòm chòi kho ngoài vườn:  7 4 _ _\n" +
-                "Hai số cuối bác Năm giấu kỹ trong ổ rơm chuồng gà...\"");
-            NoteData noteCoopClue = MakeNote("Note_DT_CoopClue", "note_dt_coop_clue", "Mảnh giấy giấu trong ổ rơm",
+            NoteData noteCalendarClue = MakeNote("Note_DT_CalendarClue", "note_dt_calendar_clue", "Tờ Lịch Cũ 1994 Kẹp Tủ TV",
+                "Ngày rằm tháng 7 năm 1994 bị khoanh tròn bằng mực đỏ. Mặt sau có nét chữ run rẩy của Bà Tư:\n\n" +
+                "\"Hải ơi, hai số đầu mở hòm chòi kho ngoài vườn là:  7 4 _ _\n" +
+                "Hai số cuối bác giấu kỹ trong ổ rơm Chuồng Gà...\"");
+            NoteData noteCoopClue = MakeNote("Note_DT_CoopClue", "note_dt_coop_clue", "Mảnh Giấy Của Bà Tư Trong Ổ Rơm",
                 "Mảnh giấy nhàu nát mùi rơm ẩm:\n\n" +
-                "\"_ _ 2 9  — Hai số cuối ổ khóa hòm chòi kho.\n" +
-                "Trong hòm có cây móc sắt dài dùng vớt hộp thiếc dưới ao bèo sau vườn.\"");
+                "\"_ _ 2 9  — Hai số cuối mở hòm gỗ Chòi Kho để lấy Cây móc sắt dài.\n" +
+                "Hãy ra cầu khỉ Ao Bèo vớt hộp thiếc chứa Chứng Nhân cuối cùng, đừng bỏ mặc bé Út thêm 5 năm nữa!\"");
 
             ItemData[] allItems = { itemBattery, itemCassette, itemScissors, itemAltarKey, itemIncense, itemWaterCup, itemTalisman, itemFuse, itemGardenKey, itemMatches, itemLongHook, itemPondBox, itemWitness1, itemWitness2 };
             NoteData[] allNotes = { noteDiary, noteObituary, noteKitchen, noteRitual, noteDiagram, noteCalendarClue, noteCoopClue };
