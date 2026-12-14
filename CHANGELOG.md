@@ -247,3 +247,14 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 ### `fix(expansion-phase2)` — Tinh chỉnh UI túi đồ `Tab` (tránh tràn chữ tab Tài liệu), dời bụi chuối khỏi vách chòi kho và thêm đèn chuồng gà
 - Chỉnh `QuickInventoryUI` chỉ hiện gợi ý ngắn gọn ở tab **`TÀI LIỆU`** và nâng vị trí `DetailTitleText` / `DetailDescriptionText` (`overflowMode = Ellipsis`) để không bao giờ đè lên dòng hướng dẫn phím bấm góc dưới phải.
 - Dời bụi chuối `Prop_BananaClump_7` ra `(-28.6, 0, 26.2)` để tàu lá không xuyên vào vách Chòi kho, và bổ sung đèn vàng ấm `Light_Z4C_CoopWarm` chiếu rõ ổ rơm bên trong Chuồng gà.
+
+### `feat(expansion-phase3)` — Chuỗi câu đố & manh mối liên hoàn Trong nhà ↔ Ngoài vườn (Ổ khóa chòi kho `7429`, Vớt hộp ao bèo & Thắp hương miếu)
+- **Hệ thống gameplay mới chuẩn `ADR-0001` + `ISaveable`**:
+  - `PondRetrievalLogic` & `PondRetrievalInteractable`: Cho phép dùng **`Cây móc sắt dài`** (`item_long_hook`) tại đầu cầu khỉ (`PondSpot_Z4D_TinBox`) để vớt **`Hộp thiếc dưới ao`** (`item_pond_box`), lưu trạng thái qua `SaveManager`.
+  - `FlameRitualLogic` & `FlameRitualInteractable`: Cho phép dùng **`Hộp diêm cũ`** (`item_matches`) nhặt tại Bếp quê (Zone 3A) để thắp hương **Bàn thờ Ông Thiên** (`Flame_Z4A_OngThien`) và **Miếu Thổ Địa Vườn Chuối** (`Flame_Z4B_GardenShrine`, mở khóa pin ẩn `Pickup_Z4B_ShrineBattery`).
+- **Kết nối manh mối Trong nhà ↔ Ngoài vườn trong `DongThapMapBuilder.cs`**:
+  - Khóa cổng vườn sau `Gate_Z4_ToGarden` bằng **`Chìa khóa cổng vườn sau`** (`Pickup_Z2_GardenKey`) đặt tại trang thờ hành lang Zone 2.
+  - Tách manh mối 2+2 cho ổ khóa chòi kho `Padlock_Z4C_ShedChest` (mã `7429`): nửa đầu (`74__`) trên tủ TV Phòng khách Zone 1B (`Note_Z1B_CalendarClue`), nửa sau (`__29`) giấu trong ổ rơm Chuồng gà Zone 4C (`Note_Z4C_CoopClue`); mở khóa hiện `Pickup_Z4C_LongHook`.
+  - Bổ sung 4 prefab 3D chi tiết (`Prefab_DT_GardenKey`, `Prefab_DT_Matches`, `Prefab_DT_LongHook`, `Prefab_DT_PondBox`).
+- **Kiểm thử**: `92/92` bài test `.NET` xanh (`GardenPuzzleTests`), Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.
+
