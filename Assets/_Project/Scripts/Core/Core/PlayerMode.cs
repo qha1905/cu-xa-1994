@@ -9,6 +9,7 @@ namespace HorrorGame.Core
         ReadingNote = 1,
         InspectingItem = 2,
         SolvingPuzzle = 3,
-        Paused = 4
+        Paused = 4,
+        ViewingInventory = 5
     }
 }

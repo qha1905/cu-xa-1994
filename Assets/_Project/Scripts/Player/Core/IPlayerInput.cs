@@ -16,6 +16,7 @@ namespace HorrorGame.Player
         bool ReloadBatteryPressedThisFrame { get; }
         bool InteractPressedThisFrame { get; }
         bool PauseOrBackPressedThisFrame { get; }
+        bool InventoryTogglePressedThisFrame { get; }
         bool InspectRotateHeld { get; }
         float InspectZoomDelta { get; }
         float PointerX { get; }

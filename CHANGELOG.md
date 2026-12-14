@@ -219,3 +219,18 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 ### `fix(phase-e5)` — Xóa vòng 8 chấm, mũi tên chỉ hướng và số La Mã dưới chân 4 tượng gỗ trong Phòng Thờ Cấm
 - Gỡ bỏ `CompassRing_*` (8 chấm la bàn), `DirectionPointer` (mũi tên đỏ trên đế) và `Label_*` (số La Mã dưới sàn) trong `DongThapMapBuilder.BuildAltarRitualPuzzle()` để không gian Phòng Thờ Cấm (`Zone 5`) sạch sẽ, tự nhiên hơn (người chơi quan sát trực tiếp hướng mặt tượng).
 
+---
+
+## Mở rộng Đợt 2 — Vườn Sau Đồng Tháp: Phase 1 (`2026-12-14`)
+
+### `feat(expansion-phase1)` — Nút `Tab` mở Túi đồ 3D phong cách *Tai Ương*, Soi trước khi nhặt (`Inspect-Before-Pickup`) & Mô hình 3D thật cho 8 vật phẩm
+- **Input & State Machine (`PlayerMode.ViewingInventory`)**:
+  - Bổ sung action `ToggleInventory` (`<Keyboard>/tab`) vào `HorrorGameInputActions.inputactions`, `IPlayerInput`, `UnityInputSystemAdapter` và `FakePlayerInput`.
+  - Thêm `PlayerMode.ViewingInventory` vào `PlayerMode` & `PlayerModeStateMachine` (hỗ trợ mở `NoteUI` từ danh sách tài liệu rồi quay lại túi đồ `Tab`, và chặn `PauseMenu` bật nhầm cùng frame khi nhấn `ESC`).
+- **Túi đồ 3D phím `Tab` (`QuickInventoryLogic`, `QuickInventoryUI`, `InspectionSystem`)**:
+  - `QuickInventoryLogic` (Pure C# Core) quản lý chuyển tab **`VẬT PHẨM`** / **`TÀI LIỆU`** và chọn mục; `QuickInventoryUI` dựng giao diện 2 cột nền tối mờ, tiêu đề đỏ, vệt chọn đỏ máu và xem trước mô hình 3D xoay trực tiếp bằng chuột trái qua `InspectionCamera` Overlay.
+- **Soi 3D trước khi nhặt (`Inspect-Before-Pickup`)**:
+  - Mở rộng `InspectionStateChangedEvent` (`CanPickUp`), `InspectionLogic`, `InspectionSystem`, `ItemPickup` (`inspectBeforePickup`) và thêm `InspectionOverlayUI` (góc trên trái tên vật phẩm đỏ + mô tả, góc dưới phải `[Chuột trái] Xoay · [E] Nhặt · [ESC] Bỏ xuống`); bật sẵn cho `Pickup_Z1B_Cassette` và `Pickup_Z5_Talisman`.
+- **Mô hình 3D thật cho toàn bộ 8 vật phẩm (`DongThapMapBuilder.cs`)**:
+  - Tạo 8 prefab 3D chi tiết trong `Assets/_Project/Prefabs/DongThap/Items/` (`Prefab_DT_Battery`, `Prefab_DT_Cassette`, `Prefab_DT_Scissors`, `Prefab_DT_AltarKey`, `Prefab_DT_Incense`, `Prefab_DT_WaterCup`, `Prefab_DT_Talisman`, `Prefab_DT_Fuse`), gán vào `ItemData.Prefab3D` (`IsInspectable = true`) và hiển thị trực tiếp trên các điểm nhặt ngoài scene.
+- **Kiểm thử**: `88/88` bài test `.NET` xanh (`QuickInventoryLogicTests`), Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.

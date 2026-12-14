@@ -15,6 +15,7 @@ namespace HorrorGame.Tests.Fakes
         public bool ReloadBatteryPressedThisFrame { get; set; }
         public bool InteractPressedThisFrame { get; set; }
         public bool PauseOrBackPressedThisFrame { get; set; }
+        public bool InventoryTogglePressedThisFrame { get; set; }
         public bool InspectRotateHeld { get; set; }
         public float InspectZoomDelta { get; set; }
         public float PointerX { get; set; }
@@ -29,6 +30,7 @@ namespace HorrorGame.Tests.Fakes
             ReloadBatteryPressedThisFrame = false;
             InteractPressedThisFrame = false;
             PauseOrBackPressedThisFrame = false;
+            InventoryTogglePressedThisFrame = false;
             InspectZoomDelta = 0f;
         }
     }

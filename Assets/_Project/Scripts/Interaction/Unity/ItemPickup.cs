@@ -16,6 +16,10 @@ namespace HorrorGame.Interaction
         [SerializeField] private int quantity = 1;
         [SerializeField] private AudioClip pickupSfx;
 
+        [Header("Inspect Before Pickup (Optional)")]
+        [SerializeField] private bool inspectBeforePickup;
+        [SerializeField] private GameObject inspectPrefabOverride;
+
         [Header("Persistence")]
         [SerializeField] private string saveUniqueId;
 
@@ -46,10 +50,42 @@ namespace HorrorGame.Interaction
 
         public string GetInteractionPrompt()
         {
-            return _state != null ? _state.GetInteractionPrompt() : "[E] Nhặt vật phẩm";
+            if (_state == null)
+            {
+                return "[E] Nhặt vật phẩm";
+            }
+
+            if (inspectBeforePickup && !_state.IsCollected && itemData != null)
+            {
+                return "[E] Xem " + itemData.DisplayName;
+            }
+
+            return _state.GetInteractionPrompt();
         }
 
         public void Interact(FirstPersonController player)
+        {
+            if (_state == null || _state.IsCollected || player == null || player.InventoryManager == null)
+            {
+                return;
+            }
+
+            GameObject inspectPrefab = inspectPrefabOverride != null
+                ? inspectPrefabOverride
+                : (itemData != null ? itemData.Prefab3D : null);
+
+            if (inspectBeforePickup && inspectPrefab != null && player.InspectionSystem != null)
+            {
+                string title = itemData != null ? itemData.DisplayName : gameObject.name;
+                string desc = itemData != null ? itemData.Description : string.Empty;
+                player.InspectionSystem.InspectWorldObjectForPickup(inspectPrefab, title, desc, () => CollectNow(player));
+                return;
+            }
+
+            CollectNow(player);
+        }
+
+        private void CollectNow(FirstPersonController player)
         {
             if (_state == null || _state.IsCollected || player == null || player.InventoryManager == null)
             {

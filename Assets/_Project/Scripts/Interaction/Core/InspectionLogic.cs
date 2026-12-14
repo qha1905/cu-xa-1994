@@ -29,6 +29,7 @@ namespace HorrorGame.Interaction
         private readonly float _zoomSpeed;
 
         public bool IsInspecting { get; private set; }
+        public bool CanPickUpCurrent { get; private set; }
         public float Yaw { get; private set; }
         public float Pitch { get; private set; }
         public float ZoomDistance { get; private set; }
@@ -54,7 +55,7 @@ namespace HorrorGame.Interaction
             ZoomDistance = _defaultZoomDistance;
         }
 
-        public bool TryBeginInspection(string displayName, string description)
+        public bool TryBeginInspection(string displayName, string description, bool canPickUp = false)
         {
             if (IsInspecting)
             {
@@ -67,13 +68,14 @@ namespace HorrorGame.Interaction
             }
 
             IsInspecting = true;
+            CanPickUpCurrent = canPickUp;
             Yaw = 0f;
             Pitch = 0f;
             ZoomDistance = _defaultZoomDistance;
             CurrentDisplayName = displayName ?? string.Empty;
             CurrentDescription = description ?? string.Empty;
 
-            _eventBus?.Publish(new InspectionStateChangedEvent(true, CurrentDisplayName, CurrentDescription));
+            _eventBus?.Publish(new InspectionStateChangedEvent(true, CurrentDisplayName, CurrentDescription, CanPickUpCurrent));
             return true;
         }
 
@@ -110,7 +112,7 @@ namespace HorrorGame.Interaction
 
             ClearActiveState();
             _modeMachine.ReturnToPreviousMode();
-            _eventBus?.Publish(new InspectionStateChangedEvent(false, string.Empty, string.Empty));
+            _eventBus?.Publish(new InspectionStateChangedEvent(false, string.Empty, string.Empty, false));
             return true;
         }
 
@@ -122,13 +124,14 @@ namespace HorrorGame.Interaction
             }
 
             ClearActiveState();
-            _eventBus?.Publish(new InspectionStateChangedEvent(false, string.Empty, string.Empty));
+            _eventBus?.Publish(new InspectionStateChangedEvent(false, string.Empty, string.Empty, false));
             return true;
         }
 
         private void ClearActiveState()
         {
             IsInspecting = false;
+            CanPickUpCurrent = false;
             CurrentDisplayName = string.Empty;
             CurrentDescription = string.Empty;
         }

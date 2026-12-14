@@ -203,7 +203,8 @@ namespace HorrorGame.UI
             bool returnedFromOverlayMode =
                 evt.PreviousMode == PlayerMode.ReadingNote ||
                 evt.PreviousMode == PlayerMode.InspectingItem ||
-                evt.PreviousMode == PlayerMode.SolvingPuzzle;
+                evt.PreviousMode == PlayerMode.SolvingPuzzle ||
+                evt.PreviousMode == PlayerMode.ViewingInventory;
 
             if (returnedFromOverlayMode)
             {

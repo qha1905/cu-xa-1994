@@ -101,6 +101,10 @@ namespace HorrorGame.Core
                     return to == PlayerMode.Exploring
                         || to == PlayerMode.ReadingNote
                         || to == PlayerMode.InspectingItem;
+                case PlayerMode.ViewingInventory:
+                    return to == PlayerMode.Exploring
+                        || to == PlayerMode.ReadingNote
+                        || to == PlayerMode.InspectingItem;
                 case PlayerMode.ReadingNote:
                 case PlayerMode.InspectingItem:
                     return to == _returnMode || to == PlayerMode.Exploring;

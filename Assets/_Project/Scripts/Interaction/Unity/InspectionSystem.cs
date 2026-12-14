@@ -34,6 +34,9 @@ namespace HorrorGame.Interaction
 
         private InspectionLogic _logic;
         private GameObject _spawnedInstance;
+        private System.Action _onConfirmPickUp;
+        private bool _isInlinePreviewActive;
+        private float _inlineZoomDistance = 0.85f;
         private int _inspectionLayer = -1;
         private int _openedFrame = -1;
         private int _closedFrame = -1;
@@ -71,6 +74,10 @@ namespace HorrorGame.Interaction
             {
                 CloseInspection();
             }
+            if (_isInlinePreviewActive)
+            {
+                HideInlinePreview();
+            }
         }
 
         private void Update()
@@ -91,7 +98,15 @@ namespace HorrorGame.Interaction
                 return;
             }
 
-            if (input.PauseOrBackPressedThisFrame || input.InteractPressedThisFrame)
+            if (input.InteractPressedThisFrame)
+            {
+                System.Action confirm = _onConfirmPickUp;
+                CloseInspection();
+                confirm?.Invoke();
+                return;
+            }
+
+            if (input.PauseOrBackPressedThisFrame)
             {
                 CloseInspection();
                 return;
@@ -125,7 +140,12 @@ namespace HorrorGame.Interaction
 
         public bool InspectWorldObject(GameObject prefab3D, string displayName, string description)
         {
-            return BeginInspection(prefab3D, displayName, description);
+            return BeginInspection(prefab3D, displayName, description, null);
+        }
+
+        public bool InspectWorldObjectForPickup(GameObject prefab3D, string displayName, string description, System.Action onConfirmPickUp)
+        {
+            return BeginInspection(prefab3D, displayName, description, onConfirmPickUp);
         }
 
         public bool InspectInventoryItem(ItemData itemData)
@@ -135,7 +155,67 @@ namespace HorrorGame.Interaction
                 return false;
             }
 
-            return BeginInspection(itemData.Prefab3D, itemData.DisplayName, itemData.Description);
+            return BeginInspection(itemData.Prefab3D, itemData.DisplayName, itemData.Description, null);
+        }
+
+        public void ShowInlinePreview(GameObject prefab3D, Vector3 localOffset)
+        {
+            if (IsInspecting)
+            {
+                return;
+            }
+
+            ClearSpawnedInstance();
+            if (prefab3D == null || objectAnchor == null)
+            {
+                _isInlinePreviewActive = false;
+                SetStageActive(false);
+                return;
+            }
+
+            _isInlinePreviewActive = true;
+            _inlineZoomDistance = Mathf.Clamp(localOffset.z, minZoomDistance, maxZoomDistance);
+            objectAnchor.localPosition = new Vector3(localOffset.x, localOffset.y, _inlineZoomDistance);
+
+            _spawnedInstance = Instantiate(prefab3D, objectAnchor);
+            _spawnedInstance.transform.localPosition = Vector3.zero;
+            _spawnedInstance.transform.localRotation = Quaternion.Euler(12f, -28f, 0f);
+            PrepareInstanceForInspection(_spawnedInstance);
+            SetStageActive(true);
+        }
+
+        public void RotateInlinePreview(float deltaX, float deltaY)
+        {
+            if (!_isInlinePreviewActive || _spawnedInstance == null || inspectionCamera == null)
+            {
+                return;
+            }
+
+            Transform camTransform = inspectionCamera.transform;
+            _spawnedInstance.transform.Rotate(camTransform.up, -deltaX * rotationSpeed, Space.World);
+            _spawnedInstance.transform.Rotate(camTransform.right, deltaY * rotationSpeed, Space.World);
+        }
+
+        public void ZoomInlinePreview(float scrollDelta)
+        {
+            if (!_isInlinePreviewActive || objectAnchor == null || Mathf.Abs(scrollDelta) <= 0.01f)
+            {
+                return;
+            }
+
+            _inlineZoomDistance = Mathf.Clamp(_inlineZoomDistance - Mathf.Sign(scrollDelta) * zoomSpeed, minZoomDistance, maxZoomDistance);
+            Vector3 p = objectAnchor.localPosition;
+            objectAnchor.localPosition = new Vector3(p.x, p.y, _inlineZoomDistance);
+        }
+
+        public void HideInlinePreview()
+        {
+            _isInlinePreviewActive = false;
+            if (!IsInspecting)
+            {
+                ClearSpawnedInstance();
+                SetStageActive(false);
+            }
         }
 
         public void CloseInspection()
@@ -146,6 +226,7 @@ namespace HorrorGame.Interaction
             }
 
             _closedFrame = Time.frameCount;
+            _onConfirmPickUp = null;
             ClearSpawnedInstance();
             SetStageActive(false);
             _logic.TryEndInspection();
@@ -156,7 +237,7 @@ namespace HorrorGame.Interaction
             }
         }
 
-        private bool BeginInspection(GameObject prefab3D, string displayName, string description)
+        private bool BeginInspection(GameObject prefab3D, string displayName, string description, System.Action onConfirmPickUp)
         {
             EnsureLogicInitialized();
             if (_logic == null || prefab3D == null || objectAnchor == null)
@@ -170,11 +251,14 @@ namespace HorrorGame.Interaction
                 return false;
             }
 
-            if (!_logic.TryBeginInspection(displayName, description))
+            _isInlinePreviewActive = false;
+            bool canPickUp = onConfirmPickUp != null;
+            if (!_logic.TryBeginInspection(displayName, description, canPickUp))
             {
                 return false;
             }
 
+            _onConfirmPickUp = onConfirmPickUp;
             ClearSpawnedInstance();
             ApplyAnchorDistance();
 
@@ -198,6 +282,7 @@ namespace HorrorGame.Interaction
         {
             if (_logic != null && _logic.HandleExternalModeChanged(evt.CurrentMode))
             {
+                _onConfirmPickUp = null;
                 ClearSpawnedInstance();
                 SetStageActive(false);
             }

@@ -97,15 +97,24 @@ namespace HorrorGame.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Palette pal = BuildMaterials();
 
-            // 3. Create ScriptableObjects (Items & Notes)
-            ItemData itemBattery = MakeItem("Item_DT_Battery", "battery", "Pin con ó", "Pin đại 1994 dùng nạp đèn pin (+50%).", false);
-            ItemData itemCassette = MakeItem("Item_DT_Cassette", "item_cassette", "Băng Cassette cổ", "Cuộn băng từ cũ ghi lại giai điệu đờn ca tài tử kỳ lạ.", false);
-            ItemData itemScissors = MakeItem("Item_DT_Scissors", "item_scissors", "Kéo sắt cũ", "Cây kéo thợ may gỉ sét dùng để cắt mạng dây chỉ đỏ.", false);
-            ItemData itemAltarKey = MakeItem("Item_DT_AltarKey", "item_altar_key", "Chìa khóa Gian Thờ", "Chìa đồng rêu xanh tìm thấy ở bến nước ven kênh.", false);
-            ItemData itemIncense = MakeItem("Item_DT_Incense", "item_incense", "Bó nhang trầm", "Bó nhang cúng đặt trên bàn bếp quê.", false);
-            ItemData itemWaterCup = MakeItem("Item_DT_WaterCup", "item_water_cup", "Chén nước cúng", "Chén sứ men lam đựng nước mưa sạch.", false);
-            ItemData itemTalisman = MakeItem("Item_DT_Talisman", "item_talisman", "Lá bùa trấn trạch", "Lá bùa vẽ chu sa đỏ giấu cạnh bàn thờ phụ.", false);
-            ItemData itemFuse = MakeItem("Item_DT_Fuse", "item_fuse", "Cầu chì sứ", "Cầu chì ống sứ 1994 cho bảng điện bãi giữ xe.", false);
+            // 3. Build 3D Item Prefabs & ScriptableObjects (Items & Notes)
+            GameObject pfBattery  = BuildItemPrefab_Battery(pal);
+            GameObject pfCassette = BuildItemPrefab_Cassette(pal);
+            GameObject pfScissors = BuildItemPrefab_Scissors(pal);
+            GameObject pfAltarKey = BuildItemPrefab_AltarKey(pal);
+            GameObject pfIncense  = BuildItemPrefab_Incense(pal);
+            GameObject pfWaterCup = BuildItemPrefab_WaterCup(pal);
+            GameObject pfTalisman = BuildItemPrefab_Talisman(pal);
+            GameObject pfFuse     = BuildItemPrefab_Fuse(pal);
+
+            ItemData itemBattery  = MakeItem("Item_DT_Battery",  "battery",        "Pin con ó",        "Pin đại 1994 dùng nạp đèn pin (+50%).", true, pfBattery);
+            ItemData itemCassette = MakeItem("Item_DT_Cassette", "item_cassette",  "Băng Cassette cổ", "Cuộn băng từ cũ ghi lại chương trình truyện ma đêm khuya.", true, pfCassette);
+            ItemData itemScissors = MakeItem("Item_DT_Scissors", "item_scissors",  "Kéo sắt cũ",       "Cây kéo thợ may gỉ sét dùng để cắt mạng dây chỉ đỏ.", true, pfScissors);
+            ItemData itemAltarKey = MakeItem("Item_DT_AltarKey", "item_altar_key", "Chìa khóa Gian Thờ","Chìa đồng rêu xanh tìm thấy ở bến nước ven kênh.", true, pfAltarKey);
+            ItemData itemIncense  = MakeItem("Item_DT_Incense",  "item_incense",   "Bó nhang trầm",    "Bó nhang cúng dùng bày lên Mâm Đồng trong Phòng Thờ Cấm.", true, pfIncense);
+            ItemData itemWaterCup = MakeItem("Item_DT_WaterCup", "item_water_cup", "Chén nước cúng",   "Chén sứ men lam đựng nước mưa sạch dùng cho nghi lễ.", true, pfWaterCup);
+            ItemData itemTalisman = MakeItem("Item_DT_Talisman", "item_talisman",  "Lá bùa trấn trạch","Lá bùa vẽ chu sa đỏ dùng phong ấn Tứ Tượng.", true, pfTalisman);
+            ItemData itemFuse     = MakeItem("Item_DT_Fuse",     "item_fuse",      "Cầu chì sứ",       "Cầu chì ống sứ 1994 dùng khôi phục điện bãi giữ xe.", true, pfFuse);
 
             Sprite puppetDiagramSprite = AssetDatabase.LoadAssetAtPath<Sprite>(TexRoot + "Tex_Note_PuppetDiagram.png");
 
@@ -316,7 +325,7 @@ namespace HorrorGame.EditorTools
             // TV Cabinet + CRT TV (CrtTvScareProp) + Cassette Tape pickup
             MakeBox("Cabinet_Z1B_TV", parent, new Vector3(7.35f, 0.48f, -0.5f), new Vector3(0.75f, 0.96f, 1.8f), pal.WoodDark, true);
             crtTv = BuildCrtTv("Prop_CRT_TV_Z1B", gpRoot, new Vector3(7.35f, 1.22f, -0.5f), pal, sfxCrt);
-            BuildItemPickup("Pickup_Z1B_Cassette", gpRoot, new Vector3(7.25f, 1.02f, 0.15f), itemCassette, "dt_pickup_cassette", pal.IronDark);
+            BuildItemPickup("Pickup_Z1B_Cassette", gpRoot, new Vector3(7.25f, 1.02f, 0.15f), itemCassette, "dt_pickup_cassette", pal.IronDark, inspectBeforePickup: true);
 
             // Round Feast Table (Mâm cỗ trái cây miền Tây) + Battery pickup
             MakeVisualPart("TableTop", parent, PrimitiveType.Cylinder, new Vector3(4.6f, 0.75f, -0.6f), Vector3.zero, new Vector3(1.35f, 0.04f, 1.35f), pal.FabricRed);
@@ -576,7 +585,7 @@ namespace HorrorGame.EditorTools
             // Side table with Note_RitualScroll & Pickup_Talisman
             MakeBox("SideTable_Z5", parent, new Vector3(-5.2f, 0.45f, 41.8f), new Vector3(1.1f, 0.9f, 0.8f), pal.WoodDark, true);
             BuildNotePickup("Note_Z5_RitualScroll", gpRoot, new Vector3(-5.2f, 0.95f, 41.6f), noteRitual, pal);
-            BuildItemPickup("Pickup_Z5_Talisman", gpRoot, new Vector3(-5.2f, 0.95f, 42.0f), itemTalisman, "dt_pickup_talisman", pal.AltarYellow);
+            BuildItemPickup("Pickup_Z5_Talisman", gpRoot, new Vector3(-5.2f, 0.95f, 42.0f), itemTalisman, "dt_pickup_talisman", pal.AltarYellow, inspectBeforePickup: true);
 
             // Reward Fuses (initially hidden until AltarRitualPuzzle is solved!)
             GameObject rewardRoot = new GameObject("Reward_Z5_Fuses");
@@ -838,6 +847,8 @@ namespace HorrorGame.EditorTools
                         SetSerializedObject(noteUi, "playerController", player);
                         EnsureNoteIllustrationImage(noteUi);
                     }
+                    BuildQuickInventoryUi(instance.transform, player);
+                    BuildInspectionOverlayUi(instance.transform);
                 }
             }
 
@@ -875,6 +886,164 @@ namespace HorrorGame.EditorTools
             }
 
             SetSerializedObject(noteUi, "illustrationImage", img);
+        }
+
+        private static void BuildQuickInventoryUi(Transform canvasTransform, FirstPersonController player)
+        {
+            if (canvasTransform == null) return;
+
+            GameObject rootGo = new GameObject("QuickInventory_Root", typeof(RectTransform), typeof(QuickInventoryUI));
+            rootGo.transform.SetParent(canvasTransform, false);
+            RectTransform rootRt = rootGo.GetComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+
+            GameObject panelGo = new GameObject("QuickInventoryPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panelGo.transform.SetParent(rootGo.transform, false);
+            RectTransform panelRt = panelGo.GetComponent<RectTransform>();
+            panelRt.anchorMin = Vector2.zero;
+            panelRt.anchorMax = Vector2.one;
+            panelRt.offsetMin = Vector2.zero;
+            panelRt.offsetMax = Vector2.zero;
+            panelGo.GetComponent<Image>().color = new Color(0.03f, 0.035f, 0.04f, 0.80f);
+
+            // Top-Left Red Header ("VẬT PHẨM" / "TÀI LIỆU")
+            TMP_Text secTitle = MakeUiTmp("SectionTitleText", panelGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(68f, -54f), new Vector2(520f, 70f), "VẬT PHẨM", 46f, FontStyles.Bold, TextAlignmentOptions.Left, new Color(0.84f, 0.08f, 0.07f, 1f));
+
+            // Sub-tab switcher buttons ("Vật phẩm" | "Tài liệu")
+            Button itemsBtn = MakeUiTabButton("ItemsTabButton", panelGo.transform, new Vector2(68f, -124f), new Vector2(160f, 36f), "VẬT PHẨM", out TMP_Text itemsLbl);
+            Button notesBtn = MakeUiTabButton("NotesTabButton", panelGo.transform, new Vector2(236f, -124f), new Vector2(160f, 36f), "TÀI LIỆU", out TMP_Text notesLbl);
+
+            // Scrollable Left Column Container
+            GameObject listGo = new GameObject("ListContainer", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            listGo.transform.SetParent(panelGo.transform, false);
+            RectTransform listRt = listGo.GetComponent<RectTransform>();
+            listRt.anchorMin = new Vector2(0f, 0f);
+            listRt.anchorMax = new Vector2(0f, 1f);
+            listRt.pivot = new Vector2(0f, 1f);
+            listRt.anchoredPosition = new Vector2(68f, -176f);
+            listRt.sizeDelta = new Vector2(460f, -240f);
+            VerticalLayoutGroup vlg = listGo.GetComponent<VerticalLayoutGroup>();
+            vlg.spacing = 8f;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = false;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            // Template Entry Button (crimson slash highlight when selected)
+            GameObject entryGo = new GameObject("EntryTemplateButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+            entryGo.transform.SetParent(listGo.transform, false);
+            entryGo.GetComponent<LayoutElement>().preferredHeight = 46f;
+            Image entryBg = entryGo.GetComponent<Image>();
+            entryBg.color = new Color(0.76f, 0.06f, 0.05f, 0.90f);
+            Button entryBtn = entryGo.GetComponent<Button>();
+            TMP_Text entryTxt = MakeUiTmp("Label", entryGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, "Tên vật phẩm", 26f, FontStyles.Bold, TextAlignmentOptions.Left, Color.white);
+            entryTxt.rectTransform.offsetMin = new Vector2(18f, 4f);
+            entryTxt.rectTransform.offsetMax = new Vector2(-14f, -4f);
+
+            TMP_Text emptyTxt = MakeUiTmp("EmptyListText", panelGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(68f, -196f), new Vector2(460f, 46f), "Chưa nhặt vật phẩm nào.", 22f, FontStyles.Italic, TextAlignmentOptions.Left, new Color(0.70f, 0.68f, 0.64f, 0.85f));
+
+            // Right Column Details (placed below the 3D InspectionCamera preview space!)
+            TMP_Text detTitle = MakeUiTmp("DetailTitleText", panelGo.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f),
+                new Vector2(0f, 155f), new Vector2(-120f, 44f), "", 30f, FontStyles.Bold, TextAlignmentOptions.Center, new Color(0.92f, 0.24f, 0.18f, 1f));
+            TMP_Text detDesc = MakeUiTmp("DetailDescriptionText", panelGo.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f),
+                new Vector2(0f, 92f), new Vector2(-120f, 64f), "", 21f, FontStyles.Normal, TextAlignmentOptions.Top, new Color(0.92f, 0.90f, 0.86f, 0.95f));
+            TMP_Text hintTxt = MakeUiTmp("ControlsHintText", panelGo.transform, new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-42f, 34f), new Vector2(720f, 34f), "[Chuột trái] Xoay  ·  [Cuộn] Thu phóng  ·  [Tab / ESC] Đóng", 18f, FontStyles.Normal, TextAlignmentOptions.Right, new Color(0.80f, 0.78f, 0.74f, 0.85f));
+
+            QuickInventoryUI qui = rootGo.GetComponent<QuickInventoryUI>();
+            SetSerializedObject(qui, "playerController", player);
+            SetSerializedObject(qui, "panelRoot", panelGo);
+            SetSerializedObject(qui, "sectionTitleText", secTitle);
+            SetSerializedObject(qui, "itemsTabButton", itemsBtn);
+            SetSerializedObject(qui, "notesTabButton", notesBtn);
+            SetSerializedObject(qui, "itemsTabLabel", itemsLbl);
+            SetSerializedObject(qui, "notesTabLabel", notesLbl);
+            SetSerializedObject(qui, "listContainer", listGo.transform);
+            SetSerializedObject(qui, "entryTemplateButton", entryBtn);
+            SetSerializedObject(qui, "emptyListText", emptyTxt);
+            SetSerializedObject(qui, "detailTitleText", detTitle);
+            SetSerializedObject(qui, "detailDescriptionText", detDesc);
+            SetSerializedObject(qui, "controlsHintText", hintTxt);
+            panelGo.SetActive(false);
+        }
+
+        private static void BuildInspectionOverlayUi(Transform canvasTransform)
+        {
+            if (canvasTransform == null) return;
+
+            GameObject rootGo = new GameObject("InspectionOverlay_Root", typeof(RectTransform), typeof(InspectionOverlayUI));
+            rootGo.transform.SetParent(canvasTransform, false);
+            RectTransform rootRt = rootGo.GetComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+
+            GameObject panelGo = new GameObject("OverlayPanel", typeof(RectTransform));
+            panelGo.transform.SetParent(rootGo.transform, false);
+            RectTransform pRt = panelGo.GetComponent<RectTransform>();
+            pRt.anchorMin = Vector2.zero;
+            pRt.anchorMax = Vector2.one;
+            pRt.offsetMin = Vector2.zero;
+            pRt.offsetMax = Vector2.zero;
+
+            // Top-left red title + short description (matching Tai Ương Inspect-Before-Pickup!)
+            TMP_Text titleTxt = MakeUiTmp("TitleText", panelGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(68f, -52f), new Vector2(680f, 52f), "", 34f, FontStyles.Bold, TextAlignmentOptions.Left, new Color(0.92f, 0.14f, 0.12f, 1f));
+            TMP_Text descTxt = MakeUiTmp("DescriptionText", panelGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(68f, -108f), new Vector2(640f, 64f), "", 20f, FontStyles.Normal, TextAlignmentOptions.TopLeft, new Color(0.92f, 0.90f, 0.86f, 0.92f));
+
+            // Bottom-right controls prompt
+            TMP_Text ctrlTxt = MakeUiTmp("ControlsText", panelGo.transform, new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-48f, 36f), new Vector2(780f, 40f), "[Chuột trái] Xoay   ·   [Cuộn] Thu phóng   ·   [E] Nhặt   ·   [ESC] Bỏ xuống", 22f, FontStyles.Bold, TextAlignmentOptions.Right, Color.white);
+
+            InspectionOverlayUI ui = rootGo.GetComponent<InspectionOverlayUI>();
+            SetSerializedObject(ui, "overlayRoot", panelGo);
+            SetSerializedObject(ui, "titleText", titleTxt);
+            SetSerializedObject(ui, "descriptionText", descTxt);
+            SetSerializedObject(ui, "controlsText", ctrlTxt);
+            panelGo.SetActive(false);
+        }
+
+        private static TMP_Text MakeUiTmp(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 sizeDelta,
+            string text, float fontSize, FontStyles style, TextAlignmentOptions align, Color color)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = new Vector2(anchorMin.x == 1f ? 1f : (anchorMin.x == 0f ? 0f : 0.5f), anchorMin.y == 1f ? 1f : (anchorMin.y == 0f ? 0f : 0.5f));
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = sizeDelta;
+            TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+            tmp.text = text;
+            tmp.fontSize = fontSize;
+            tmp.fontStyle = style;
+            tmp.alignment = align;
+            tmp.color = color;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            return tmp;
+        }
+
+        private static Button MakeUiTabButton(string name, Transform parent, Vector2 anchoredPos, Vector2 size, string label, out TMP_Text lbl)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = size;
+            go.GetComponent<Image>().color = new Color(0.10f, 0.10f, 0.11f, 0.65f);
+            lbl = MakeUiTmp("Text", go.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, label, 20f, FontStyles.Bold, TextAlignmentOptions.Center, Color.white);
+            return go.GetComponent<Button>();
         }
 
         private static void SetupAtmosphereAndPostProcess()
@@ -1694,7 +1863,7 @@ namespace HorrorGame.EditorTools
             return prop;
         }
 
-        private static void BuildItemPickup(string name, Transform parent, Vector3 pos, ItemData itemData, string saveId, Material mat)
+        private static void BuildItemPickup(string name, Transform parent, Vector3 pos, ItemData itemData, string saveId, Material mat, bool inspectBeforePickup = false)
         {
             GameObject go = new GameObject(name);
             go.layer = _layerInteractable;
@@ -1703,10 +1872,36 @@ namespace HorrorGame.EditorTools
             BoxCollider bc = go.AddComponent<BoxCollider>();
             bc.size = new Vector3(0.24f, 0.22f, 0.24f);
 
-            MakeVisualPart("Visual", go.transform, PrimitiveType.Cube, Vector3.zero, new Vector3(0f, 15f, 0f), new Vector3(0.18f, 0.10f, 0.14f), mat);
+            if (itemData != null && itemData.Prefab3D != null)
+            {
+                GameObject vis = (GameObject)PrefabUtility.InstantiatePrefab(itemData.Prefab3D, go.transform);
+                vis.name = "Visual";
+                vis.transform.localPosition = Vector3.zero;
+                vis.transform.localRotation = Quaternion.Euler(0f, 15f, 0f);
+                SetLayerRecursively(vis.transform, _layerInteractable);
+                foreach (Collider c in vis.GetComponentsInChildren<Collider>(true))
+                {
+                    UnityEngine.Object.DestroyImmediate(c);
+                }
+            }
+            else
+            {
+                MakeVisualPart("Visual", go.transform, PrimitiveType.Cube, Vector3.zero, new Vector3(0f, 15f, 0f), new Vector3(0.18f, 0.10f, 0.14f), mat);
+            }
+
             ItemPickup pickup = go.AddComponent<ItemPickup>();
             SetSerializedObject(pickup, "itemData", itemData);
             SetSerializedString(pickup, "saveUniqueId", saveId);
+            SetSerializedBool(pickup, "inspectBeforePickup", inspectBeforePickup);
+        }
+
+        private static void SetLayerRecursively(Transform node, int layer)
+        {
+            node.gameObject.layer = layer;
+            for (int i = 0; i < node.childCount; i++)
+            {
+                SetLayerRecursively(node.GetChild(i), layer);
+            }
         }
 
         private static void BuildNotePickup(string name, Transform parent, Vector3 pos, NoteData noteData, Palette pal, float rotX = 0f)
@@ -2011,7 +2206,7 @@ namespace HorrorGame.EditorTools
             }
         }
 
-        private static ItemData MakeItem(string assetName, string id, string displayName, string desc, bool isInspectable)
+        private static ItemData MakeItem(string assetName, string id, string displayName, string desc, bool isInspectable, GameObject prefab3D = null)
         {
             string path = SoRoot + assetName + ".asset";
             ItemData soAsset = AssetDatabase.LoadAssetAtPath<ItemData>(path);
@@ -2024,8 +2219,107 @@ namespace HorrorGame.EditorTools
             SetSerializedString(soAsset, "displayName", displayName);
             SetSerializedString(soAsset, "description", desc);
             SetSerializedBool(soAsset, "isInspectable", isInspectable);
+            SetSerializedObject(soAsset, "prefab3D", prefab3D);
             EditorUtility.SetDirty(soAsset);
             return soAsset;
+        }
+
+        private const string ItemPrefabRoot = "Assets/_Project/Prefabs/DongThap/Items/";
+
+        private static GameObject SaveItemPrefab(string fileName, GameObject tempRoot)
+        {
+            EnsureDir("Assets/_Project/Prefabs/DongThap/Items");
+            string path = ItemPrefabRoot + fileName + ".prefab";
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(tempRoot, path);
+            UnityEngine.Object.DestroyImmediate(tempRoot);
+            return saved;
+        }
+
+        private static GameObject BuildItemPrefab_Battery(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_Battery");
+            MakeVisualPart("Body", root.transform, PrimitiveType.Cylinder, Vector3.zero, Vector3.zero, new Vector3(0.065f, 0.055f, 0.065f), pal.PlasticRed);
+            MakeVisualPart("Band", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.025f, 0f), Vector3.zero, new Vector3(0.067f, 0.018f, 0.067f), pal.AltarYellow);
+            MakeVisualPart("CapBottom", root.transform, PrimitiveType.Cylinder, new Vector3(0f, -0.056f, 0f), Vector3.zero, new Vector3(0.062f, 0.005f, 0.062f), pal.Silver);
+            MakeVisualPart("CapTop", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.058f, 0f), Vector3.zero, new Vector3(0.026f, 0.008f, 0.026f), pal.Brass);
+            return SaveItemPrefab("Prefab_DT_Battery", root);
+        }
+
+        private static GameObject BuildItemPrefab_Cassette(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_Cassette");
+            MakeVisualPart("Shell", root.transform, PrimitiveType.Cube, Vector3.zero, Vector3.zero, new Vector3(0.16f, 0.024f, 0.105f), pal.IronDark);
+            MakeVisualPart("Label", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.013f, 0.008f), Vector3.zero, new Vector3(0.135f, 0.003f, 0.068f), pal.AltarYellow);
+            MakeVisualPart("ReelL", root.transform, PrimitiveType.Cylinder, new Vector3(-0.036f, 0.015f, 0.008f), Vector3.zero, new Vector3(0.026f, 0.003f, 0.026f), pal.FabricWhiteSheer);
+            MakeVisualPart("ReelR", root.transform, PrimitiveType.Cylinder, new Vector3(0.036f, 0.015f, 0.008f), Vector3.zero, new Vector3(0.026f, 0.003f, 0.026f), pal.FabricWhiteSheer);
+            MakeVisualPart("TapeBridge", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.015f, 0.008f), Vector3.zero, new Vector3(0.044f, 0.003f, 0.014f), pal.IronDark);
+            return SaveItemPrefab("Prefab_DT_Cassette", root);
+        }
+
+        private static GameObject BuildItemPrefab_Scissors(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_Scissors");
+            MakeVisualPart("Blade1", root.transform, PrimitiveType.Cube, new Vector3(0.05f, 0.008f, 0.01f), new Vector3(0f, 12f, 0f), new Vector3(0.16f, 0.008f, 0.018f), pal.Silver);
+            MakeVisualPart("Blade2", root.transform, PrimitiveType.Cube, new Vector3(0.05f, 0.014f, -0.01f), new Vector3(0f, -12f, 0f), new Vector3(0.16f, 0.008f, 0.018f), pal.Silver);
+            MakeVisualPart("Pivot", root.transform, PrimitiveType.Cylinder, new Vector3(-0.01f, 0.011f, 0f), Vector3.zero, new Vector3(0.016f, 0.01f, 0.016f), pal.Brass);
+            MakeVisualPart("Loop1", root.transform, PrimitiveType.Cylinder, new Vector3(-0.075f, 0.01f, 0.032f), Vector3.zero, new Vector3(0.055f, 0.008f, 0.045f), pal.IronDark);
+            MakeVisualPart("Loop2", root.transform, PrimitiveType.Cylinder, new Vector3(-0.075f, 0.01f, -0.032f), Vector3.zero, new Vector3(0.055f, 0.008f, 0.045f), pal.IronDark);
+            return SaveItemPrefab("Prefab_DT_Scissors", root);
+        }
+
+        private static GameObject BuildItemPrefab_AltarKey(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_AltarKey");
+            MakeVisualPart("RingOuter", root.transform, PrimitiveType.Cylinder, new Vector3(-0.06f, 0f, 0f), Vector3.zero, new Vector3(0.058f, 0.008f, 0.058f), pal.Brass);
+            MakeVisualPart("Shaft", root.transform, PrimitiveType.Cylinder, new Vector3(0.025f, 0f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.014f, 0.07f, 0.014f), pal.Brass);
+            MakeVisualPart("Tooth1", root.transform, PrimitiveType.Cube, new Vector3(0.072f, 0f, 0.016f), Vector3.zero, new Vector3(0.018f, 0.008f, 0.026f), pal.Brass);
+            MakeVisualPart("Tooth2", root.transform, PrimitiveType.Cube, new Vector3(0.048f, 0f, 0.013f), Vector3.zero, new Vector3(0.014f, 0.008f, 0.018f), pal.Brass);
+            return SaveItemPrefab("Prefab_DT_AltarKey", root);
+        }
+
+        private static GameObject BuildItemPrefab_Incense(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_Incense");
+            for (int i = 0; i < 7; i++)
+            {
+                float ang = i * (360f / 7f) * Mathf.Deg2Rad;
+                float ox = Mathf.Cos(ang) * 0.013f;
+                float oz = Mathf.Sin(ang) * 0.013f;
+                MakeVisualPart("Stick_" + i, root.transform, PrimitiveType.Cylinder, new Vector3(ox, 0f, oz), new Vector3(90f, 0f, 0f), new Vector3(0.008f, 0.14f, 0.008f), pal.ClayPot);
+            }
+            MakeVisualPart("WrapPaper", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0f, -0.04f), new Vector3(90f, 0f, 0f), new Vector3(0.042f, 0.045f, 0.042f), pal.PlasticRed);
+            return SaveItemPrefab("Prefab_DT_Incense", root);
+        }
+
+        private static GameObject BuildItemPrefab_WaterCup(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_WaterCup");
+            MakeVisualPart("Foot", root.transform, PrimitiveType.Cylinder, new Vector3(0f, -0.036f, 0f), Vector3.zero, new Vector3(0.056f, 0.008f, 0.056f), pal.FabricWhiteSheer);
+            MakeVisualPart("Bowl", root.transform, PrimitiveType.Cylinder, Vector3.zero, Vector3.zero, new Vector3(0.095f, 0.032f, 0.095f), pal.FabricWhiteSheer);
+            MakeVisualPart("BlueRim", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.028f, 0f), Vector3.zero, new Vector3(0.098f, 0.005f, 0.098f), pal.WallTealMold);
+            MakeVisualPart("Water", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.031f, 0f), Vector3.zero, new Vector3(0.084f, 0.003f, 0.084f), pal.WaterCanal);
+            return SaveItemPrefab("Prefab_DT_WaterCup", root);
+        }
+
+        private static GameObject BuildItemPrefab_Talisman(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_Talisman");
+            MakeVisualPart("Paper", root.transform, PrimitiveType.Cube, Vector3.zero, Vector3.zero, new Vector3(0.11f, 0.006f, 0.24f), pal.AltarYellow);
+            MakeVisualPart("BorderTop", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.004f, 0.09f), Vector3.zero, new Vector3(0.08f, 0.003f, 0.012f), pal.PlasticRed);
+            MakeVisualPart("SealMid", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.004f, 0.01f), Vector3.zero, new Vector3(0.022f, 0.003f, 0.13f), pal.PlasticRed);
+            MakeVisualPart("Cross1", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.004f, 0.04f), new Vector3(0f, 25f, 0f), new Vector3(0.065f, 0.003f, 0.012f), pal.PlasticRed);
+            MakeVisualPart("Cross2", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.004f, -0.02f), new Vector3(0f, -25f, 0f), new Vector3(0.065f, 0.003f, 0.012f), pal.PlasticRed);
+            return SaveItemPrefab("Prefab_DT_Talisman", root);
+        }
+
+        private static GameObject BuildItemPrefab_Fuse(Palette pal)
+        {
+            GameObject root = new GameObject("Prefab_DT_Fuse");
+            MakeVisualPart("CeramicBody", root.transform, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0f, 0f, 90f), new Vector3(0.038f, 0.055f, 0.038f), pal.FabricWhiteSheer);
+            MakeVisualPart("CapL", root.transform, PrimitiveType.Cylinder, new Vector3(-0.062f, 0f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.042f, 0.014f, 0.042f), pal.Silver);
+            MakeVisualPart("CapR", root.transform, PrimitiveType.Cylinder, new Vector3(0.062f, 0f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.042f, 0.014f, 0.042f), pal.Silver);
+            MakeVisualPart("CopperRing", root.transform, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0f, 0f, 90f), new Vector3(0.041f, 0.008f, 0.041f), pal.Brass);
+            return SaveItemPrefab("Prefab_DT_Fuse", root);
         }
 
         private static NoteData MakeNote(string assetName, string id, string title, string content, Sprite illustration = null)
@@ -2062,6 +2356,7 @@ namespace HorrorGame.EditorTools
             EnsureDir("Assets/_Project/Textures/DongThap");
             EnsureDir("Assets/_Project/ScriptableObjects/DongThap");
             EnsureDir("Assets/_Project/Prefabs/UI");
+            EnsureDir("Assets/_Project/Prefabs/DongThap/Items");
         }
 
         private static void EnsureDir(string assetFolder)

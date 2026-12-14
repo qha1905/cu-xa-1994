@@ -17,12 +17,14 @@ namespace HorrorGame.Interaction
         public readonly bool IsInspecting;
         public readonly string DisplayName;
         public readonly string Description;
+        public readonly bool CanPickUp;
 
-        public InspectionStateChangedEvent(bool isInspecting, string displayName, string description)
+        public InspectionStateChangedEvent(bool isInspecting, string displayName, string description, bool canPickUp = false)
         {
             IsInspecting = isInspecting;
             DisplayName = displayName ?? string.Empty;
             Description = description ?? string.Empty;
+            CanPickUp = canPickUp;
         }
     }
 }
