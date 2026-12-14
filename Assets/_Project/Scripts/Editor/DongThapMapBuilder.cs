@@ -115,6 +115,8 @@ namespace HorrorGame.EditorTools
             GameObject pfMatches   = BuildItemPrefab_Matches(pal);
             GameObject pfLongHook  = BuildItemPrefab_LongHook(pal);
             GameObject pfPondBox   = BuildItemPrefab_PondBox(pal);
+            GameObject pfWitness1  = BuildItemPrefab_Witness(pal, "Prefab_DT_Witness1", pal.CandleRed);
+            GameObject pfWitness2  = BuildItemPrefab_Witness(pal, "Prefab_DT_Witness2", pal.StrawYellow);
 
             ItemData itemBattery   = MakeItem("Item_DT_Battery",   "battery",         "Pin con ó",          "Pin đại 1994 dùng nạp đèn pin (+50%).", true, pfBattery);
             ItemData itemCassette  = MakeItem("Item_DT_Cassette",  "item_cassette",   "Băng Cassette cổ",   "Cuộn băng từ cũ ghi lại chương trình truyện ma đêm khuya.", true, pfCassette);
@@ -127,7 +129,9 @@ namespace HorrorGame.EditorTools
             ItemData itemGardenKey = MakeItem("Item_DT_GardenKey", "item_garden_key", "Chìa khóa cổng vườn","Chìa sắt cũ mở cổng tre dẫn ra vườn chuối sau nhà.", true, pfGardenKey);
             ItemData itemMatches   = MakeItem("Item_DT_Matches",   "item_matches",    "Hộp diêm Thống Nhất","Hộp diêm 1994 còn nguyên que dùng thắp nhang ngoài miếu.", true, pfMatches);
             ItemData itemLongHook  = MakeItem("Item_DT_LongHook",  "item_long_hook",  "Cây móc sắt dài",    "Sào gỗ gắn móc sắt dùng vớt đồ chìm dưới ao bèo.", true, pfLongHook);
-            ItemData itemPondBox   = MakeItem("Item_DT_PondBox",   "item_pond_box",   "Hộp thiếc dưới ao",  "Hộp thiếc rỉ vớt từ đáy ao bèo — bên trong khắc: 'Khu vườn từng chôn 3 con rối oan hồn'.", true, pfPondBox);
+            ItemData itemPondBox   = MakeItem("Item_DT_PondBox",   "item_pond_box",   "Hộp thiếc (Chứng Nhân #3)", "Hộp thiếc rỉ chứa Chứng Nhân #3: Rối Đáy Ao. Trên nắp khắc: 'Số 3 — Đủ 3 chứng nhân mới giải được oan.'", true, pfPondBox);
+            ItemData itemWitness1  = MakeItem("Item_DT_Witness1",  "item_witness_1",  "Chứng Nhân #1: Rối Bếp Cũ",  "Con rối gỗ khắc mờ sau lưng: 'Số 1 — Đêm 14/07, tiếng khóc tắt dần trong gian bếp...'", true, pfWitness1);
+            ItemData itemWitness2  = MakeItem("Item_DT_Witness2",  "item_witness_2",  "Chứng Nhân #2: Rối Chuồng Gà","Con rối ám khói nhang: 'Số 2 — Đứa trẻ trốn sau bụi chuối không bao giờ trở lại...'", true, pfWitness2);
 
             Sprite puppetDiagramSprite = AssetDatabase.LoadAssetAtPath<Sprite>(TexRoot + "Tex_Note_PuppetDiagram.png");
 
@@ -157,7 +161,7 @@ namespace HorrorGame.EditorTools
                 "\"_ _ 2 9  — Hai số cuối ổ khóa hòm chòi kho.\n" +
                 "Trong hòm có cây móc sắt dài dùng vớt hộp thiếc dưới ao bèo sau vườn.\"");
 
-            ItemData[] allItems = { itemBattery, itemCassette, itemScissors, itemAltarKey, itemIncense, itemWaterCup, itemTalisman, itemFuse, itemGardenKey, itemMatches, itemLongHook, itemPondBox };
+            ItemData[] allItems = { itemBattery, itemCassette, itemScissors, itemAltarKey, itemIncense, itemWaterCup, itemTalisman, itemFuse, itemGardenKey, itemMatches, itemLongHook, itemPondBox, itemWitness1, itemWitness2 };
             NoteData[] allNotes = { noteDiary, noteObituary, noteKitchen, noteRitual, noteDiagram, noteCalendarClue, noteCoopClue };
 
             // Load audio clips
@@ -208,7 +212,7 @@ namespace HorrorGame.EditorTools
             // ZONE 3A (Gian bếp quê: X[-10..-2], Z[6..14]) & ZONE 3B (Ngõ dây chỉ đỏ: X[-7.5..-5.5], Z[14..21])
             // =========================================================================
             GameObject z3 = MakeGroup("Zone3_KitchenAndRedThreadAlley", envRoot.transform);
-            BuildZone3(z3.transform, gameplayRoot.transform, pal, noteKitchen, itemScissors, itemIncense, itemMatches,
+            BuildZone3(z3.transform, gameplayRoot.transform, pal, noteKitchen, itemScissors, itemIncense, itemMatches, itemWitness1,
                 sfxSnip, sfxDrip, sfxStatueCrk, sfxCreak);
 
             // =========================================================================
@@ -223,7 +227,7 @@ namespace HorrorGame.EditorTools
             // =========================================================================
             GameObject z4Garden = MakeGroup("Zone4_BackyardBananaCoopAndPond", envRoot.transform);
             BuildZone4Garden(z4Garden.transform, gameplayRoot.transform, pal,
-                noteCoopClue, itemMatches, itemBattery, itemLongHook, itemPondBox, sfxCreak, sfxClick, sfxDrip, sfxScare, sfxStatueCrk);
+                noteCoopClue, itemMatches, itemBattery, itemLongHook, itemPondBox, itemWitness2, sfxCreak, sfxClick, sfxDrip, sfxScare, sfxStatueCrk);
 
             // =========================================================================
             // ZONE 5 (Phòng Thờ Cấm: X[-12..-4], Z[35..43])
@@ -437,7 +441,7 @@ namespace HorrorGame.EditorTools
         // =========================================================================
         private static void BuildZone3(
             Transform parent, Transform gpRoot, Palette pal,
-            NoteData noteKitchen, ItemData itemScissors, ItemData itemIncense, ItemData itemMatches,
+            NoteData noteKitchen, ItemData itemScissors, ItemData itemIncense, ItemData itemMatches, ItemData itemWitness1,
             AudioClip sfxSnip, AudioClip sfxDrip, AudioClip sfxStatueCrk, AudioClip sfxCreak)
         {
             // Zone 3A Kitchen: X[-10..-2], Z[6..14]
@@ -472,6 +476,7 @@ namespace HorrorGame.EditorTools
             // Scissors resting flush on the middle clay jar lid (-9.2, 0.86, 8.55) with real scissors silhouette!
             BuildScissorsPickup("Pickup_Z3_Scissors", gpRoot, new Vector3(-9.2f, 0.865f, 8.55f), itemScissors, "dt_pickup_scissors", pal);
             BuildItemPickup("Pickup_Z3_Incense", gpRoot, new Vector3(-4.2f, 0.94f, 6.45f), itemIncense, "dt_pickup_incense", pal.CandleRed);
+            BuildItemPickup("Pickup_Z3_Witness1", gpRoot, new Vector3(-3.45f, 0.96f, 6.45f), itemWitness1, "dt_pickup_witness1", pal.CandleRed, inspectBeforePickup: true);
             BuildItemPickup("Pickup_Z3_Matches", gpRoot, new Vector3(-5.65f, 0.85f, 10.35f), itemMatches, "dt_pickup_matches", pal.PlasticRed);
 
             // Zone 3B Narrow Red-Thread Alley: X[-7.5..-5.5], Z[14..21]
@@ -602,7 +607,7 @@ namespace HorrorGame.EditorTools
         // =========================================================================
         private static void BuildZone4Garden(
             Transform parent, Transform gpRoot, Palette pal,
-            NoteData noteCoopClue, ItemData itemMatches, ItemData itemBattery, ItemData itemLongHook, ItemData itemPondBox,
+            NoteData noteCoopClue, ItemData itemMatches, ItemData itemBattery, ItemData itemLongHook, ItemData itemPondBox, ItemData itemWitness2,
             AudioClip sfxCreak, AudioClip sfxClick, AudioClip sfxDrip, AudioClip sfxScare, AudioClip sfxStatueCrk)
         {
             // Zone 4B Muddy Garden Ground: X[-30..-14], Z[20..36] (leave pond cutout by keeping mud floor around/below pond)
@@ -707,7 +712,7 @@ namespace HorrorGame.EditorTools
             UnityEditor.Events.UnityEventTools.AddBoolPersistentListener(ritualShrine.OnLit, shrineBattery.SetActive, true);
 
             // === ZONE 4C: CHUỒNG GÀ MIỀN TÂY & CHÒI KHO NÔNG CỤ ===
-            BuildChickenCoop("Prop_Z4C_ChickenCoop", parent, gpRoot, new Vector3(-21.2f, 0f, 22.8f), pal, noteCoopClue, sfxCreak, sfxScare);
+            BuildChickenCoop("Prop_Z4C_ChickenCoop", parent, gpRoot, new Vector3(-21.2f, 0f, 22.8f), pal, noteCoopClue, itemWitness2, sfxCreak, sfxScare);
             BuildGardenShed("Prop_Z4C_GardenShed", parent, gpRoot, new Vector3(-26.8f, 0f, 22.6f), pal, itemLongHook, sfxClick);
 
             // === ZONE 4D: AO BÈO NHỎ & CẦU KHỈ GỖ MỤC (X[-28.5..-17.5], Z[29..35.4]) ===
@@ -796,7 +801,7 @@ namespace HorrorGame.EditorTools
             }
         }
 
-        private static void BuildChickenCoop(string name, Transform parent, Transform gpRoot, Vector3 pos, Palette pal, NoteData noteCoopClue, AudioClip sfxCreak, AudioClip sfxScare)
+        private static void BuildChickenCoop(string name, Transform parent, Transform gpRoot, Vector3 pos, Palette pal, NoteData noteCoopClue, ItemData itemWitness2, AudioClip sfxCreak, AudioClip sfxScare)
         {
             GameObject coop = MakePropRoot(name, parent, pos);
             // Elevated wooden floor + bamboo back/side walls + slanted rusty corrugated metal roof
@@ -814,7 +819,7 @@ namespace HorrorGame.EditorTools
             DoorInteractable coopDoor = BuildDoor("Door_Z4C_ChickenCoop", gpRoot, pos + new Vector3(-0.48f, 0.21f, 1.15f), 0.96f, 1.55f, pal.WallWireMesh,
                 lockedByPuzzle: false, keyItem: null, sfxCreak: sfxCreak, saveId: "dt_door_z4c_coop", rotY: 0f);
 
-            // Inside Coop: 2 Straw Nests (ổ rơm) + wooden feed trough + Clue Note (__29)
+            // Inside Coop: 2 Straw Nests (ổ rơm) + wooden feed trough + Clue Note (__29) + Witness #2
             for (int n = 0; n < 2; n++)
             {
                 float nx = -0.85f + n * 1.7f;
@@ -822,6 +827,7 @@ namespace HorrorGame.EditorTools
                 MakeVisualPart("NestHollow_" + n, coop.transform, PrimitiveType.Cylinder, new Vector3(nx, 0.34f, -0.55f), Vector3.zero, new Vector3(0.42f, 0.08f, 0.42f), pal.WoodDark);
             }
             BuildNotePickup("Note_Z4C_CoopClue", gpRoot, pos + new Vector3(-0.85f, 0.42f, -0.55f), noteCoopClue, pal);
+            BuildItemPickup("Pickup_Z4C_Witness2", gpRoot, pos + new Vector3(0.85f, 0.44f, -0.55f), itemWitness2, "dt_pickup_witness2", pal.StrawYellow, inspectBeforePickup: true);
             MakeBox("FeedTrough", coop.transform, new Vector3(0.3f, 0.28f, 0.35f), new Vector3(0.95f, 0.14f, 0.28f), pal.WoodDark, true);
             Light coopLight = MakeCandleLight("Light_Z4C_CoopWarm", coop.transform, new Vector3(0f, 1.65f, 0.3f), new Color(1f, 0.68f, 0.30f), 1.4f, 5.5f);
 
@@ -976,6 +982,16 @@ namespace HorrorGame.EditorTools
 
             // FuseBoxPuzzle (requires 2 Fuses from Zone 5 Altar Ritual) -> Powers parkingLight, unlocks exitGate, triggers finale ghost!
             BuildFuseBox("FuseBox_Z6_MainPower", gpRoot, new Vector3(16f, 1.35f, 15.82f), itemFuse, 2, pal, sfxClick, parkingLight, exitGate, finalGhost);
+
+            // Exit Escape Apron & Ending Trigger outside Gate_Z6_ExitEscape (Normal Ending vs True Ending)
+            MakeFloor("Floor_Z6_ExitApron", parent, new Vector3(21.5f, 0f, 11f), new Vector3(3.0f, 0.1f, 3.6f), pal.FloorConcrete, FootstepSurface.Concrete);
+            GameObject endTrigGo = new GameObject("Trigger_Z6_Ending");
+            endTrigGo.transform.SetParent(gpRoot, false);
+            endTrigGo.transform.position = new Vector3(21.4f, 1.3f, 11f);
+            BoxCollider endBc = endTrigGo.AddComponent<BoxCollider>();
+            endBc.isTrigger = true;
+            endBc.size = new Vector3(1.6f, 2.6f, 3.2f);
+            endTrigGo.AddComponent<EndingTrigger>();
         }
 
         // =========================================================================
@@ -1193,6 +1209,8 @@ namespace HorrorGame.EditorTools
                     }
                     BuildQuickInventoryUi(instance.transform, player);
                     BuildInspectionOverlayUi(instance.transform);
+                    instance.AddComponent<ObjectiveHUDView>();
+                    instance.AddComponent<EndingScreenUI>();
                 }
             }
 
@@ -2722,6 +2740,18 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("BoxLid", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.036f, 0f), Vector3.zero, new Vector3(0.136f, 0.014f, 0.101f), pal.Brass);
             MakeVisualPart("Latch", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.022f, 0.052f), Vector3.zero, new Vector3(0.024f, 0.020f, 0.008f), pal.Silver);
             return SaveItemPrefab("Prefab_DT_PondBox", root);
+        }
+
+        private static GameObject BuildItemPrefab_Witness(Palette pal, string prefabName, Material sashMat)
+        {
+            GameObject root = new GameObject(prefabName);
+            MakeVisualPart("Base", root.transform, PrimitiveType.Cylinder, new Vector3(0f, -0.055f, 0f), Vector3.zero, new Vector3(0.055f, 0.01f, 0.055f), pal.WoodDark);
+            MakeVisualPart("Torso", root.transform, PrimitiveType.Capsule, new Vector3(0f, 0.0f, 0f), Vector3.zero, new Vector3(0.044f, 0.048f, 0.034f), pal.WoodDark);
+            MakeVisualPart("Sash", root.transform, PrimitiveType.Cylinder, new Vector3(0f, -0.01f, 0f), Vector3.zero, new Vector3(0.048f, 0.012f, 0.038f), sashMat);
+            MakeVisualPart("Head", root.transform, PrimitiveType.Sphere, new Vector3(0f, 0.062f, 0f), Vector3.zero, new Vector3(0.045f, 0.048f, 0.042f), pal.FabricWhiteSheer);
+            MakeVisualPart("EyeL", root.transform, PrimitiveType.Sphere, new Vector3(-0.009f, 0.065f, 0.019f), Vector3.zero, new Vector3(0.008f, 0.007f, 0.005f), pal.IronDark);
+            MakeVisualPart("EyeR", root.transform, PrimitiveType.Sphere, new Vector3( 0.009f, 0.065f, 0.019f), Vector3.zero, new Vector3(0.008f, 0.007f, 0.005f), pal.IronDark);
+            return SaveItemPrefab(prefabName, root);
         }
 
         private static NoteData MakeNote(string assetName, string id, string title, string content, Sprite illustration = null)

@@ -265,4 +265,15 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Ảo giác mặt ao bèo (`Ghost_Z4D_PondReflection`)**: Gắn sự kiện `OnRetrieved` của `PondRetrievalInteractable` (`PondSpot_Z4D_TinBox`) để bóng ma thoắt hiện ngay trên mặt ao khi người chơi vớt hộp thiếc lên.
 - **Kiểm thử**: `92/92` bài test `.NET` đạt, Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` và xác nhận đầy đủ 4 điểm kinh dị trong scene.
 
+### `feat(expansion-phase5)` — Bảng mục tiêu `ObjectiveTracker`, 3 Chứng Nhân Rối Gỗ & 2 Kết Thúc (`Normal Ending / True Ending`)
+- **Hệ thống Mục tiêu & Đánh giá Kết thúc chuẩn `ADR-0001` + `ISaveable`**:
+  - `ObjectiveTrackerLogic` & `ObjectiveHUDView`: Lắng nghe `EventBus` (`InventoryChangedEvent`, `PuzzleSolvedEvent`) để cập nhật gợi ý tiến trình và bộ đếm `Chứng nhân rối gỗ: X/3` ở góc trên trái HUD (tự ẩn khi không ở chế độ `Exploring`, lưu trạng thái qua `SaveManager`).
+  - `EndingEvaluationLogic`, `EndingTrigger` & `EndingScreenUI`: Đánh giá khi bước qua `Gate_Z6_ExitEscape` tại `Floor_Z6_ExitApron` — thu thập đủ 3 Chứng Nhân mở **`KẾT THÚC THẬT (GIẢI OAN CƯ XÁ 1994)`**, ngược lại mở **`KẾT THÚC THƯỜNG (CHẠY TRỐN TRONG ĐÊM)`**, kèm nút **`Chơi lại`** và **`Thoát`**.
+- **Chuỗi 3 Chứng Nhân Rối Gỗ (`Inspect-Before-Pickup`)**:
+  - `Pickup_Z3_Witness1` (`item_witness_1` — *Rối Bếp Cũ*) đặt trên kệ gỗ Gian Bếp Zone 3A.
+  - `Pickup_Z4C_Witness2` (`item_witness_2` — *Rối Chuồng Gà*) giấu trong ổ rơm thứ hai Chuồng Gà Zone 4C.
+  - `PondSpot_Z4D_TinBox` (`item_pond_box` — *Hộp thiếc / Chứng Nhân #3: Rối Đáy Ao*) vớt dưới Ao Bèo Zone 4D.
+- **Kiểm thử**: `95/95` bài test `.NET` đạt (`Phase5ProgressionTests`), Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.
+
+
 

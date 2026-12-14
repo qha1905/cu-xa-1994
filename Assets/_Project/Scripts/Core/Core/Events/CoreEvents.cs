@@ -56,6 +56,20 @@ namespace HorrorGame.Core
         }
     }
 
+    public readonly struct ObjectiveUpdatedEvent
+    {
+        public readonly string ObjectiveText;
+        public readonly int WitnessCount;
+        public readonly int WitnessTotal;
+
+        public ObjectiveUpdatedEvent(string objectiveText, int witnessCount, int witnessTotal)
+        {
+            ObjectiveText = objectiveText;
+            WitnessCount = witnessCount;
+            WitnessTotal = witnessTotal;
+        }
+    }
+
     public readonly struct SaveCompletedEvent
     {
         public readonly string SlotName;
