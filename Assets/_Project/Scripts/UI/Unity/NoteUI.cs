@@ -19,6 +19,7 @@ namespace HorrorGame.UI
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text contentText;
         [SerializeField] private ScrollRect contentScrollRect;
+        [SerializeField] private Image illustrationImage;
         [SerializeField] private Button closeButton;
 
         private bool _isOpen;
@@ -108,11 +109,37 @@ namespace HorrorGame.UI
                 contentText.text = evt.Content;
             }
 
+            Sprite illustration = null;
+            if (playerController != null && playerController.InventoryManager != null)
+            {
+                NoteData data = playerController.InventoryManager.GetNoteData(evt.NoteId);
+                if (data != null)
+                {
+                    illustration = data.Illustration;
+                }
+            }
+
+            bool hasIllustration = illustration != null && illustrationImage != null;
+            if (illustrationImage != null)
+            {
+                illustrationImage.gameObject.SetActive(hasIllustration);
+                if (hasIllustration)
+                {
+                    illustrationImage.sprite = illustration;
+                    illustrationImage.preserveAspect = true;
+                }
+            }
+
+            if (contentScrollRect != null)
+            {
+                contentScrollRect.gameObject.SetActive(!hasIllustration);
+            }
+
             _isOpen = true;
             _openedFrame = Time.frameCount;
             SetPanelVisible(true);
 
-            if (contentScrollRect != null)
+            if (!hasIllustration && contentScrollRect != null)
             {
                 Canvas.ForceUpdateCanvases();
                 contentScrollRect.verticalNormalizedPosition = 1f;

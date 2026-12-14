@@ -34,6 +34,7 @@ namespace HorrorGame.Puzzles
 
         [Header("Rotating Wooden Puppets")]
         [SerializeField] private PuppetConfig[] puppets = new PuppetConfig[0];
+        [SerializeField] private int directionCount = AltarRitualLogic.DefaultDirectionCount;
         [SerializeField] private float rotateLerpSpeed = 10f;
 
         [Header("Audio (3D Spatial)")]
@@ -86,7 +87,8 @@ namespace HorrorGame.Puzzles
                 initSteps,
                 events,
                 HandleLocalSolved,
-                HandleRestored);
+                HandleRestored,
+                directionCount);
 
             SnapVisualsToState();
         }
@@ -98,12 +100,13 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
+            float stepAngle = 360f / _logic.DirectionCount;
             float t = Mathf.Clamp01(rotateLerpSpeed * Time.deltaTime);
             for (int i = 0; i < puppets.Length; i++)
             {
                 if (puppets[i] != null && puppets[i].puppetTransform != null)
                 {
-                    Quaternion targetRot = _puppetBaseRotations[i] * Quaternion.Euler(0f, _logic.GetPuppetStep(i) * 90f, 0f);
+                    Quaternion targetRot = _puppetBaseRotations[i] * Quaternion.Euler(0f, _logic.GetPuppetStep(i) * stepAngle, 0f);
                     puppets[i].puppetTransform.localRotation = Quaternion.Slerp(
                         puppets[i].puppetTransform.localRotation,
                         targetRot,
@@ -211,12 +214,13 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
+            float stepAngle = 360f / _logic.DirectionCount;
             for (int i = 0; i < puppets.Length; i++)
             {
                 if (puppets[i] != null && puppets[i].puppetTransform != null)
                 {
                     puppets[i].puppetTransform.localRotation =
-                        _puppetBaseRotations[i] * Quaternion.Euler(0f, _logic.GetPuppetStep(i) * 90f, 0f);
+                        _puppetBaseRotations[i] * Quaternion.Euler(0f, _logic.GetPuppetStep(i) * stepAngle, 0f);
                 }
             }
         }

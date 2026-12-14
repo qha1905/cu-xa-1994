@@ -11,11 +11,13 @@ namespace HorrorGame.Inventory
         [SerializeField] private string noteId;
         [SerializeField] private string title;
         [SerializeField, TextArea(5, 16)] private string content;
+        [SerializeField] private Sprite illustration;
         [SerializeField] private AudioClip openSfx;
 
         public string NoteId => noteId;
         public string Title => string.IsNullOrWhiteSpace(title) ? noteId : title;
         public string Content => content;
+        public Sprite Illustration => illustration;
         public AudioClip OpenSfx => openSfx;
     }
 }

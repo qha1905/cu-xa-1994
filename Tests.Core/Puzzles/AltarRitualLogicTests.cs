@@ -83,5 +83,47 @@ namespace Tests.Core.Puzzles
             Assert.Equal(1, loaded.GetPuppetStep(1));
             Assert.False(loaded.IsSolved);
         }
+
+        [Fact]
+        public void EightDirectionMode_WrapsModulo8_AndSolvesExactFourPuppetDiagram()
+        {
+            var inv = new InventoryModel();
+            inv.AddItem("item_incense", 1);
+            inv.AddItem("item_water_cup", 1);
+            inv.AddItem("item_talisman", 1);
+
+            var altar = new AltarRitualLogic(
+                "altar_8dir",
+                requiredOfferingIds: new[] { "item_incense", "item_water_cup", "item_talisman" },
+                puppetTargetSteps: new[] { 3, 5, 1, 7 },
+                puppetInitialSteps: new[] { 0, 1, 7, 2 });
+
+            Assert.Equal(8, altar.DirectionCount);
+            Assert.Equal("Bắc (▲)", altar.GetDirectionLabel(0));
+            Assert.Equal("Đông Nam (↘)", altar.GetDirectionLabel(3));
+            Assert.Equal("Tây Bắc (↖)", altar.GetDirectionLabel(7));
+            Assert.Contains("Tượng".Substring(1), altar.GetPuppetPrompt(0)); // "tượng I"
+
+            Assert.Equal(OfferingInstallOutcome.AllOfferingsPlaced, altar.TryPlaceOfferings(inv));
+
+            // Puppet I: 0 -> 3 (3 steps)
+            Assert.False(altar.RotatePuppet(0, 3));
+            Assert.Equal(3, altar.GetPuppetStep(0));
+
+            // Puppet II: 1 -> 5 (4 steps)
+            Assert.False(altar.RotatePuppet(1, 4));
+            Assert.Equal(5, altar.GetPuppetStep(1));
+
+            // Puppet III: 7 -> 0 -> 1 (2 steps wrapping past 7!)
+            Assert.False(altar.RotatePuppet(2, 1));
+            Assert.Equal(0, altar.GetPuppetStep(2));
+            Assert.False(altar.RotatePuppet(2, 1));
+            Assert.Equal(1, altar.GetPuppetStep(2));
+
+            // Puppet IV: 2 -> 7 (5 steps) -> solves ritual!
+            Assert.True(altar.RotatePuppet(3, 5));
+            Assert.Equal(7, altar.GetPuppetStep(3));
+            Assert.True(altar.IsSolved);
+        }
     }
 }

@@ -195,3 +195,15 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Chặn lỗi rơi khỏi bản đồ ở bến nước/hồ kênh (`Zone 4`)**: Giữ Collider đặc trên `Canal_WaterSurface`, nối dài cầu gỗ `Dock_Z4_WoodPier` khít mép sân gạch tàu kèm 4 cọc gỗ và đặt 6 `CanalGuard_*` vô hình bao quanh mép nước và cầu gỗ.
 - **Sửa hộp cầu dao thành 2 khe (`BuildFuseBox`)**: Sửa tên trường serialized từ `fuseSlots` thành `slots` (`arraySize = 2`), gắn đúng `requiredItem = Item_DT_Fuse`, 2 `InstalledFuse_*` hiển thị khi lắp và âm thanh `insertFuseSfx`/`powerRestoredSfx`.
 - **Kiểm thử**: `85/85` bài test `.NET` xanh, Unity 6 URP biên dịch `0 Error`, `DongThap1994_Full.unity` tái tạo và xác minh tự động toàn bộ 6 hạng mục.
+
+### `feat(phase-e5)` — Sửa lỗi quan sát tượng gỗ 3D, nâng cấp xoay 4 tượng rối gỗ lên 8 hướng và bổ sung tài liệu minh họa Pháp Đồ Tứ Tượng
+- **Sửa lỗi không bấm quan sát được Tượng rối gỗ cổ (`Tuong_Go_Co`)**:
+  - Sửa tên trường serialized trong `DongThapMapBuilder.BuildPlayer()` từ `inspectionStageRoot` thành đúng `objectAnchor`, đồng thời nối `playerController` trên `InspectionSystem` và nạp đầy đủ `itemCatalog` (8 vật phẩm) / `noteCatalog` (5 tài liệu) vào `InventoryManager`.
+- **Nâng cấp giải đố xoay tượng lên 8 hướng (`45°/nấc`)**:
+  - Cập nhật `AltarRitualLogic` (Pure C# Core) hỗ trợ `DirectionCount = 8` (mặc định), thêm `GetDirectionLabel()` hiển thị 8 phương hướng La Bàn tiếng Việt (`Bắc ▲`, `Đông Bắc ↗`, ..., `Tây Bắc ↖`) trên prompt tương tác và cập nhật `AltarRitualPuzzle` xoay theo `360° / DirectionCount`.
+  - Bố trí 4 tượng trong Phòng Thờ Cấm (`Zone 5`) theo lưới 2×2 khớp mặt bằng sơ đồ (`I: 0→3`, `II: 1→5`, `III: 7→1`, `IV: 2→7`, khi hoàn thành cả 4 tượng đồng loạt quay chéo hướng vào Mâm Đồng), kèm vòng 8 chấm la bàn dưới sàn (`CompassRing_I..IV`) và mũi tên đỏ chỉ hướng trên đế tượng; gỡ bỏ 4 dòng chữ đỏ cũ trên tường.
+- **Tài liệu minh họa Pháp Đồ Tứ Tượng (`NoteData`, `NoteUI`, `Tex_Note_PuppetDiagram.png`)**:
+  - Thêm trường `Sprite illustration` vào `NoteData` và `Image illustrationImage` vào `NoteUI` để hiển thị tài liệu dạng hình vẽ toàn khung (tự động lưu vào `CollectedNotes` để xem lại bất cứ lúc nào).
+  - Sinh tranh giấy dó cổ `Tex_Note_PuppetDiagram.png` (`1200×840`, 4 ô `Tượng I–IV` với vòng 8 chấm và mũi tên mực đen uốn cong từ chấm xanh sang chấm đỏ) đặt trên bục gỗ `Prop_RitualLectern_Z5` ngay lối vào Phòng Thờ Cấm, đồng thời cập nhật giọng nói radio tiếng Việt khớp chỉ dẫn mới.
+- **Kiểm thử**: `86/86` bài test `.NET` xanh (thêm bài test 8 hướng & wrap modulo 8 trong `AltarRitualLogicTests`, cập nhật `DongThapEndToEndTests`), Unity 6 URP biên dịch `0 Error`.
+

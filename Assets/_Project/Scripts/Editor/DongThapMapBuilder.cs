@@ -19,6 +19,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace HorrorGame.EditorTools
 {
@@ -106,6 +107,8 @@ namespace HorrorGame.EditorTools
             ItemData itemTalisman = MakeItem("Item_DT_Talisman", "item_talisman", "Lá bùa trấn trạch", "Lá bùa vẽ chu sa đỏ giấu cạnh bàn thờ phụ.", false);
             ItemData itemFuse = MakeItem("Item_DT_Fuse", "item_fuse", "Cầu chì sứ", "Cầu chì ống sứ 1994 cho bảng điện bãi giữ xe.", false);
 
+            Sprite puppetDiagramSprite = AssetDatabase.LoadAssetAtPath<Sprite>(TexRoot + "Tex_Note_PuppetDiagram.png");
+
             NoteData noteDiary = MakeNote("Note_DT_Diary1994", "note_dt_diary", "Nhật ký Cư Xá Đồng Tháp — 14/07/1994",
                 "Đêm nào nước kênh cũng lên sát bậc gạch tàu. Cửa chính khu tập thể đã bị khóa mã 4 số.\n\n" +
                 "Ông Hai dặn mật mã được khắc dưới đáy bức tượng gỗ đặt trên đôn giữa phòng. Nếu ra được hành lang, hãy tìm cuộn băng cassette ở phòng khách để nghe chiếc radio đặt bên hiện trường...");
@@ -119,7 +122,13 @@ namespace HorrorGame.EditorTools
             NoteData noteRitual = MakeNote("Note_DT_Ritual", "note_dt_ritual", "Sổ Ghi Chép Nghi Lễ Trấn Yểm",
                 "Muốn mở phong ấn lấy cặp cầu chì tổng (2 viên), phải bày đủ 3 lễ vật lên Mâm Đồng giữa phòng:\n" +
                 "1. Bó nhang trầm (Gian bếp)\n2. Chén nước cúng (Bến nước ven kênh)\n3. Lá bùa trấn trạch (Cạnh bàn thờ phụ)\n\n" +
-                "Sau đó xoay 4 Tượng Rối Gỗ (đánh số I, II, III, IV trên đế) đúng số lần khắc bằng mực đỏ rải rác trên tường ở Phòng khách, Hành lang, Gian bếp và Sân gạch tàu!");
+                "Sau đó xem tờ \"Pháp Đồ Trấn Yêu — Tứ Tượng\" đặt trên bục gỗ ngay lối vào phòng thờ để xoay 4 Tượng Rối Gỗ (I, II, III, IV) theo đủ 8 hướng đúng như mũi tên chỉ dẫn!");
+            NoteData noteDiagram = MakeNote("Note_DT_PuppetDiagram", "note_dt_puppet_diagram", "Pháp Đồ Trấn Yêu — Tứ Tượng",
+                "Đứng đối diện Bàn Thờ (phía trên). Xoay mặt 4 tượng rối gỗ theo chiều mũi tên từ chấm xanh sang chấm đỏ để giải phong ấn.",
+                puppetDiagramSprite);
+
+            ItemData[] allItems = { itemBattery, itemCassette, itemScissors, itemAltarKey, itemIncense, itemWaterCup, itemTalisman, itemFuse };
+            NoteData[] allNotes = { noteDiary, noteObituary, noteKitchen, noteRitual, noteDiagram };
 
             // Load audio clips
             AudioClip ambIndoor = LoadClip(AudioRoot + "Amb_Night1994.wav");
@@ -143,7 +152,7 @@ namespace HorrorGame.EditorTools
 
             // 5. Core Managers & Player & UI (re-bind PauseMenu & NoteUI to the new scene's Player!)
             BuildManagers(ambIndoor);
-            FirstPersonController fpc = BuildPlayer(sfxClick, sfxStep);
+            FirstPersonController fpc = BuildPlayer(sfxClick, sfxStep, allItems, allNotes);
             BuildUiCanvas(uiCanvasPrefab, fpc);
 
             GameObject envRoot = new GameObject("--- ENVIRONMENT_DONG_THAP ---");
@@ -183,7 +192,7 @@ namespace HorrorGame.EditorTools
             // ZONE 5 (Phòng Thờ Cấm: X[-12..-4], Z[35..43])
             // =========================================================================
             GameObject z5 = MakeGroup("Zone5_ForbiddenAltarRoom", envRoot.transform);
-            BuildZone5(z5.transform, gameplayRoot.transform, pal, noteRitual, itemAltarKey,
+            BuildZone5(z5.transform, gameplayRoot.transform, pal, noteRitual, noteDiagram, itemAltarKey,
                 itemIncense, itemWaterCup, itemTalisman, itemFuse, sfxCreak, sfxStatueCrk, sfxScare);
 
             // =========================================================================
@@ -309,12 +318,11 @@ namespace HorrorGame.EditorTools
             crtTv = BuildCrtTv("Prop_CRT_TV_Z1B", gpRoot, new Vector3(7.35f, 1.22f, -0.5f), pal, sfxCrt);
             BuildItemPickup("Pickup_Z1B_Cassette", gpRoot, new Vector3(7.25f, 1.02f, 0.15f), itemCassette, "dt_pickup_cassette", pal.IronDark);
 
-            // Round Feast Table (Mâm cỗ trái cây miền Tây) + Battery pickup + Wall Hint I (TƯỢNG I : 2)
+            // Round Feast Table (Mâm cỗ trái cây miền Tây) + Battery pickup
             MakeVisualPart("TableTop", parent, PrimitiveType.Cylinder, new Vector3(4.6f, 0.75f, -0.6f), Vector3.zero, new Vector3(1.35f, 0.04f, 1.35f), pal.FabricRed);
             MakeBox("TableBase", parent, new Vector3(4.6f, 0.37f, -0.6f), new Vector3(0.35f, 0.74f, 0.35f), pal.WoodDark, true);
             MakeVisualPart("FruitBowl", parent, PrimitiveType.Sphere, new Vector3(4.5f, 0.85f, -0.6f), Vector3.zero, new Vector3(0.35f, 0.16f, 0.35f), pal.AltarYellow);
             BuildItemPickup("Pickup_Z1B_Battery01", gpRoot, new Vector3(4.95f, 0.83f, -0.25f), itemBattery, "dt_pickup_bat01", pal.PlasticRed);
-            MakeWallSign("Hint_Z1B_Puppet1", parent, new Vector3(1.13f, 1.75f, -2.2f), new Vector3(0f, -90f, 0f), "TƯỢNG I : 2", new Color(0.75f, 0.10f, 0.08f));
         }
 
         // =========================================================================
@@ -348,9 +356,8 @@ namespace HorrorGame.EditorTools
             // South wall extension X[8..12] at Z=4
             MakeBox("Wall_Z2_South_Ext", parent, new Vector3(10f, 1.7f, 4f), new Vector3(4.2f, 3.4f, 0.2f), pal.WallTealMold, true);
 
-            // Hand-painted wall sign "BÃI GIỮ XE ->" & Wall Hint II (TƯỢNG II : 1)
+            // Hand-painted wall sign "BÃI GIỮ XE ->"
             MakeWallSign("Sign_BaiGiuXe", parent, new Vector3(9.5f, 1.95f, 14.88f), Vector3.zero, "BÃI GIỮ XE\nđi lối này →", new Color(0.55f, 0.12f, 0.08f));
-            MakeWallSign("Hint_Z2_Puppet2", parent, new Vector3(2.5f, 1.85f, 14.87f), Vector3.zero, "TƯỢNG II : 1", new Color(0.75f, 0.10f, 0.08f));
 
             // Decorative Sliding Iron Gates (cửa sắt xếp hành lang) + Interactive Gate to Zone 6 Parking
             BuildDecorativeIronGate("Gate_Z2_Apt301", parent, new Vector3(4.5f, 0f, 14.85f), 1.4f, 2.3f, pal.IronGateWhite);
@@ -404,14 +411,13 @@ namespace HorrorGame.EditorTools
             MakeBox("Wall_Z3A_North_R", parent, new Vector3(-3.75f, 1.65f, 14f), new Vector3(3.5f, 3.3f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Wall_Z3A_North_Top", parent, new Vector3(-6.5f, 2.85f, 14f), new Vector3(2.0f, 1.0f, 0.2f), pal.WallRawBrick, true);
 
-            // Kitchen Props: Lu/Khạp nước mưa, chum vại bịt vải, bàn bếp quê & đèn dầu + Wall Hint III (TƯỢNG III : 3)
+            // Kitchen Props: Lu/Khạp nước mưa, chum vại bịt vải, bàn bếp quê & đèn dầu
             for (int i = 0; i < 3; i++)
             {
                 GameObject jar = MakePropRoot("Prop_ClayJar_" + i, parent, new Vector3(-9.2f, 0f, 7.4f + i * 1.15f));
                 MakeVisualPart("Pot", jar.transform, PrimitiveType.Sphere, new Vector3(0f, 0.42f, 0f), Vector3.zero, new Vector3(0.68f, 0.82f, 0.68f), pal.ClayPot);
                 MakeVisualPart("ClothLid", jar.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.80f, 0f), Vector3.zero, new Vector3(0.45f, 0.05f, 0.45f), pal.FabricWhiteSheer);
             }
-            MakeWallSign("Hint_Z3A_Puppet3", parent, new Vector3(-7.8f, 1.85f, 6.13f), new Vector3(0f, 180f, 0f), "TƯỢNG III : 3", new Color(0.75f, 0.10f, 0.08f));
 
             MakeBox("Table_Z3A_Kitchen", parent, new Vector3(-5.2f, 0.78f, 10.2f), new Vector3(1.6f, 0.08f, 0.9f), pal.WoodDark, true);
             MakeVisualPart("KitchenLegFL", parent, PrimitiveType.Cube, new Vector3(-5.92f, 0.39f, 9.82f), Vector3.zero, new Vector3(0.07f, 0.78f, 0.07f), pal.WoodDark);
@@ -483,9 +489,8 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("Bench", boat.transform, PrimitiveType.Cube, new Vector3(0f, 0.12f, 0f), new Vector3(0f, 14f, 0f), new Vector3(0.85f, 0.05f, 0.28f), pal.WallBambooWood);
             boat.AddComponent<BoatGentleRock>();
 
-            // Perimeter walls / fences keeping player cleanly inside Zone 4 (sealed 100%) + Wall Hint IV (TƯỢNG IV : 2)
+            // Perimeter walls / fences keeping player cleanly inside Zone 4 (sealed 100%)
             MakeBox("Fence_Z4_West", parent, new Vector3(-14f, 1.3f, 28f), new Vector3(0.2f, 2.6f, 14.2f), pal.WallRawBrick, true);
-            MakeWallSign("Hint_Z4_Puppet4", parent, new Vector3(-13.85f, 1.65f, 26.5f), new Vector3(0f, -90f, 0f), "TƯỢNG IV : 2", new Color(0.75f, 0.10f, 0.08f));
             MakeBox("Fence_Z4_SouthL", parent, new Vector3(-10.75f, 1.3f, 21f), new Vector3(6.5f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_SouthR", parent, new Vector3(0.25f, 1.3f, 21f), new Vector3(11.5f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_East", parent, new Vector3(6f, 1.3f, 28f), new Vector3(0.2f, 2.6f, 14.2f), pal.IronDark, true);
@@ -531,7 +536,7 @@ namespace HorrorGame.EditorTools
         // =========================================================================
         private static void BuildZone5(
             Transform parent, Transform gpRoot, Palette pal,
-            NoteData noteRitual, ItemData itemAltarKey,
+            NoteData noteRitual, NoteData noteDiagram, ItemData itemAltarKey,
             ItemData itemIncense, ItemData itemWaterCup, ItemData itemTalisman, ItemData itemFuse,
             AudioClip sfxCreak, AudioClip sfxStatueCrk, AudioClip sfxScare)
         {
@@ -561,6 +566,13 @@ namespace HorrorGame.EditorTools
             MakeCandleLight("Light_Z5_AltarRedL", parent, new Vector3(-9.1f, 1.55f, 41.9f), new Color(1f, 0.16f, 0.08f), 3.4f, 9f);
             MakeCandleLight("Light_Z5_AltarRedR", parent, new Vector3(-6.9f, 1.55f, 41.9f), new Color(1f, 0.35f, 0.10f), 3.0f, 9f);
 
+            // Wooden Lectern right beside Zone 5 entrance displaying the illustrated 8-direction Puppet Diagram ("Pháp Đồ Trấn Yêu — Tứ Tượng")!
+            GameObject lectern = MakePropRoot("Prop_RitualLectern_Z5", parent, new Vector3(-6.1f, 0f, 36.3f));
+            MakeBox("StandPost", lectern.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.20f, 0.90f, 0.20f), pal.WoodDark, true);
+            MakeBox("StandTop", lectern.transform, new Vector3(0f, 0.92f, 0f), new Vector3(0.68f, 0.06f, 0.52f), pal.WoodDark, true);
+            MakeCandleLight("Light_Z5_LecternWarm", parent, new Vector3(-6.1f, 1.32f, 36.3f), new Color(1f, 0.68f, 0.30f), 2.1f, 4.5f);
+            BuildNotePickup("Note_Z5_PuppetDiagram", gpRoot, new Vector3(-6.1f, 0.97f, 36.3f), noteDiagram, pal);
+
             // Side table with Note_RitualScroll & Pickup_Talisman
             MakeBox("SideTable_Z5", parent, new Vector3(-5.2f, 0.45f, 41.8f), new Vector3(1.1f, 0.9f, 0.8f), pal.WoodDark, true);
             BuildNotePickup("Note_Z5_RitualScroll", gpRoot, new Vector3(-5.2f, 0.95f, 41.6f), noteRitual, pal);
@@ -573,7 +585,7 @@ namespace HorrorGame.EditorTools
             BuildItemPickup("Pickup_Z5_Fuse02", rewardRoot.transform, new Vector3(-7.65f, 1.32f, 41.85f), itemFuse, "dt_pickup_fuse02", pal.Silver);
             rewardRoot.SetActive(false);
 
-            // Center Brass Tray + 4 Rotating Wooden Puppets (AltarRitualPuzzle!)
+            // Center Brass Tray + 4 Rotating Wooden Puppets (8-direction AltarRitualPuzzle!)
             BuildAltarRitualPuzzle("Puzzle_Z5_AltarRitual", gpRoot, new Vector3(-8f, 0.08f, 39.2f),
                 new[] { itemIncense, itemWaterCup, itemTalisman }, pal, sfxStatueCrk, sfxScare, rewardRoot);
         }
@@ -641,7 +653,7 @@ namespace HorrorGame.EditorTools
             smGo.AddComponent<SaveManager>();
         }
 
-        private static FirstPersonController BuildPlayer(AudioClip clickSfx, AudioClip stepSfx)
+        private static FirstPersonController BuildPlayer(AudioClip clickSfx, AudioClip stepSfx, ItemData[] itemCatalog, NoteData[] noteCatalog)
         {
             GameObject player = new GameObject("Player");
             player.tag = "Player";
@@ -678,7 +690,34 @@ namespace HorrorGame.EditorTools
                 fso.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            player.AddComponent<InventoryManager>();
+            InventoryManager invMgr = player.AddComponent<InventoryManager>();
+            SerializedObject iso = new SerializedObject(invMgr);
+            if (itemCatalog != null)
+            {
+                SerializedProperty icProp = iso.FindProperty("itemCatalog");
+                if (icProp != null)
+                {
+                    icProp.arraySize = itemCatalog.Length;
+                    for (int i = 0; i < itemCatalog.Length; i++)
+                    {
+                        icProp.GetArrayElementAtIndex(i).objectReferenceValue = itemCatalog[i];
+                    }
+                }
+            }
+            if (noteCatalog != null)
+            {
+                SerializedProperty ncProp = iso.FindProperty("noteCatalog");
+                if (ncProp != null)
+                {
+                    ncProp.arraySize = noteCatalog.Length;
+                    for (int i = 0; i < noteCatalog.Length; i++)
+                    {
+                        ncProp.GetArrayElementAtIndex(i).objectReferenceValue = noteCatalog[i];
+                    }
+                }
+            }
+            iso.ApplyModifiedPropertiesWithoutUndo();
+
             InteractionDetector detector = player.AddComponent<InteractionDetector>();
 
             GameObject pivot = new GameObject("CameraPivot");
@@ -723,8 +762,9 @@ namespace HorrorGame.EditorTools
             inspStage.transform.localPosition = new Vector3(0f, 0f, 0.85f);
 
             InspectionSystem inspSys = player.AddComponent<InspectionSystem>();
+            SetSerializedObject(inspSys, "playerController", fpc);
             SetSerializedObject(inspSys, "inspectionCamera", inspCam);
-            SetSerializedObject(inspSys, "inspectionStageRoot", inspStage.transform);
+            SetSerializedObject(inspSys, "objectAnchor", inspStage.transform);
             SetSerializedObject(inspSys, "inspectionLight", inspLight);
 
             // Flashlight
@@ -786,7 +826,7 @@ namespace HorrorGame.EditorTools
                 GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(uiPrefab);
                 instance.name = "Canvas";
 
-                // Re-bind scene-local playerController reference so ESC PauseMenu and E/ESC NoteUI work 100%!
+                // Re-bind scene-local playerController reference & inject IllustrationImage for visual ritual scrolls!
                 if (player != null)
                 {
                     foreach (PauseMenu pm in instance.GetComponentsInChildren<PauseMenu>(true))
@@ -796,6 +836,7 @@ namespace HorrorGame.EditorTools
                     foreach (NoteUI noteUi in instance.GetComponentsInChildren<NoteUI>(true))
                     {
                         SetSerializedObject(noteUi, "playerController", player);
+                        EnsureNoteIllustrationImage(noteUi);
                     }
                 }
             }
@@ -803,6 +844,37 @@ namespace HorrorGame.EditorTools
             GameObject es = new GameObject("EventSystem");
             es.AddComponent<EventSystem>();
             es.AddComponent<InputSystemUIInputModule>();
+        }
+
+        private static void EnsureNoteIllustrationImage(NoteUI noteUi)
+        {
+            if (noteUi == null) return;
+            SerializedObject so = new SerializedObject(noteUi);
+            GameObject panelRoot = so.FindProperty("notePanelRoot")?.objectReferenceValue as GameObject;
+            if (panelRoot == null) return;
+
+            Transform existing = panelRoot.transform.Find("IllustrationImage");
+            Image img;
+            if (existing != null)
+            {
+                img = existing.GetComponent<Image>();
+            }
+            else
+            {
+                GameObject go = new GameObject("IllustrationImage", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                go.transform.SetParent(panelRoot.transform, false);
+                RectTransform rt = go.GetComponent<RectTransform>();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = new Vector2(36f, 76f);
+                rt.offsetMax = new Vector2(-36f, -74f);
+                img = go.GetComponent<Image>();
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+                go.SetActive(false);
+            }
+
+            SetSerializedObject(noteUi, "illustrationImage", img);
         }
 
         private static void SetupAtmosphereAndPostProcess()
@@ -1113,18 +1185,24 @@ namespace HorrorGame.EditorTools
 
             AltarRitualPuzzle ritual = root.AddComponent<AltarRitualPuzzle>();
             SetSerializedString(ritual, "saveUniqueId", "dt_puzzle_z5_altar");
+            SetSerializedInt(ritual, "directionCount", 8);
             SetSerializedObject(ritual, "placeOfferingSfx", rotateSfx);
             SetSerializedObject(ritual, "puppetRotateSfx", rotateSfx);
             SetSerializedObject(ritual, "ritualSolvedSfx", solvedSfx);
 
-            // 4 Large Lacquered Wooden Puppets around the brass tray with Roman numeral I..IV plaques!
+            // 4 Large Lacquered Wooden Puppets matching the 2x2 Parchment Diagram when facing the Altar (+Z = Top):
+            //   I  (Top-Left:  -X, +Z) : start 0 (N)  -> target 3 (SE ↘, facing center tray)
+            //   II (Top-Right: +X, +Z) : start 1 (NE) -> target 5 (SW ↙, facing center tray)
+            //   III(Bot-Left:  -X, -Z) : start 7 (NW) -> target 1 (NE ↗, facing center tray)
+            //   IV (Bot-Right: +X, -Z) : start 2 (E)  -> target 7 (NW ↖, facing center tray)
             Vector3[] pOffsets = {
-                new Vector3(-1.55f, 0f, -1.25f),
-                new Vector3( 1.55f, 0f, -1.25f),
                 new Vector3(-1.55f, 0f,  1.25f),
-                new Vector3( 1.55f, 0f,  1.25f)
+                new Vector3( 1.55f, 0f,  1.25f),
+                new Vector3(-1.55f, 0f, -1.25f),
+                new Vector3( 1.55f, 0f, -1.25f)
             };
-            int[] targetSteps = { 2, 1, 3, 2 };
+            int[] initialSteps = { 0, 1, 7, 2 };
+            int[] targetSteps  = { 3, 5, 1, 7 };
             string[] romanLabels = { "I", "II", "III", "IV" };
             Transform[] puppetTrs = new Transform[4];
 
@@ -1139,11 +1217,26 @@ namespace HorrorGame.EditorTools
                 pbc.size = new Vector3(0.55f, 1.44f, 0.55f);
 
                 BuildWoodenPuppetMesh(pGo.transform, pal, scale: 1.45f);
+                // Clear forward brass/red nose pointer on the rotating puppet base pointing toward its active dot!
+                MakeVisualPart("DirectionPointer", pGo.transform, PrimitiveType.Cube,
+                    new Vector3(0f, 0.08f, 0.34f), Vector3.zero, new Vector3(0.06f, 0.04f, 0.14f), pal.PlasticRed);
 
-                // Fixed Roman numeral floor plaque next to puppet base so players can match Wall Hints I..IV!
+                // Fixed 8-dot floor compass ring around each puppet base so player sees all 8 directions clearly!
+                GameObject ringGo = MakePropRoot("CompassRing_" + romanLabels[i], root.transform, pOffsets[i]);
+                for (int d = 0; d < 8; d++)
+                {
+                    float rad = d * 45f * Mathf.Deg2Rad;
+                    Vector3 dotPos = new Vector3(Mathf.Sin(rad) * 0.44f, 0.03f, Mathf.Cos(rad) * 0.44f);
+                    bool isNorth = (d == 0);
+                    Material dotMat = isNorth ? pal.PlasticRed : pal.Brass;
+                    Vector3 dotScale = isNorth ? new Vector3(0.08f, 0.025f, 0.08f) : new Vector3(0.055f, 0.018f, 0.055f);
+                    MakeVisualPart("Dot_" + d, ringGo.transform, PrimitiveType.Cylinder, dotPos, Vector3.zero, dotScale, dotMat);
+                }
+
+                // Fixed Roman numeral floor plaque next to puppet base so players can match the 4 boxes on the Diagram!
                 GameObject lblGo = new GameObject("Label_" + romanLabels[i]);
                 lblGo.transform.SetParent(root.transform, false);
-                lblGo.transform.localPosition = pOffsets[i] + new Vector3(0f, 0.05f, -0.45f);
+                lblGo.transform.localPosition = pOffsets[i] + new Vector3(0f, 0.05f, -0.58f);
                 lblGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 TextMeshPro ltmp = lblGo.AddComponent<TextMeshPro>();
                 ltmp.text = romanLabels[i];
@@ -1179,7 +1272,7 @@ namespace HorrorGame.EditorTools
                 {
                     SerializedProperty el = pupArr.GetArrayElementAtIndex(i);
                     el.FindPropertyRelative("puppetTransform").objectReferenceValue = puppetTrs[i];
-                    el.FindPropertyRelative("initialStep").intValue = 0;
+                    el.FindPropertyRelative("initialStep").intValue = initialSteps[i];
                     el.FindPropertyRelative("targetStep").intValue = targetSteps[i];
                 }
             }
@@ -1911,6 +2004,18 @@ namespace HorrorGame.EditorTools
                     ni.SaveAndReimport();
                 }
             }
+
+            // Import illustrated ritual diagram parchment as a crisp UI Sprite
+            string diagPath = TexRoot + "Tex_Note_PuppetDiagram.png";
+            if (AssetImporter.GetAtPath(diagPath) is TextureImporter di)
+            {
+                di.textureType = TextureImporterType.Sprite;
+                di.spriteImportMode = SpriteImportMode.Single;
+                di.mipmapEnabled = false;
+                di.maxTextureSize = 2048;
+                di.textureCompression = TextureImporterCompression.Uncompressed;
+                di.SaveAndReimport();
+            }
         }
 
         private static ItemData MakeItem(string assetName, string id, string displayName, string desc, bool isInspectable)
@@ -1930,7 +2035,7 @@ namespace HorrorGame.EditorTools
             return soAsset;
         }
 
-        private static NoteData MakeNote(string assetName, string id, string title, string content)
+        private static NoteData MakeNote(string assetName, string id, string title, string content, Sprite illustration = null)
         {
             string path = SoRoot + assetName + ".asset";
             NoteData soAsset = AssetDatabase.LoadAssetAtPath<NoteData>(path);
@@ -1942,6 +2047,7 @@ namespace HorrorGame.EditorTools
             SetSerializedString(soAsset, "noteId", id);
             SetSerializedString(soAsset, "title", title);
             SetSerializedString(soAsset, "content", content);
+            SetSerializedObject(soAsset, "illustration", illustration);
             EditorUtility.SetDirty(soAsset);
             return soAsset;
         }

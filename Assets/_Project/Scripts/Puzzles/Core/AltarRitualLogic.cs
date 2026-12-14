@@ -16,11 +16,27 @@ namespace HorrorGame.Puzzles
 
     /// <summary>
     /// Pure C# ritual puzzle combining brass-tray offerings placement (e.g. Incense, WaterCup, Talisman)
-    /// and rotating wooden puppets (0..3 steps of 90 degrees) to their sacred target orientation.
+    /// and rotating wooden puppets (default 8 compass directions, 45 degrees per step) to their sacred target orientation.
     /// Supports either or both conditions cleanly and persists full progress via ISaveable.
     /// </summary>
     public sealed class AltarRitualLogic : ISaveable
     {
+        public const int DefaultDirectionCount = 8;
+
+        private static readonly string[] Compass8Labels =
+        {
+            "Bắc (▲)",
+            "Đông Bắc (↗)",
+            "Đông (→)",
+            "Đông Nam (↘)",
+            "Nam (▼)",
+            "Tây Nam (↙)",
+            "Tây (←)",
+            "Tây Bắc (↖)"
+        };
+
+        private static readonly string[] RomanLabels = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII" };
+
         private readonly EventBus _eventBus;
         private readonly Action _onSolvedLocal;
         private readonly Action _onRestored;
@@ -31,6 +47,7 @@ namespace HorrorGame.Puzzles
         private readonly int[] _puppetTargetSteps;
 
         public string UniqueId { get; }
+        public int DirectionCount { get; }
         public int OfferingCount => _requiredOfferingIds.Length;
         public int PlacedOfferingCount { get; private set; }
         public int PuppetCount => _puppetCurrentSteps.Length;
@@ -61,9 +78,11 @@ namespace HorrorGame.Puzzles
             IReadOnlyList<int> puppetInitialSteps = null,
             EventBus eventBus = null,
             Action onSolvedLocal = null,
-            Action onRestored = null)
+            Action onRestored = null,
+            int directionCount = DefaultDirectionCount)
         {
             UniqueId = string.IsNullOrWhiteSpace(uniqueId) ? "altar_ritual" : uniqueId;
+            DirectionCount = directionCount >= 2 ? directionCount : DefaultDirectionCount;
             _eventBus = eventBus;
             _onSolvedLocal = onSolvedLocal;
             _onRestored = onRestored;
@@ -106,6 +125,17 @@ namespace HorrorGame.Puzzles
                 : 0;
         }
 
+        public string GetDirectionLabel(int step)
+        {
+            int wrapped = WrapStep(step);
+            if (DirectionCount == 8)
+            {
+                return Compass8Labels[wrapped];
+            }
+
+            return "Hướng " + (wrapped + 1) + "/" + DirectionCount;
+        }
+
         public string GetTrayPrompt()
         {
             if (IsSolved)
@@ -118,7 +148,7 @@ namespace HorrorGame.Puzzles
                 return "[E] Đặt lễ vật lên mâm đồng (" + PlacedOfferingCount + "/" + OfferingCount + ")";
             }
 
-            return "[E] Kiểm tra nghi lễ (cần xoay đúng hướng các tượng rối gỗ)";
+            return "[E] Kiểm tra nghi lễ (cần xoay đúng hướng 4 tượng theo Pháp Đồ)";
         }
 
         public string GetPuppetPrompt(int puppetIndex)
@@ -128,7 +158,11 @@ namespace HorrorGame.Puzzles
                 return string.Empty;
             }
 
-            return "[E] Xoay tượng rối gỗ #" + (puppetIndex + 1);
+            string name = puppetIndex >= 0 && puppetIndex < RomanLabels.Length
+                ? RomanLabels[puppetIndex]
+                : "#" + (puppetIndex + 1);
+            int cur = GetPuppetStep(puppetIndex);
+            return "[E] Xoay tượng " + name + " — " + GetDirectionLabel(cur);
         }
 
         public OfferingInstallOutcome TryPlaceOfferings(InventoryModel inventory)
@@ -168,7 +202,7 @@ namespace HorrorGame.Puzzles
                     }
 
                     _eventBus?.Publish(new ToastNotificationEvent(
-                        "Mâm đồng đã đủ lễ vật — hãy xoay các tượng rối gỗ về đúng hướng bàn thờ."));
+                        "Mâm đồng đã đủ lễ vật — hãy xoay 4 tượng rối gỗ theo Pháp Đồ Trấn Yêu."));
                     return OfferingInstallOutcome.AllOfferingsPlaced;
                 }
 
@@ -185,7 +219,7 @@ namespace HorrorGame.Puzzles
             if (AreAllOfferingsPlaced)
             {
                 _eventBus?.Publish(new ToastNotificationEvent(
-                    "Đã đặt đủ " + OfferingCount + "/" + OfferingCount + " lễ vật! Hãy xoay đúng hướng các tượng rối gỗ."));
+                    "Đã đặt đủ " + OfferingCount + "/" + OfferingCount + " lễ vật! Hãy xoay 4 tượng rối gỗ theo Pháp Đồ."));
                 return OfferingInstallOutcome.AllOfferingsPlaced;
             }
 
@@ -276,10 +310,10 @@ namespace HorrorGame.Puzzles
             _onRestored?.Invoke();
         }
 
-        private static int WrapStep(int step)
+        private int WrapStep(int step)
         {
-            int m = step % 4;
-            return m < 0 ? m + 4 : m;
+            int m = step % DirectionCount;
+            return m < 0 ? m + DirectionCount : m;
         }
     }
 }

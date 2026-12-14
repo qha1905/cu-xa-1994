@@ -32,8 +32,8 @@ namespace Tests.Core.Integration
             var altarRitual = new AltarRitualLogic(
                 "z5_altar_ritual",
                 requiredOfferingIds: new[] { "item_incense", "item_water_cup", "item_talisman" },
-                puppetTargetSteps: new[] { 2, 1, 3, 2 },
-                puppetInitialSteps: new[] { 0, 0, 0, 0 },
+                puppetTargetSteps: new[] { 3, 5, 1, 7 },
+                puppetInitialSteps: new[] { 0, 1, 7, 2 },
                 eventBus: events);
             var exitGate = new SlidingIronGateLogic("z6_exit_gate", lockedByPuzzle: true, eventBus: events);
             var fuseBox = new FuseBoxLogic("z6_fusebox", new[] { "item_fuse", "item_fuse" }, events, onSolvedLocal: exitGate.Unlock);
@@ -92,8 +92,8 @@ namespace Tests.Core.Integration
             var altarRitual2 = new AltarRitualLogic(
                 "z5_altar_ritual",
                 requiredOfferingIds: new[] { "item_incense", "item_water_cup", "item_talisman" },
-                puppetTargetSteps: new[] { 2, 1, 3, 2 },
-                puppetInitialSteps: new[] { 0, 0, 0, 0 },
+                puppetTargetSteps: new[] { 3, 5, 1, 7 },
+                puppetInitialSteps: new[] { 0, 1, 7, 2 },
                 eventBus: events2);
             var exitGate2 = new SlidingIronGateLogic("z6_exit_gate", lockedByPuzzle: true, eventBus: events2);
             var fuseBox2 = new FuseBoxLogic("z6_fusebox", new[] { "item_fuse", "item_fuse" }, events2, onSolvedLocal: exitGate2.Unlock);
@@ -118,13 +118,13 @@ namespace Tests.Core.Integration
             Assert.Equal(1, inv2.GetItemCount("item_incense"));
             Assert.Equal(1, inv2.GetItemCount("item_water_cup"));
 
-            // Finish Zone 5 Altar Ritual (place offerings + align 4 puppets)
+            // Finish Zone 5 Altar Ritual (place offerings + align 4 puppets in 8 directions: 0->3, 1->5, 7->1, 2->7)
             inv2.AddItem("item_talisman", 1);
             Assert.Equal(OfferingInstallOutcome.AllOfferingsPlaced, altarRitual2.TryPlaceOfferings(inv2));
-            altarRitual2.RotatePuppet(0, 2);
-            altarRitual2.RotatePuppet(1, 1);
-            altarRitual2.RotatePuppet(2, 3);
-            Assert.True(altarRitual2.RotatePuppet(3, 2));
+            altarRitual2.RotatePuppet(0, 3);
+            altarRitual2.RotatePuppet(1, 4);
+            altarRitual2.RotatePuppet(2, 2);
+            Assert.True(altarRitual2.RotatePuppet(3, 5));
             Assert.True(altarRitual2.IsSolved);
 
             // Finish Zone 6 FuseBox -> unlock & slide open exit iron gate!
