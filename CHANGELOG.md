@@ -167,6 +167,19 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - `ZoneAtmosphereTrigger`: vùng kích hoạt nội suy mượt `RenderSettings.fogColor`/`fogDensity` và crossfade Ambient Audio qua `AudioManager` giữa khu vực trong nhà và sân gạch tàu/bến nước ven kênh Đồng Tháp.
 - **Kiểm thử**: `85/85` bài test xanh (`StatueShiftLogicTests`, `DongThapEndToEndTests` toàn trình 6 Zone + Save/Load giữa chừng).
 
+---
+
+## Mở rộng Bản đồ & Lối chơi Đồng Tháp 1994 — Phase E4 & E5 (`2026-12-14`)
+
+### `feat(phase-e5)` — Xây dựng `DongThapMapBuilder` (Editor Tool) và sinh trọn bộ bản đồ 6 Zone `DongThap1994_Full.unity`
+- **Tài nguyên Mỹ thuật & Âm thanh Đồng Tháp (Phase E4 — trong Unity project)**:
+  - 6 bộ Texture PBR + Normal Map (`Tex_Floor_Checkered90s`, `Tex_Floor_GachTauWet`, `Tex_Wall_TealMold`, `Tex_Wall_RawBrickOld`, `Tex_Wall_BambooWood`, `Tex_Altar_YellowCloth`).
+  - 8 clip âm thanh `.wav` miền Tây đêm khuya (`Amb_Outdoor_DongThapNight`, `Sfx_IronGateSlide`, `Sfx_ScissorsSnip`, `Sfx_RadioStatic`, `Sfx_RadioClue`, `Sfx_StatueCreak`, `Sfx_CrtStatic`, `Sfx_WaterDrip`).
+- **Công cụ Editor (`Assets/_Project/Scripts/Editor/DongThapMapBuilder.cs`)**:
+  - Menu **`CuXa1994 → Build Dong Thap 1994 Map`** tự động tạo scene mới `Assets/_Project/Scenes/DongThap1994_Full.unity` (giữ nguyên `SampleScene.unity`), sinh 8 `ItemData`, 4 `NoteData`, 27 URP Materials, trọn bộ kiến trúc & props 6 Zone (tách node con `Visual` để dễ thay mesh `.fbx`), nối sẵn toàn bộ Puzzle (`Padlock`, `RadioTuner`, `AltarRitual`, `FuseBox`), `SlidingIronGate`, `RedThreadBarrier`, `StatueShift`, `ScareTrigger`, `GhostEvent`, `ZoneAtmosphereTrigger` và UI HUD/NoteUI/PauseMenu.
+- **Kiểm thử**: `85/85` bài test `.NET` xanh (`0 Warning`, `0 Error`); Unity 6 URP biên dịch `0 Error`, kiểm chứng trực quan toàn bộ 6 Zone.
+
+
 
 
 
