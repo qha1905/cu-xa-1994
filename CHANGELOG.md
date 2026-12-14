@@ -147,4 +147,15 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - Bổ sung đạo cụ động: `CandleFlickerLight`, `BoatGentleRock`, `CrtTvScareProp` (`ISaveable`), `DripWaterAudio`.
 - **Kiểm thử**: `78/78` bài test xanh (`SlidingIronGateLogicTests`, `RedThreadBarrierLogicTests`).
 
+---
+
+## Mở rộng Bản đồ & Lối chơi Đồng Tháp 1994 — Phase E2 (`2026-12-14`)
+
+### `feat(phase-e2)` — Triển khai giải đố dò sóng Radio (`RadioTunerPuzzle`) và Nghi lễ Phòng Thờ Cấm (`AltarRitualPuzzle`)
+- **`HorrorGame.Puzzles`**:
+  - `RadioTunerLogic` (`ISaveable`) & `RadioTunerPuzzle` (`BasePuzzle`): hỗ trợ yêu cầu băng cassette từ **Inventory**, tính độ rõ tín hiệu `[0..1]`, trộn âm lượng nhiễu sóng với manh mối đờn ca tài tử, khóa sóng & tự động lưu qua `PuzzleSolvedEvent`.
+  - `AltarRitualLogic` (`ISaveable`), `AltarRitualPuzzle` (`BasePuzzle`) & `AltarPuppetInteractable`: kết hợp đặt đủ lễ vật lên mâm đồng và xoay các tượng rối gỗ về đúng hướng bàn thờ để giải phong ấn.
+- **Kiểm thử**: `82/82` bài test xanh (`RadioTunerLogicTests`, `AltarRitualLogicTests`).
+
+
 
