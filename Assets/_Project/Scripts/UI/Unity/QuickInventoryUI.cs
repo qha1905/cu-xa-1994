@@ -313,8 +313,8 @@ namespace HorrorGame.UI
             NoteData firstData = inv.GetNoteData(noteIds[_logic.SelectedIndex]);
             SetDetailText(firstData != null ? firstData.Title : noteIds[_logic.SelectedIndex],
                 firstData != null && firstData.Illustration != null
-                    ? "Nhấn vào tài liệu để xem hình vẽ sơ đồ."
-                    : (firstData != null ? firstData.Content : string.Empty));
+                    ? "Nhấn vào tài liệu bên trái để mở xem hình vẽ sơ đồ."
+                    : "Nhấn vào tài liệu bên trái để mở đọc toàn văn.");
         }
 
         private void OpenNoteFromQuickInventory(string noteId, NoteData noteData)

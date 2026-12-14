@@ -244,3 +244,6 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - **Zone 4D — Ao bèo nhỏ sau vườn**: Mặt ao phủ **18 lá sen & bèo tấm** (`Pond_Z4D_WaterSurface`), **cầu khỉ ván gỗ mục** (`Dock_Z4D_PondPlank`) kèm tay vịn tre và **8 tường chắn vô hình `PondGuard_*`** bảo đảm không bao giờ rơi lọt map.
 - **Kiểm thử**: Unity 6 URP biên dịch `0 Error`, dựng lại `DongThap1994_Full.unity` và chụp ảnh kiểm chứng trực quan từng khu vực.
 
+### `fix(expansion-phase2)` — Tinh chỉnh UI túi đồ `Tab` (tránh tràn chữ tab Tài liệu), dời bụi chuối khỏi vách chòi kho và thêm đèn chuồng gà
+- Chỉnh `QuickInventoryUI` chỉ hiện gợi ý ngắn gọn ở tab **`TÀI LIỆU`** và nâng vị trí `DetailTitleText` / `DetailDescriptionText` (`overflowMode = Ellipsis`) để không bao giờ đè lên dòng hướng dẫn phím bấm góc dưới phải.
+- Dời bụi chuối `Prop_BananaClump_7` ra `(-28.6, 0, 26.2)` để tàu lá không xuyên vào vách Chòi kho, và bổ sung đèn vàng ấm `Light_Z4C_CoopWarm` chiếu rõ ổ rơm bên trong Chuồng gà.

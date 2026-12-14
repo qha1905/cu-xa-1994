@@ -588,7 +588,7 @@ namespace HorrorGame.EditorTools
             Vector3[] bananaPositions = {
                 new Vector3(-15.5f, 0f, 22.0f), new Vector3(-17.8f, 0f, 21.5f), new Vector3(-15.8f, 0f, 31.2f),
                 new Vector3(-16.2f, 0f, 34.4f), new Vector3(-18.6f, 0f, 25.8f), new Vector3(-22.2f, 0f, 26.8f),
-                new Vector3(-24.8f, 0f, 28.6f), new Vector3(-27.2f, 0f, 25.5f), new Vector3(-28.8f, 0f, 22.0f),
+                new Vector3(-24.8f, 0f, 28.6f), new Vector3(-28.6f, 0f, 26.2f), new Vector3(-28.8f, 0f, 22.0f),
                 new Vector3(-28.6f, 0f, 30.2f), new Vector3(-28.8f, 0f, 34.2f), new Vector3(-24.0f, 0f, 21.2f),
                 new Vector3(-20.5f, 0f, 28.9f), new Vector3(-17.2f, 0f, 29.8f)
             };
@@ -712,6 +712,7 @@ namespace HorrorGame.EditorTools
                 MakeVisualPart("NestHollow_" + n, coop.transform, PrimitiveType.Cylinder, new Vector3(nx, 0.34f, -0.55f), Vector3.zero, new Vector3(0.42f, 0.08f, 0.42f), pal.WoodDark);
             }
             MakeBox("FeedTrough", coop.transform, new Vector3(0.3f, 0.28f, 0.35f), new Vector3(0.95f, 0.14f, 0.28f), pal.WoodDark, true);
+            MakeCandleLight("Light_Z4C_CoopWarm", coop.transform, new Vector3(0f, 1.65f, 0.3f), new Color(1f, 0.68f, 0.30f), 1.4f, 5.5f);
         }
 
         private static void BuildGardenShed(string name, Transform parent, Vector3 pos, Palette pal)
@@ -1138,11 +1139,12 @@ namespace HorrorGame.EditorTools
             TMP_Text emptyTxt = MakeUiTmp("EmptyListText", panelGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(68f, -196f), new Vector2(460f, 46f), "Chưa nhặt vật phẩm nào.", 22f, FontStyles.Italic, TextAlignmentOptions.Left, new Color(0.70f, 0.68f, 0.64f, 0.85f));
 
-            // Right Column Details (placed below the 3D InspectionCamera preview space!)
+            // Right Column Details (placed cleanly above ControlsHintText!)
             TMP_Text detTitle = MakeUiTmp("DetailTitleText", panelGo.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f),
-                new Vector2(0f, 155f), new Vector2(-120f, 44f), "", 30f, FontStyles.Bold, TextAlignmentOptions.Center, new Color(0.92f, 0.24f, 0.18f, 1f));
+                new Vector2(0f, 178f), new Vector2(-120f, 44f), "", 30f, FontStyles.Bold, TextAlignmentOptions.Center, new Color(0.92f, 0.24f, 0.18f, 1f));
             TMP_Text detDesc = MakeUiTmp("DetailDescriptionText", panelGo.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f),
-                new Vector2(0f, 92f), new Vector2(-120f, 64f), "", 21f, FontStyles.Normal, TextAlignmentOptions.Top, new Color(0.92f, 0.90f, 0.86f, 0.95f));
+                new Vector2(0f, 118f), new Vector2(-120f, 58f), "", 21f, FontStyles.Normal, TextAlignmentOptions.Top, new Color(0.92f, 0.90f, 0.86f, 0.95f));
+            detDesc.overflowMode = TextOverflowModes.Ellipsis;
             TMP_Text hintTxt = MakeUiTmp("ControlsHintText", panelGo.transform, new Vector2(1f, 0f), new Vector2(1f, 0f),
                 new Vector2(-42f, 34f), new Vector2(720f, 34f), "[Chuột trái] Xoay  ·  [Cuộn] Thu phóng  ·  [Tab / ESC] Đóng", 18f, FontStyles.Normal, TextAlignmentOptions.Right, new Color(0.80f, 0.78f, 0.74f, 0.85f));
 
