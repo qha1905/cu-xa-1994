@@ -275,5 +275,9 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - `PondSpot_Z4D_TinBox` (`item_pond_box` — *Hộp thiếc / Chứng Nhân #3: Rối Đáy Ao*) vớt dưới Ao Bèo Zone 4D.
 - **Kiểm thử**: `95/95` bài test `.NET` đạt (`Phase5ProgressionTests`), Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.
 
+---
 
+## Tài liệu Thiết kế Cốt truyện (`2026-12-14`)
 
+### `docs: thêm tài liệu thiết kế cốt truyện Cư Xá 1994 (docs/story-design.md)`
+- Xuất bản [docs/story-design.md](docs/story-design.md) đồng bộ đầy đủ với bản đồ 6 Zone + Vườn Sau Đồng Tháp (`DongThap1994_Full.unity`): bối cảnh Đồng Tháp 1994, tuyến nhân vật (Hải, bé Út, ông Bảy Thầy, bà Tư), bi kịch đêm rằm tháng 7 năm 1994, diễn biến chi tiết từ Zone 1 → Zone 6 (khớp `PadlockPuzzle`, `RadioTunerPuzzle`, `RedThreadBarrierInteractable`, `FlameRitualInteractable`, `PondRetrievalInteractable`, `AltarRitualPuzzle`, `FuseBoxPuzzle`), bảng ánh xạ `NoteData`, chuỗi 3 Chứng Nhân Rối Gỗ và 2 kết thúc (`True Ending` / `Normal Ending`).
