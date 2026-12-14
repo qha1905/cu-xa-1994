@@ -329,6 +329,15 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Tích hợp toàn bản đồ**: 3 prefab 3D mới (`Prefab_DT_Room301Key`, `Prefab_DT_UtDoll`, `Prefab_DT_PaperLantern`), 2 Điện thoại bàn 1994 (`RotaryPhone_Z1B`, `RotaryPhone_Z2`), 3 Tủ/Góc trốn (`HidingSpot`), 3 Đèn dầu an toàn (`SafeOilLamp`), Điểm thả hoa đăng `LanternRelease_Z4A_Pier`, Oán Linh tuần tra `Stalker_OngBay` (nối `RedThreadBarrier → ActivatePatrol`, `AltarRitual → TriggerFinalChase`, `LanternRelease → Pacify`), 4 `RespawnCheckpoint`, 6 `NarrativeTrigger` và `SubtitleHUDView` trên Canvas.
 - **Kiểm thử**: `115/115` bài test `.NET` xanh, Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.
 
+### `feat(v3-06)` — Kiểm thử E2E 3 Kết thúc, Save/Load Không Soft-Lock & Cập nhật `GLOSSARY.md`
+- **Kiểm thử tích hợp (`StoryGameplayV3EndToEndTests.cs`)**:
+  - Kịch bản 1 (`SecretEnding` hoàn chỉnh): Điện thoại bàn → Cắt dây chỉ đỏ (`Stalker` tuần tra) → Nấp tủ & nín thở → Thắp đèn dầu đẩy lùi → Thu đủ 3 Chứng Nhân + Chìa 301 + Giải Đồng hồ `02:15` lấy Búp bê Bé Út → Giải Phòng 304 (`FinalChase`) → Thả Đèn Hoa Đăng (`Pacify`) → Cầu dao tổng → Đạt **`SecretEnding` (*Bến Sen Đón Em Về*)**.
+  - Kịch bản 2: Phân nhánh chính xác `TrueEnding` vs `NormalEnding`.
+  - Kịch bản 3 (Save/Load giữa chừng): Save khi đang `Hiding`, đã nghe cuộc gọi #1, đang giải `ClockPuzzle` dở (`02:00`), Stalker đang `Chase` → Load lại khôi phục an toàn về `Exploring`, không lặp cuộc gọi, giữ nguyên tiến độ đồng hồ và cờ Stalker.
+- **Thuật ngữ miền (`GLOSSARY.md`)**: Bổ sung định nghĩa chính thức cho **HidingSpot**, **StalkerEntity**, **SafeOilLamp**, **RotaryPhone**, **LanternRelease** và **CaseBoard**.
+- **Kiểm thử tổng thể**: `118/118` bài test `.NET` đạt (`0 Warning(s)`, `0 Error(s)`), Unity 6 URP biên dịch `0 Error`.
+
+
 
 
 

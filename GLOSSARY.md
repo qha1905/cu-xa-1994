@@ -54,6 +54,30 @@ _Avoid_: JumpscareBox, HorrorZone, EventBox
 Sự kiện xuất hiện bóng ma điều khiển bằng máy trạng thái (`Dormant`, `Appearing`, `Active`, `Vanishing`), hỗ trợ hai kịch bản `FlashAppear` (chớp nhoáng) và `PeekAndVanish` (biến mất khi người chơi quay lại nhìn thẳng).
 _Avoid_: GhostAI, EnemyAgent, MonsterScript
 
+**HidingSpot**:
+Điểm lẩn trốn tương tác (`HidingSpotInteractable`) đưa người chơi vào **PlayerMode** `Hiding`, giới hạn góc nhìn hé qua khe tủ và kết hợp với `BreathModel` (nín thở bằng `Space`) để tránh **StalkerEntity**.
+_Avoid_: Locker, HideBox, StealthZone
+
+**StalkerEntity**:
+Thực thể Oán Linh tuần tra chủ động (`StalkerEntityController` / `StalkerPatrolLogic`) với 5 trạng thái (`Dormant`, `Patrol`, `Investigate`, `Chase`, `Cooldown`), phản ứng theo ánh sáng đèn pin, tiếng chạy, nín thở và vùng đẩy lùi của **SafeOilLamp**.
+_Avoid_: EnemyBoss, HunterAI, MonsterFollow
+
+**SafeOilLamp**:
+Đèn dầu an toàn thắp bằng diêm (`SafeOilLampInteractable`), tạo vùng sáng ấm đẩy lùi nhẹ **StalkerEntity** khỏi khu vực xung quanh và lưu trạng thái qua `ISaveable`.
+_Avoid_: CheckpointLamp, Bonfire, TorchSpot
+
+**RotaryPhone**:
+Điện thoại bàn quay số 1994 (`RotaryPhoneInteractable`) đổ chuông 3D theo mốc cốt truyện và phát thoại kèm phụ đề `Subtitle`, lưu danh sách cuộc gọi đã nghe để không lặp lại sau Save/Load.
+_Avoid_: TelephoneProp, RingingAudio
+
+**LanternRelease**:
+Nghi lễ thả Đèn Hoa Đăng tại Bến Nước (`LanternReleaseInteractable`) dùng Búp bê Bé Út, Đèn hoa đăng giấy và Diêm để hóa giải **StalkerEntity** và mở khóa Kết thúc Ẩn (`SecretEnding`).
+_Avoid_: BoatRitual, WaterTrigger
+
+**CaseBoard**:
+Bảng Hồ Sơ điều tra (tab thứ 3 trong túi đồ `Tab`, `CaseBoardLogic`) tự động tổng hợp tiểu sử 5 nhân vật, mật mã đã tìm thấy và tiến độ 3 Chứng Nhân Rối Gỗ từ `EventBus`.
+_Avoid_: QuestLog, Codex, Encyclopedia
+
 ### Phạm vi triển khai
 
 **Vertical Slice**:
