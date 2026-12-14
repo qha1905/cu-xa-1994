@@ -134,3 +134,17 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Dựng bối cảnh & âm thanh trong Unity 6 URP (qua Unity MCP)**: Hoàn thiện kiến trúc phòng ngủ + hành lang Cư Xá 1994, 4 bộ Texture PBR + Normal Map (tường vôi bong tróc, gạch bông 1994, gỗ cũ, trần thấm nước), ánh sáng đêm + sương mù Fog + `Global Volume` Post-Processing, tượng gỗ cổ (kèm mã `1994` khắc dưới đáy khi soi 3D), ổ khóa 4 bánh xe số `0–9`, bóng ma Áo Dài, đồ trang trí 1994, làm nét UI `1920×1080` và 6 clip âm thanh kinh dị `.wav`.
 - **Kiểm thử**: `71/71` bài test xanh (`0 Warning(s)`, `0 Error(s)`).
 
+---
+
+## Mở rộng Bản đồ & Lối chơi Đồng Tháp 1994 — Phase E1 (`2026-12-14`)
+
+### `feat(phase-e1)` — Xuất bản spec 6 Zone Đồng Tháp, triển khai cửa sắt xếp, mạng dây chỉ đỏ và đạo cụ động
+- **Spec & Tickets**: Xuất bản `.scratch/cu-xa-1994-dong-thap/spec.md` và 5 ticket triển khai cho bản đồ 6 Zone liên thông bối cảnh miền Tây — Đồng Tháp 1994.
+- **`HorrorGame.Interaction`**:
+  - `SlidingIronGateLogic` (`ISaveable`) & `SlidingIronGateInteractable`: cửa sắt xếp kéo trượt, hỗ trợ khóa chìa/Puzzle, `Rattle()`, `SlamShut()`, `ForceLock()` và lưu trạng thái.
+  - `RedThreadBarrierLogic` (`ISaveable`) & `RedThreadBarrierInteractable`: mạng dây chỉ đỏ chắn ngõ hẹp, yêu cầu **Item** Kéo cắt trong **Inventory**, lưu trạng thái đã cắt.
+  - Mở rộng `CeilingFanSpinner` với `SetSpeedMultiplier()` và `StopAbruptly()` cho `ScareTrigger`.
+  - Bổ sung đạo cụ động: `CandleFlickerLight`, `BoatGentleRock`, `CrtTvScareProp` (`ISaveable`), `DripWaterAudio`.
+- **Kiểm thử**: `78/78` bài test xanh (`SlidingIronGateLogicTests`, `RedThreadBarrierLogicTests`).
+
+
