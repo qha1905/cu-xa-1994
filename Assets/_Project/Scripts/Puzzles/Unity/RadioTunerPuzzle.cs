@@ -28,7 +28,7 @@ namespace HorrorGame.Puzzles
         [SerializeField] private string requiredCassetteIdOverride;
         [SerializeField] private string requiredCassetteNameOverride = "Băng Cassette cổ";
         [SerializeField] private bool consumeCassetteOnInsert = true;
-        [SerializeField] private string clueToastMessage = "Đã bắt sóng 94.5 MHz! Giọng nói vọng lại: 'Cây kéo cắt chỉ đỏ nằm dưới gian bếp quê...'";
+        [SerializeField] private string clueToastMessage = "Đã bắt sóng 94.5 MHz! Chiếc đài cũ phát lên chương trình truyện ma đêm khuya...";
 
         [Header("Camera & 3D Dial Visuals")]
         [SerializeField] private Transform cameraFocusPoint;
@@ -41,6 +41,8 @@ namespace HorrorGame.Puzzles
         [Header("Audio")]
         [SerializeField] private AudioSource staticLoopSource;
         [SerializeField] private AudioSource clueLoopSource;
+        [SerializeField] private AudioSource voiceAudioSource;
+        [SerializeField] private float voiceMaxHearDistance = 5.0f;
         [SerializeField] private AudioClip solvedChimeSfx;
         [SerializeField] private AudioClip solvedVoiceClip;
 
@@ -81,6 +83,10 @@ namespace HorrorGame.Puzzles
                 events,
                 HandleLocalSolved,
                 HandleRestored);
+
+            ConfigureSpatialSource(staticLoopSource, voiceMaxHearDistance);
+            ConfigureSpatialSource(clueLoopSource, voiceMaxHearDistance);
+            ConfigureSpatialSource(voiceAudioSource, voiceMaxHearDistance);
 
             UpdateDialVisual();
         }
@@ -208,14 +214,44 @@ namespace HorrorGame.Puzzles
         private void HandleLocalSolved()
         {
             Play3D(solvedChimeSfx);
-            if (solvedVoiceClip != null && AudioManager.Instance != null)
-            {
-                AudioManager.Instance.PlaySfx2D(solvedVoiceClip);
-            }
+            PlaySpatialRadioVoice();
 
             UpdateDialVisual();
             ApplyLocalSolvedState();
             BeginExit(solved: true);
+        }
+
+        private void PlaySpatialRadioVoice()
+        {
+            if (solvedVoiceClip == null)
+            {
+                return;
+            }
+
+            if (voiceAudioSource == null)
+            {
+                voiceAudioSource = gameObject.AddComponent<AudioSource>();
+            }
+
+            ConfigureSpatialSource(voiceAudioSource, voiceMaxHearDistance);
+            voiceAudioSource.loop = false;
+            voiceAudioSource.clip = solvedVoiceClip;
+            voiceAudioSource.volume = 1f;
+            voiceAudioSource.Play();
+        }
+
+        private static void ConfigureSpatialSource(AudioSource src, float maxDist)
+        {
+            if (src == null)
+            {
+                return;
+            }
+
+            src.spatialBlend = 1f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = 0.8f;
+            src.maxDistance = Mathf.Max(1.5f, maxDist);
+            src.dopplerLevel = 0f;
         }
 
         private void HandleRestored()

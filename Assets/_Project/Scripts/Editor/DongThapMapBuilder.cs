@@ -122,9 +122,9 @@ namespace HorrorGame.EditorTools
             NoteData noteRitual = MakeNote("Note_DT_Ritual", "note_dt_ritual", "Sổ Ghi Chép Nghi Lễ Trấn Yểm",
                 "Muốn mở phong ấn lấy cặp cầu chì tổng (2 viên), phải bày đủ 3 lễ vật lên Mâm Đồng giữa phòng:\n" +
                 "1. Bó nhang trầm (Gian bếp)\n2. Chén nước cúng (Bến nước ven kênh)\n3. Lá bùa trấn trạch (Cạnh bàn thờ phụ)\n\n" +
-                "Sau đó xem tờ \"Pháp Đồ Trấn Yêu — Tứ Tượng\" đặt trên bục gỗ ngay lối vào phòng thờ để xoay 4 Tượng Rối Gỗ (I, II, III, IV) theo đủ 8 hướng đúng như mũi tên chỉ dẫn!");
+                "Sau đó xem tờ \"Pháp Đồ Trấn Yêu — Tứ Tượng\" trên bục gỗ cạnh cửa vào để xoay 4 Tượng Rối Gỗ (I, II, III, IV) đúng theo chiều mũi tên đỏ!");
             NoteData noteDiagram = MakeNote("Note_DT_PuppetDiagram", "note_dt_puppet_diagram", "Pháp Đồ Trấn Yêu — Tứ Tượng",
-                "Đứng đối diện Bàn Thờ (phía trên). Xoay mặt 4 tượng rối gỗ theo chiều mũi tên từ chấm xanh sang chấm đỏ để giải phong ấn.",
+                "Xoay mặt bốn tượng rối gỗ theo đúng chiều mũi tên đỏ.",
                 puppetDiagramSprite);
 
             ItemData[] allItems = { itemBattery, itemCassette, itemScissors, itemAltarKey, itemIncense, itemWaterCup, itemTalisman, itemFuse };
@@ -566,12 +566,12 @@ namespace HorrorGame.EditorTools
             MakeCandleLight("Light_Z5_AltarRedL", parent, new Vector3(-9.1f, 1.55f, 41.9f), new Color(1f, 0.16f, 0.08f), 3.4f, 9f);
             MakeCandleLight("Light_Z5_AltarRedR", parent, new Vector3(-6.9f, 1.55f, 41.9f), new Color(1f, 0.35f, 0.10f), 3.0f, 9f);
 
-            // Wooden Lectern right beside Zone 5 entrance displaying the illustrated 8-direction Puppet Diagram ("Pháp Đồ Trấn Yêu — Tứ Tượng")!
-            GameObject lectern = MakePropRoot("Prop_RitualLectern_Z5", parent, new Vector3(-6.1f, 0f, 36.3f));
+            // Wooden Lectern right beside Zone 5 entrance displaying the minimalist 4-dot Puppet Diagram ("Pháp Đồ Trấn Yêu — Tứ Tượng")!
+            GameObject lectern = MakePropRoot("Prop_RitualLectern_Z5", parent, new Vector3(-5.1f, 0f, 36.1f));
             MakeBox("StandPost", lectern.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.20f, 0.90f, 0.20f), pal.WoodDark, true);
             MakeBox("StandTop", lectern.transform, new Vector3(0f, 0.92f, 0f), new Vector3(0.68f, 0.06f, 0.52f), pal.WoodDark, true);
-            MakeCandleLight("Light_Z5_LecternWarm", parent, new Vector3(-6.1f, 1.32f, 36.3f), new Color(1f, 0.68f, 0.30f), 2.1f, 4.5f);
-            BuildNotePickup("Note_Z5_PuppetDiagram", gpRoot, new Vector3(-6.1f, 0.97f, 36.3f), noteDiagram, pal);
+            MakeCandleLight("Light_Z5_LecternWarm", parent, new Vector3(-5.1f, 1.32f, 36.1f), new Color(1f, 0.68f, 0.30f), 2.1f, 4.5f);
+            BuildNotePickup("Note_Z5_PuppetDiagram", gpRoot, new Vector3(-5.1f, 0.97f, 36.1f), noteDiagram, pal);
 
             // Side table with Note_RitualScroll & Pickup_Talisman
             MakeBox("SideTable_Z5", parent, new Vector3(-5.2f, 0.45f, 41.8f), new Vector3(1.1f, 0.9f, 0.8f), pal.WoodDark, true);
@@ -1106,12 +1106,30 @@ namespace HorrorGame.EditorTools
             srcStatic.loop = true;
             srcStatic.playOnAwake = false;
             srcStatic.spatialBlend = 1f;
+            srcStatic.rolloffMode = AudioRolloffMode.Linear;
+            srcStatic.minDistance = 0.8f;
+            srcStatic.maxDistance = 5.0f;
+            srcStatic.dopplerLevel = 0f;
 
             AudioSource srcClue = root.AddComponent<AudioSource>();
             srcClue.clip = clueClip;
             srcClue.loop = true;
             srcClue.playOnAwake = false;
             srcClue.spatialBlend = 1f;
+            srcClue.rolloffMode = AudioRolloffMode.Linear;
+            srcClue.minDistance = 0.8f;
+            srcClue.maxDistance = 5.0f;
+            srcClue.dopplerLevel = 0f;
+
+            AudioSource srcVoice = root.AddComponent<AudioSource>();
+            srcVoice.clip = voiceClip;
+            srcVoice.loop = false;
+            srcVoice.playOnAwake = false;
+            srcVoice.spatialBlend = 1f;
+            srcVoice.rolloffMode = AudioRolloffMode.Linear;
+            srcVoice.minDistance = 0.8f;
+            srcVoice.maxDistance = 5.0f;
+            srcVoice.dopplerLevel = 0f;
 
             RadioTunerPuzzle radio = root.AddComponent<RadioTunerPuzzle>();
             SetSerializedString(radio, "saveUniqueId", "dt_radio_z2");
@@ -1121,6 +1139,8 @@ namespace HorrorGame.EditorTools
             SetSerializedObject(radio, "frequencyDisplayText", freqTmp);
             SetSerializedObject(radio, "staticLoopSource", srcStatic);
             SetSerializedObject(radio, "clueLoopSource", srcClue);
+            SetSerializedObject(radio, "voiceAudioSource", srcVoice);
+            SetSerializedFloat(radio, "voiceMaxHearDistance", 5.0f);
             SetSerializedObject(radio, "solvedChimeSfx", solvedClip);
             SetSerializedObject(radio, "solvedVoiceClip", voiceClip);
         }
@@ -1190,19 +1210,19 @@ namespace HorrorGame.EditorTools
             SetSerializedObject(ritual, "puppetRotateSfx", rotateSfx);
             SetSerializedObject(ritual, "ritualSolvedSfx", solvedSfx);
 
-            // 4 Large Lacquered Wooden Puppets matching the 2x2 Parchment Diagram when facing the Altar (+Z = Top):
-            //   I  (Top-Left:  -X, +Z) : start 0 (N)  -> target 3 (SE ↘, facing center tray)
-            //   II (Top-Right: +X, +Z) : start 1 (NE) -> target 5 (SW ↙, facing center tray)
-            //   III(Bot-Left:  -X, -Z) : start 7 (NW) -> target 1 (NE ↗, facing center tray)
-            //   IV (Bot-Right: +X, -Z) : start 2 (E)  -> target 7 (NW ↖, facing center tray)
+            // 4 Large Lacquered Wooden Puppets matching the minimalist 4-dot Diagram when facing the Altar (+Z = Top):
+            //   I  (Top-Left:  -X, +Z) : start 0 (N)  -> target 2 (E  →, facing Tượng II)
+            //   II (Top-Right: +X, +Z) : start 2 (E)  -> target 5 (SW ↙, facing Tượng III)
+            //   III(Bot-Left:  -X, -Z) : start 5 (SW) -> target 0 (N  ↑, facing Tượng I)
+            //   IV (Bot-Right: +X, -Z) : start 3 (SE) -> target 6 (W  ←, facing Tượng III)
             Vector3[] pOffsets = {
                 new Vector3(-1.55f, 0f,  1.25f),
                 new Vector3( 1.55f, 0f,  1.25f),
                 new Vector3(-1.55f, 0f, -1.25f),
                 new Vector3( 1.55f, 0f, -1.25f)
             };
-            int[] initialSteps = { 0, 1, 7, 2 };
-            int[] targetSteps  = { 3, 5, 1, 7 };
+            int[] initialSteps = { 0, 2, 5, 3 };
+            int[] targetSteps  = { 2, 5, 0, 6 };
             string[] romanLabels = { "I", "II", "III", "IV" };
             Transform[] puppetTrs = new Transform[4];
 

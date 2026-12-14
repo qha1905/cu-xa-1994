@@ -207,3 +207,11 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - Sinh tranh giấy dó cổ `Tex_Note_PuppetDiagram.png` (`1200×840`, 4 ô `Tượng I–IV` với vòng 8 chấm và mũi tên mực đen uốn cong từ chấm xanh sang chấm đỏ) đặt trên bục gỗ `Prop_RitualLectern_Z5` ngay lối vào Phòng Thờ Cấm, đồng thời cập nhật giọng nói radio tiếng Việt khớp chỉ dẫn mới.
 - **Kiểm thử**: `86/86` bài test `.NET` xanh (thêm bài test 8 hướng & wrap modulo 8 trong `AltarRitualLogicTests`, cập nhật `DongThapEndToEndTests`), Unity 6 URP biên dịch `0 Error`.
 
+### `fix(phase-e5)` — Tối giản Pháp Đồ Tứ Tượng theo mẫu 4 chấm 4 mũi tên đỏ, đổi giọng Radio kể truyền thuyết ma miền Tây (giọng nam trầm kiểu Nguyễn Ngọc Ngạn) và giới hạn bán kính nghe 5m
+- **Tối giản tờ hướng dẫn `Tex_Note_PuppetDiagram.png` & hướng xoay 4 tượng**:
+  - Thiết kế lại tranh giấy dó cổ trực quan đúng ảnh mẫu: chỉ gồm **4 chấm lớn (`I, II, III, IV`)** xếp vuông 2×2 và **4 mũi tên đỏ** chỉ trực tiếp hướng xoay (`I → II` Đông `2`, `II ↙ III` Tây Nam `5`, `III ↑ I` Bắc `0`, `IV ← III` Tây `6`), bỏ toàn bộ chi tiết rườm rà; đồng bộ `initialSteps = {0, 2, 5, 3}` và `targetSteps = {2, 5, 0, 6}` trong `DongThapMapBuilder.cs` và bộ test `.NET`.
+  - Dời bục gỗ đặt tài liệu `Prop_RitualLectern_Z5` sang `(-5.1, 0, 36.1)` gọn gàng cạnh lối vào, không chạm vòng la bàn Tượng IV.
+- **Giọng đọc truyền thuyết ma miền Tây & âm thanh 3D tắt ngoài 5m (`RadioTunerPuzzle.cs`, `Sfx_RadioVoice_Clue.wav`)**:
+  - Thay nội dung giọng đọc thành **chuyện ma đêm khuya Đồng Tháp** về bóng áo dài trắng bên xuồng ba lá bến nước đêm rằm tháng Bảy (không tiết lộ vị trí kéo hay lời giải đố), dựng bằng giọng nam trầm chậm rãi (`vi-VN-NamMinhNeural` + xử lý trầm ấm & hiệu ứng radio AM 1994, `36.5s`).
+  - Chuyển phát giọng radio từ 2D sang `AudioSource` **3D Spatial (`AudioRolloffMode.Linear`, `minDistance = 0.8m`, `maxDistance = 5.0m`)** cho cả `staticLoopSource`, `clueLoopSource` và `voiceAudioSource` để khi người chơi đi xa quá `5m` sẽ tắt tiếng hoàn toàn.
+- **Kiểm thử**: `86/86` bài test `.NET` xanh, Unity 6 URP biên dịch `0 Error`.

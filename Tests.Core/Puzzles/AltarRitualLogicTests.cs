@@ -95,34 +95,35 @@ namespace Tests.Core.Puzzles
             var altar = new AltarRitualLogic(
                 "altar_8dir",
                 requiredOfferingIds: new[] { "item_incense", "item_water_cup", "item_talisman" },
-                puppetTargetSteps: new[] { 3, 5, 1, 7 },
-                puppetInitialSteps: new[] { 0, 1, 7, 2 });
+                puppetTargetSteps: new[] { 2, 5, 0, 6 },
+                puppetInitialSteps: new[] { 0, 2, 5, 3 });
 
             Assert.Equal(8, altar.DirectionCount);
             Assert.Equal("Bắc (▲)", altar.GetDirectionLabel(0));
-            Assert.Equal("Đông Nam (↘)", altar.GetDirectionLabel(3));
-            Assert.Equal("Tây Bắc (↖)", altar.GetDirectionLabel(7));
-            Assert.Contains("Tượng".Substring(1), altar.GetPuppetPrompt(0)); // "tượng I"
+            Assert.Equal("Đông (→)", altar.GetDirectionLabel(2));
+            Assert.Equal("Tây Nam (↙)", altar.GetDirectionLabel(5));
+            Assert.Equal("Tây (←)", altar.GetDirectionLabel(6));
+            Assert.Contains("tượng I", altar.GetPuppetPrompt(0));
 
             Assert.Equal(OfferingInstallOutcome.AllOfferingsPlaced, altar.TryPlaceOfferings(inv));
 
-            // Puppet I: 0 -> 3 (3 steps)
-            Assert.False(altar.RotatePuppet(0, 3));
-            Assert.Equal(3, altar.GetPuppetStep(0));
+            // Puppet I: 0 (N) -> 2 (E ->)
+            Assert.False(altar.RotatePuppet(0, 2));
+            Assert.Equal(2, altar.GetPuppetStep(0));
 
-            // Puppet II: 1 -> 5 (4 steps)
-            Assert.False(altar.RotatePuppet(1, 4));
+            // Puppet II: 2 (E) -> 5 (SW ↙)
+            Assert.False(altar.RotatePuppet(1, 3));
             Assert.Equal(5, altar.GetPuppetStep(1));
 
-            // Puppet III: 7 -> 0 -> 1 (2 steps wrapping past 7!)
+            // Puppet III: 5 (SW) -> 6 -> 7 -> 0 (N ↑, wrapping past 7!)
+            Assert.False(altar.RotatePuppet(2, 2));
+            Assert.Equal(7, altar.GetPuppetStep(2));
             Assert.False(altar.RotatePuppet(2, 1));
             Assert.Equal(0, altar.GetPuppetStep(2));
-            Assert.False(altar.RotatePuppet(2, 1));
-            Assert.Equal(1, altar.GetPuppetStep(2));
 
-            // Puppet IV: 2 -> 7 (5 steps) -> solves ritual!
-            Assert.True(altar.RotatePuppet(3, 5));
-            Assert.Equal(7, altar.GetPuppetStep(3));
+            // Puppet IV: 3 (SE) -> 6 (W ←) -> solves ritual!
+            Assert.True(altar.RotatePuppet(3, 3));
+            Assert.Equal(6, altar.GetPuppetStep(3));
             Assert.True(altar.IsSolved);
         }
     }
