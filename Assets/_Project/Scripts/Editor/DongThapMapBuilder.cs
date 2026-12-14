@@ -75,6 +75,11 @@ namespace HorrorGame.EditorTools
             public Material ClayPot;
             public Material PlasticRed;
             public Material ScreenOff;
+            public Material FloorMudGarden;
+            public Material RoofRustyMetal;
+            public Material WallWireMesh;
+            public Material FoliageBanana;
+            public Material StrawYellow;
         }
 
         [MenuItem("CuXa1994/Build Dong Thap 1994 Map")]
@@ -195,7 +200,13 @@ namespace HorrorGame.EditorTools
             // =========================================================================
             GameObject z4 = MakeGroup("Zone4_CourtyardAndCanalDock", envRoot.transform);
             BuildZone4(z4.transform, gameplayRoot.transform, pal, itemAltarKey, itemWaterCup, itemBattery,
-                ambIndoor, ambOutdoor, sfxScare);
+                ambIndoor, ambOutdoor, sfxScare, sfxCreak);
+
+            // =========================================================================
+            // ZONE 4B/4C/4D (Vườn Chuối, Chuồng Gà, Chòi Kho & Ao Bèo Sau Vườn: X[-30..-14], Z[20..36])
+            // =========================================================================
+            GameObject z4Garden = MakeGroup("Zone4_BackyardBananaCoopAndPond", envRoot.transform);
+            BuildZone4Garden(z4Garden.transform, gameplayRoot.transform, pal, sfxCreak);
 
             // =========================================================================
             // ZONE 5 (Phòng Thờ Cấm: X[-12..-4], Z[35..43])
@@ -470,7 +481,7 @@ namespace HorrorGame.EditorTools
         private static void BuildZone4(
             Transform parent, Transform gpRoot, Palette pal,
             ItemData itemAltarKey, ItemData itemWaterCup, ItemData itemBattery,
-            AudioClip ambIndoor, AudioClip ambOutdoor, AudioClip sfxScare)
+            AudioClip ambIndoor, AudioClip ambOutdoor, AudioClip sfxScare, AudioClip sfxCreak)
         {
             // Courtyard Wet Terracotta Tiles: X[-14..6], Z[21..35] (canal water on East side X[-1..6], Z[27..35])
             MakeFloor("Floor_Z4_Courtyard", parent, new Vector3(-7.5f, 0f, 28f), new Vector3(13f, 0.1f, 14f), pal.FloorGachTauWet, FootstepSurface.Tile);
@@ -498,8 +509,14 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("Bench", boat.transform, PrimitiveType.Cube, new Vector3(0f, 0.12f, 0f), new Vector3(0f, 14f, 0f), new Vector3(0.85f, 0.05f, 0.28f), pal.WallBambooWood);
             boat.AddComponent<BoatGentleRock>();
 
-            // Perimeter walls / fences keeping player cleanly inside Zone 4 (sealed 100%)
-            MakeBox("Fence_Z4_West", parent, new Vector3(-14f, 1.3f, 28f), new Vector3(0.2f, 2.6f, 14.2f), pal.WallRawBrick, true);
+            // Perimeter walls / fences keeping player cleanly inside Zone 4, with 2.4m bamboo gate opening to Backyard Garden (X=-14, Z[26.8..29.2])!
+            MakeBox("Fence_Z4_West_S", parent, new Vector3(-14f, 1.3f, 23.9f), new Vector3(0.2f, 2.6f, 5.8f), pal.WallRawBrick, true);
+            MakeBox("Fence_Z4_West_N", parent, new Vector3(-14f, 1.3f, 32.1f), new Vector3(0.2f, 2.6f, 5.8f), pal.WallRawBrick, true);
+            MakeBox("Fence_Z4_West_PostS", parent, new Vector3(-14f, 1.25f, 26.8f), new Vector3(0.24f, 2.5f, 0.22f), pal.WoodDark, true);
+            MakeBox("Fence_Z4_West_PostN", parent, new Vector3(-14f, 1.25f, 29.2f), new Vector3(0.24f, 2.5f, 0.22f), pal.WoodDark, true);
+            BuildDoor("Gate_Z4_ToGarden", gpRoot, new Vector3(-14f, 0f, 26.9f), 2.2f, 1.85f, pal.WallBambooWood,
+                lockedByPuzzle: false, keyItem: null, sfxCreak: sfxCreak, saveId: "dt_gate_z4_garden", rotY: -90f);
+
             MakeBox("Fence_Z4_SouthL", parent, new Vector3(-10.75f, 1.3f, 21f), new Vector3(6.5f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_SouthR", parent, new Vector3(0.25f, 1.3f, 21f), new Vector3(11.5f, 2.6f, 0.2f), pal.WallRawBrick, true);
             MakeBox("Fence_Z4_East", parent, new Vector3(6f, 1.3f, 28f), new Vector3(0.2f, 2.6f, 14.2f), pal.IronDark, true);
@@ -538,6 +555,180 @@ namespace HorrorGame.EditorTools
             // Canal Ghost (FlashAppear) across the water when player reaches dock
             GhostEventController canalGhost = BuildGhost("Ghost_Z4_Canal", gpRoot, new Vector3(4.2f, -0.1f, 33.2f), 180f, pal, sfxScare, GhostScenarioType.FlashAppear);
             BuildSimpleGhostTrigger("Scare_Z4_CanalDock", gpRoot, new Vector3(0.6f, 1.2f, 29.8f), new Vector3(2.6f, 2.4f, 2.0f), "dt_scare_z4_dock", canalGhost);
+        }
+
+        // =========================================================================
+        // ZONE 4B/4C/4D: VƯỜN CHUỐI, CHUỒNG GÀ, CHÒI KHO & AO BÈO SAU VƯỜN
+        // =========================================================================
+        private static void BuildZone4Garden(Transform parent, Transform gpRoot, Palette pal, AudioClip sfxCreak)
+        {
+            // Zone 4B Muddy Garden Ground: X[-30..-14], Z[20..36] (leave pond cutout by keeping mud floor around/below pond)
+            MakeFloor("Floor_Z4B_GardenSouth", parent, new Vector3(-22f, -0.02f, 24.5f), new Vector3(16f, 0.1f, 9f), pal.FloorMudGarden, FootstepSurface.Default);
+            MakeFloor("Floor_Z4B_GardenEast",  parent, new Vector3(-15.75f, -0.02f, 32.5f), new Vector3(3.5f, 0.1f, 7f), pal.FloorMudGarden, FootstepSurface.Default);
+            MakeFloor("Floor_Z4B_GardenWest",  parent, new Vector3(-29.25f, -0.02f, 32.5f), new Vector3(1.5f, 0.1f, 7f), pal.FloorMudGarden, FootstepSurface.Default);
+
+            // Stepping stone footpath from Gate_Z4_ToGarden (-14, 28) into banana grove & toward Coop/Pond
+            for (int i = 0; i < 8; i++)
+            {
+                MakeBox("SteppingStone_Main_" + i, parent, new Vector3(-14.8f - i * 1.35f, 0.03f, 28.0f + Mathf.Sin(i * 0.7f) * 0.35f),
+                    new Vector3(0.75f, 0.04f, 0.65f), pal.FloorGachTauWet, true);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                MakeBox("SteppingStone_Coop_" + i, parent, new Vector3(-19.5f - i * 0.7f, 0.03f, 27.2f - i * 0.9f),
+                    new Vector3(0.65f, 0.04f, 0.60f), pal.FloorGachTauWet, true);
+            }
+
+            // Perimeter Bamboo + Rusty B40 Wire Mesh Fences sealing Zone 4B/4C/4D completely (X=-30, Z=20, Z=36)
+            BuildWireFenceLine("Fence_Z4B_West",  parent, new Vector3(-30f, 0f, 28f),  16.2f, rotY: 90f, pal);
+            BuildWireFenceLine("Fence_Z4B_South", parent, new Vector3(-22f, 0f, 20f),  16.2f, rotY: 0f,  pal);
+            BuildWireFenceLine("Fence_Z4B_North", parent, new Vector3(-22f, 0f, 36f),  16.2f, rotY: 0f,  pal);
+
+            // 14 Lush Vietnamese Banana Clumps (Vườn chuối Đồng Tháp) + 4 Melaleuca trees
+            Vector3[] bananaPositions = {
+                new Vector3(-15.5f, 0f, 22.0f), new Vector3(-17.8f, 0f, 21.5f), new Vector3(-15.8f, 0f, 31.2f),
+                new Vector3(-16.2f, 0f, 34.4f), new Vector3(-18.6f, 0f, 25.8f), new Vector3(-22.2f, 0f, 26.8f),
+                new Vector3(-24.8f, 0f, 28.6f), new Vector3(-27.2f, 0f, 25.5f), new Vector3(-28.8f, 0f, 22.0f),
+                new Vector3(-28.6f, 0f, 30.2f), new Vector3(-28.8f, 0f, 34.2f), new Vector3(-24.0f, 0f, 21.2f),
+                new Vector3(-20.5f, 0f, 28.9f), new Vector3(-17.2f, 0f, 29.8f)
+            };
+            for (int i = 0; i < bananaPositions.Length; i++)
+            {
+                BuildBananaClump("Prop_BananaClump_" + i, parent, bananaPositions[i], i * 37f, pal);
+            }
+
+            // Scarecrow in Ao Ba Ba standing eerily in the banana grove!
+            GameObject scarecrow = MakePropRoot("Prop_Z4B_Scarecrow", parent, new Vector3(-19.8f, 0f, 28.2f));
+            scarecrow.transform.localRotation = Quaternion.Euler(0f, 65f, 0f);
+            MakeVisualPart("PoleV", scarecrow.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.95f, 0f), Vector3.zero, new Vector3(0.06f, 0.95f, 0.06f), pal.WoodDark);
+            MakeVisualPart("PoleH", scarecrow.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.38f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.045f, 0.65f, 0.045f), pal.WoodDark);
+            MakeVisualPart("TorsoShirt", scarecrow.transform, PrimitiveType.Cube, new Vector3(0f, 1.25f, 0f), Vector3.zero, new Vector3(0.42f, 0.58f, 0.18f), pal.FabricWhiteSheer);
+            MakeVisualPart("StrawHead", scarecrow.transform, PrimitiveType.Sphere, new Vector3(0f, 1.70f, 0f), Vector3.zero, new Vector3(0.24f, 0.26f, 0.24f), pal.StrawYellow);
+            MakeVisualPart("ConicalHat", scarecrow.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.84f, 0f), new Vector3(8f, 0f, 0f), new Vector3(0.55f, 0.04f, 0.55f), pal.StrawYellow);
+
+            // Small Roadside Earth Shrine (Miếu Thổ Địa ven rào) with eerie red light
+            GameObject shrine = MakePropRoot("Prop_Z4B_GardenShrine", parent, new Vector3(-28.4f, 0f, 27.8f));
+            shrine.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            MakeBox("Pillar", shrine.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.26f, 1.1f, 0.26f), pal.WallRawBrick, true);
+            MakeBox("Base",   shrine.transform, new Vector3(0f, 1.15f, 0f), new Vector3(0.75f, 0.10f, 0.65f), pal.WallPlasterOld, true);
+            MakeBox("WallB",  shrine.transform, new Vector3(0f, 1.45f, -0.28f), new Vector3(0.70f, 0.55f, 0.06f), pal.WallRawBrick, true);
+            MakeBox("Roof",   shrine.transform, new Vector3(0f, 1.76f, 0f), new Vector3(0.86f, 0.07f, 0.78f), pal.RoofRustyMetal, true);
+            MakeVisualPart("IncensePot", shrine.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.26f, 0.08f), Vector3.zero, new Vector3(0.14f, 0.08f, 0.14f), pal.ClayPot);
+            MakeCandleLight("Light_Z4B_ShrineRed", shrine.transform, new Vector3(0f, 1.48f, 0.12f), new Color(1f, 0.20f, 0.08f), 2.0f, 6.5f);
+
+            // === ZONE 4C: CHUỒNG GÀ MIỀN TÂY & CHÒI KHO NÔNG CỤ ===
+            BuildChickenCoop("Prop_Z4C_ChickenCoop", parent, gpRoot, new Vector3(-21.2f, 0f, 22.8f), pal, sfxCreak);
+            BuildGardenShed("Prop_Z4C_GardenShed", parent, new Vector3(-26.8f, 0f, 22.6f), pal);
+
+            // === ZONE 4D: AO BÈO NHỎ & CẦU KHỈ GỖ MỤC (X[-28.5..-17.5], Z[29..35.4]) ===
+            MakeBox("Pond_Z4D_WaterSurface", parent, new Vector3(-23.0f, -0.35f, 32.2f), new Vector3(11.0f, 0.20f, 6.4f), pal.WaterCanal, true);
+            // Wooden monkey-bridge / plank pier extending from East bank X=-17.5 out to X=-20.8
+            MakeFloor("Dock_Z4D_PondPlank", parent, new Vector3(-19.1f, 0.04f, 32.0f), new Vector3(3.6f, 0.10f, 1.35f), pal.FloorWood, FootstepSurface.Wood);
+            MakeVisualPart("PlankPost1", parent, PrimitiveType.Cylinder, new Vector3(-17.8f, 0.35f, 31.38f), Vector3.zero, new Vector3(0.08f, 0.75f, 0.08f), pal.WoodDark);
+            MakeVisualPart("PlankPost2", parent, PrimitiveType.Cylinder, new Vector3(-20.6f, 0.35f, 31.38f), Vector3.zero, new Vector3(0.08f, 0.75f, 0.08f), pal.WoodDark);
+            MakeVisualPart("PlankRail",  parent, PrimitiveType.Cylinder, new Vector3(-19.2f, 0.96f, 31.38f), new Vector3(0f, 0f, 90f), new Vector3(0.05f, 1.55f, 0.05f), pal.WallBambooWood);
+
+            // Invisible Pond Guard Colliders (keeps player safely on bank & wooden plank, NEVER falling into void/water!)
+            MakeInvisibleBlocker("PondGuard_South",  parent, new Vector3(-23.0f, 1.2f, 29.05f), new Vector3(11.0f, 2.4f, 0.25f));
+            MakeInvisibleBlocker("PondGuard_North",  parent, new Vector3(-23.0f, 1.2f, 35.35f), new Vector3(11.0f, 2.4f, 0.25f));
+            MakeInvisibleBlocker("PondGuard_West",   parent, new Vector3(-28.45f, 1.2f, 32.2f), new Vector3(0.25f, 2.4f, 6.4f));
+            MakeInvisibleBlocker("PondGuard_EastS",  parent, new Vector3(-17.55f, 1.2f, 30.2f), new Vector3(0.25f, 2.4f, 2.3f));
+            MakeInvisibleBlocker("PondGuard_EastN",  parent, new Vector3(-17.55f, 1.2f, 34.0f), new Vector3(0.25f, 2.4f, 2.6f));
+            MakeInvisibleBlocker("PondGuard_PlankS", parent, new Vector3(-19.2f, 1.2f, 31.28f), new Vector3(3.6f, 2.4f, 0.2f));
+            MakeInvisibleBlocker("PondGuard_PlankN", parent, new Vector3(-19.2f, 1.2f, 32.72f), new Vector3(3.6f, 2.4f, 0.2f));
+            MakeInvisibleBlocker("PondGuard_PlankW", parent, new Vector3(-20.95f, 1.2f, 32.0f), new Vector3(0.2f, 2.4f, 1.6f));
+
+            // Floating Duckweed & Lotus Pads on Pond Water
+            for (int i = 0; i < 18; i++)
+            {
+                float px = -27.5f + (i % 6) * 1.65f + ((i % 2) * 0.45f);
+                float pz = 30.0f + (i / 6) * 1.95f + ((i % 3) * 0.35f);
+                float rad = 0.38f + (i % 4) * 0.16f;
+                MakeVisualPart("LotusPad_" + i, parent, PrimitiveType.Cylinder, new Vector3(px, -0.23f, pz),
+                    new Vector3(0f, i * 29f, 0f), new Vector3(rad, 0.015f, rad), (i % 2 == 0) ? pal.FoliageBanana : pal.FoliageDark);
+            }
+            // Subtle eerie cold moonlight glow over pond
+            MakeCandleLight("Light_Z4D_PondEerie", parent, new Vector3(-21.2f, 0.9f, 32.0f), new Color(0.45f, 0.72f, 0.68f), 1.4f, 7.0f);
+        }
+
+        private static void BuildWireFenceLine(string name, Transform parent, Vector3 center, float length, float rotY, Palette pal)
+        {
+            GameObject fence = MakePropRoot(name, parent, center);
+            fence.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+            MakeBox("MeshPanel", fence.transform, new Vector3(0f, 1.15f, 0f), new Vector3(length, 2.3f, 0.10f), pal.WallWireMesh, true);
+            MakeBox("TopRail",   fence.transform, new Vector3(0f, 2.25f, 0f), new Vector3(length, 0.08f, 0.14f), pal.WoodDark, true);
+            int posts = Mathf.Max(3, Mathf.RoundToInt(length / 2.6f) + 1);
+            for (int i = 0; i < posts; i++)
+            {
+                float x = -length * 0.5f + length * (i / (float)(posts - 1));
+                MakeVisualPart("Post_" + i, fence.transform, PrimitiveType.Cylinder, new Vector3(x, 1.2f, 0f), Vector3.zero, new Vector3(0.11f, 1.2f, 0.11f), pal.WoodDark);
+            }
+        }
+
+        private static void BuildBananaClump(string name, Transform parent, Vector3 pos, float rotY, Palette pal)
+        {
+            GameObject clump = MakePropRoot(name, parent, pos);
+            clump.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+            // 2 banana pseudostems
+            MakeVisualPart("StemMain", clump.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.25f, 0f), new Vector3(4f, 0f, -3f), new Vector3(0.22f, 1.25f, 0.22f), pal.FoliageBanana);
+            MakeVisualPart("StemSub",  clump.transform, PrimitiveType.Cylinder, new Vector3(0.28f, 0.95f, 0.18f), new Vector3(-6f, 0f, 8f), new Vector3(0.15f, 0.95f, 0.15f), pal.FoliageDark);
+            // 6 arched long banana leaves
+            for (int l = 0; l < 6; l++)
+            {
+                float yaw = l * 60f + 15f;
+                float pitch = 24f + (l % 2) * 14f;
+                GameObject leafPivot = new GameObject("LeafPivot_" + l);
+                leafPivot.transform.SetParent(clump.transform, false);
+                leafPivot.transform.localPosition = new Vector3(0f, 2.35f, 0f);
+                leafPivot.transform.localRotation = Quaternion.Euler(pitch, yaw, 0f);
+                MakeVisualPart("LeafBlade", leafPivot.transform, PrimitiveType.Cube, new Vector3(0f, 0f, 0.85f), new Vector3(12f, 0f, 0f), new Vector3(0.42f, 0.02f, 1.65f),
+                    (l % 2 == 0) ? pal.FoliageBanana : pal.FoliageDark);
+            }
+        }
+
+        private static void BuildChickenCoop(string name, Transform parent, Transform gpRoot, Vector3 pos, Palette pal, AudioClip sfxCreak)
+        {
+            GameObject coop = MakePropRoot(name, parent, pos);
+            // Elevated wooden floor + bamboo back/side walls + slanted rusty corrugated metal roof
+            MakeBox("Floor", coop.transform, new Vector3(0f, 0.15f, 0f), new Vector3(3.2f, 0.12f, 2.4f), pal.FloorWood, true);
+            MakeBox("WallBack",  coop.transform, new Vector3(0f, 1.0f, -1.15f), new Vector3(3.2f, 1.7f, 0.10f), pal.WallBambooWood, true);
+            MakeBox("WallLeft",  coop.transform, new Vector3(-1.55f, 1.0f, 0f), new Vector3(0.10f, 1.7f, 2.4f), pal.WallBambooWood, true);
+            MakeBox("WallRight", coop.transform, new Vector3( 1.55f, 1.0f, 0f), new Vector3(0.10f, 1.7f, 2.4f), pal.WallBambooWood, true);
+            // Front wire mesh panels leaving 1.0m doorway in center
+            MakeBox("FrontL", coop.transform, new Vector3(-1.02f, 1.0f, 1.15f), new Vector3(1.1f, 1.7f, 0.08f), pal.WallWireMesh, true);
+            MakeBox("FrontR", coop.transform, new Vector3( 1.02f, 1.0f, 1.15f), new Vector3(1.1f, 1.7f, 0.08f), pal.WallWireMesh, true);
+            GameObject roof = MakeBox("Roof", coop.transform, new Vector3(0f, 1.98f, 0f), new Vector3(3.6f, 0.08f, 2.8f), pal.RoofRustyMetal, true);
+            roof.transform.localRotation = Quaternion.Euler(7f, 0f, 0f);
+
+            // Interactive Coop Door
+            BuildDoor("Door_Z4C_ChickenCoop", gpRoot, pos + new Vector3(-0.48f, 0.21f, 1.15f), 0.96f, 1.55f, pal.WallWireMesh,
+                lockedByPuzzle: false, keyItem: null, sfxCreak: sfxCreak, saveId: "dt_door_z4c_coop", rotY: 0f);
+
+            // Inside Coop: 2 Straw Nests (ổ rơm) + wooden feed trough
+            for (int n = 0; n < 2; n++)
+            {
+                float nx = -0.85f + n * 1.7f;
+                MakeVisualPart("StrawNest_" + n, coop.transform, PrimitiveType.Cylinder, new Vector3(nx, 0.28f, -0.55f), Vector3.zero, new Vector3(0.68f, 0.14f, 0.68f), pal.StrawYellow);
+                MakeVisualPart("NestHollow_" + n, coop.transform, PrimitiveType.Cylinder, new Vector3(nx, 0.34f, -0.55f), Vector3.zero, new Vector3(0.42f, 0.08f, 0.42f), pal.WoodDark);
+            }
+            MakeBox("FeedTrough", coop.transform, new Vector3(0.3f, 0.28f, 0.35f), new Vector3(0.95f, 0.14f, 0.28f), pal.WoodDark, true);
+        }
+
+        private static void BuildGardenShed(string name, Transform parent, Vector3 pos, Palette pal)
+        {
+            GameObject shed = MakePropRoot(name, parent, pos);
+            MakeBox("Floor", shed.transform, new Vector3(0f, 0.05f, 0f), new Vector3(3.4f, 0.10f, 3.0f), pal.FloorWood, true);
+            MakeBox("WallBack",  shed.transform, new Vector3(0f, 1.25f, -1.45f), new Vector3(3.4f, 2.4f, 0.12f), pal.WallBambooWood, true);
+            MakeBox("WallLeft",  shed.transform, new Vector3(-1.65f, 1.25f, 0f), new Vector3(0.12f, 2.4f, 3.0f), pal.WallBambooWood, true);
+            MakeBox("WallRight", shed.transform, new Vector3( 1.65f, 1.25f, 0f), new Vector3(0.12f, 2.4f, 3.0f), pal.WallBambooWood, true);
+            GameObject roof = MakeBox("Roof", shed.transform, new Vector3(0f, 2.52f, 0f), new Vector3(3.8f, 0.09f, 3.4f), pal.RoofRustyMetal, true);
+            roof.transform.localRotation = Quaternion.Euler(8f, 0f, 0f);
+
+            // Wooden workbench, tin bucket, wooden crate (ready for Phase 3 puzzle!) & warm oil lamp
+            MakeBox("Workbench", shed.transform, new Vector3(-0.4f, 0.55f, -0.95f), new Vector3(1.8f, 0.90f, 0.75f), pal.WoodDark, true);
+            MakeVisualPart("TinBucket", shed.transform, PrimitiveType.Cylinder, new Vector3(0.85f, 0.28f, -0.75f), Vector3.zero, new Vector3(0.34f, 0.22f, 0.34f), pal.Silver);
+            MakeBox("OldToolChest", shed.transform, new Vector3(-0.7f, 1.15f, -0.95f), new Vector3(0.62f, 0.30f, 0.44f), pal.WoodDark, true);
+            MakeCandleLight("Light_Z4C_ShedLamp", shed.transform, new Vector3(0.2f, 1.35f, -0.85f), new Color(1f, 0.65f, 0.25f), 2.6f, 7.5f);
         }
 
         // =========================================================================
@@ -2118,6 +2309,11 @@ namespace HorrorGame.EditorTools
             p.ScreenOff = MakeMat(urpLit, "Mat_DT_ScreenOff", null, new Color(0.05f, 0.06f, 0.06f), 0.65f, 0.1f, Vector2.one, 0f);
             p.ScreenOff.EnableKeyword("_EMISSION");
             p.ScreenOff.SetColor("_EmissionColor", Color.black);
+            p.FloorMudGarden = MakeMat(urpLit, "Mat_DT_FloorMudGarden", "Tex_Floor_MudGarden", new Color(0.84f, 0.82f, 0.78f), 0.36f, 0f, new Vector2(6f, 6f), 0.85f);
+            p.RoofRustyMetal = MakeMat(urpLit, "Mat_DT_RoofRustyMetal", "Tex_Roof_RustyMetal", new Color(0.78f, 0.74f, 0.70f), 0.30f, 0.55f, new Vector2(3f, 2f), 0.80f);
+            p.WallWireMesh = MakeMat(urpLit, "Mat_DT_WallWireMesh", "Tex_Wall_WireMesh", new Color(0.78f, 0.75f, 0.70f), 0.32f, 0.45f, new Vector2(5f, 1.5f), 0.75f);
+            p.FoliageBanana = MakeMat(urpLit, "Mat_DT_FoliageBanana", null, new Color(0.14f, 0.30f, 0.12f), 0.25f, 0f, Vector2.one, 0f);
+            p.StrawYellow = MakeMat(urpLit, "Mat_DT_StrawYellow", null, new Color(0.68f, 0.56f, 0.26f), 0.10f, 0f, Vector2.one, 0f);
             return p;
         }
 
@@ -2165,7 +2361,8 @@ namespace HorrorGame.EditorTools
         {
             string[] names = {
                 "Tex_Floor_Checkered90s", "Tex_Floor_GachTauWet", "Tex_Wall_TealMold",
-                "Tex_Wall_RawBrickOld", "Tex_Wall_BambooWood", "Tex_Altar_YellowCloth"
+                "Tex_Wall_RawBrickOld", "Tex_Wall_BambooWood", "Tex_Altar_YellowCloth",
+                "Tex_Floor_MudGarden", "Tex_Roof_RustyMetal", "Tex_Wall_WireMesh"
             };
             for (int i = 0; i < names.Length; i++)
             {

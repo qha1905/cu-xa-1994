@@ -234,3 +234,13 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Mô hình 3D thật cho toàn bộ 8 vật phẩm (`DongThapMapBuilder.cs`)**:
   - Tạo 8 prefab 3D chi tiết trong `Assets/_Project/Prefabs/DongThap/Items/` (`Prefab_DT_Battery`, `Prefab_DT_Cassette`, `Prefab_DT_Scissors`, `Prefab_DT_AltarKey`, `Prefab_DT_Incense`, `Prefab_DT_WaterCup`, `Prefab_DT_Talisman`, `Prefab_DT_Fuse`), gán vào `ItemData.Prefab3D` (`IsInspectable = true`) và hiển thị trực tiếp trên các điểm nhặt ngoài scene.
 - **Kiểm thử**: `88/88` bài test `.NET` xanh (`QuickInventoryLogicTests`), Unity 6 URP biên dịch `0 Error`, tái tạo `DongThap1994_Full.unity` thành công.
+
+### `feat(expansion-phase2)` — Mở rộng bản đồ ngoài sân & Vườn sau Đồng Tháp (Vườn chuối, Chuồng gà, Chòi kho, Ao bèo & Hàng rào B40)
+- **Tài nguyên PBR Vườn sau (trong Unity project)**:
+  - 3 bộ Texture + Normal Map (`Tex_Floor_MudGarden`, `Tex_Roof_RustyMetal`, `Tex_Wall_WireMesh`) kèm 5 Material URP mới (`FloorMudGarden`, `RoofRustyMetal`, `WallWireMesh`, `FoliageBanana`, `StrawYellow`).
+- **Kiến trúc 3 phân khu ngoài trời nối liền Sân gạch tàu (`Zone 4A` qua `Gate_Z4_ToGarden`)**:
+  - **Zone 4B — Vườn chuối & Miếu nhỏ**: Nền đất ẩm (`Floor_Z4B_*`), lối mòn gạch vỡ, **14 bụi chuối** lá dài xòe tự nhiên, **bù nhìn áo bà ba nón lá** (`Prop_Z4B_Scarecrow`), **miếu Thổ Địa đèn đỏ** (`Prop_Z4B_GardenShrine`) và hệ thống **hàng rào tre + lưới B40** (`Fence_Z4B_*`) bao kín chu vi.
+  - **Zone 4C — Khu Chuồng gà & Chòi kho nông cụ**: **Chuồng gà miền Tây** (`Prop_Z4C_ChickenCoop`) vách tre, mái tôn gỉ sét, cửa lưới mở được (`Door_Z4C_ChickenCoop`), 2 ổ rơm & máng ăn; **Chòi kho gỗ** (`Prop_Z4C_GardenShed`) có bàn thợ, xô thiếc, đèn dầu ấm và hòm gỗ cũ.
+  - **Zone 4D — Ao bèo nhỏ sau vườn**: Mặt ao phủ **18 lá sen & bèo tấm** (`Pond_Z4D_WaterSurface`), **cầu khỉ ván gỗ mục** (`Dock_Z4D_PondPlank`) kèm tay vịn tre và **8 tường chắn vô hình `PondGuard_*`** bảo đảm không bao giờ rơi lọt map.
+- **Kiểm thử**: Unity 6 URP biên dịch `0 Error`, dựng lại `DongThap1994_Full.unity` và chụp ảnh kiểm chứng trực quan từng khu vực.
+
