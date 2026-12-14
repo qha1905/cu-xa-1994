@@ -22,6 +22,7 @@ namespace HorrorGame.Player
         private InputAction _interactAction;
         private InputAction _pauseAction;
         private InputAction _toggleInventoryAction;
+        private InputAction _holdBreathAction;
         private InputAction _inspectRotateAction;
         private InputAction _inspectZoomAction;
         private InputAction _pointerPositionAction;
@@ -38,6 +39,7 @@ namespace HorrorGame.Player
         public bool InteractPressedThisFrame => _interactAction != null && _interactAction.WasPressedThisFrame();
         public bool PauseOrBackPressedThisFrame => _pauseAction != null && _pauseAction.WasPressedThisFrame();
         public bool InventoryTogglePressedThisFrame => _toggleInventoryAction != null && _toggleInventoryAction.WasPressedThisFrame();
+        public bool HoldBreathHeld => _holdBreathAction != null && _holdBreathAction.IsPressed();
         public bool InspectRotateHeld => _inspectRotateAction != null && _inspectRotateAction.IsPressed();
         public float InspectZoomDelta => _inspectZoomAction != null ? _inspectZoomAction.ReadValue<Vector2>().y : 0f;
         public float PointerX => _pointerPositionAction != null ? _pointerPositionAction.ReadValue<Vector2>().x : 0f;
@@ -87,6 +89,7 @@ namespace HorrorGame.Player
             _interactAction = _playerMap.FindAction("Interact", throwIfNotFound: false);
             _pauseAction = _playerMap.FindAction("Pause", throwIfNotFound: false);
             _toggleInventoryAction = _playerMap.FindAction("ToggleInventory", throwIfNotFound: false);
+            _holdBreathAction = _playerMap.FindAction("HoldBreath", throwIfNotFound: false);
             _inspectRotateAction = _playerMap.FindAction("InspectRotate", throwIfNotFound: false);
             _inspectZoomAction = _playerMap.FindAction("InspectZoom", throwIfNotFound: false);
             _pointerPositionAction = _playerMap.FindAction("PointerPosition", throwIfNotFound: false);

@@ -10,6 +10,7 @@ namespace HorrorGame.Core
         InspectingItem = 2,
         SolvingPuzzle = 3,
         Paused = 4,
-        ViewingInventory = 5
+        ViewingInventory = 5,
+        Hiding = 6
     }
 }

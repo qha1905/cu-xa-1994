@@ -16,6 +16,7 @@ namespace HorrorGame.Tests.Fakes
         public bool InteractPressedThisFrame { get; set; }
         public bool PauseOrBackPressedThisFrame { get; set; }
         public bool InventoryTogglePressedThisFrame { get; set; }
+        public bool HoldBreathHeld { get; set; }
         public bool InspectRotateHeld { get; set; }
         public float InspectZoomDelta { get; set; }
         public float PointerX { get; set; }

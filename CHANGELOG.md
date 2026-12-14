@@ -303,3 +303,11 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Điện thoại bàn 1994 (`RotaryPhoneLogic` + `RotaryPhoneInteractable`)**: Máy trạng thái `Idle → Ringing → PlayingCall → Idle`, nhạc chuông 3D loop, nhấc máy `[E]` phát thoại + phụ đề tuần tự, lưu danh sách cuộc gọi đã nghe qua `ISaveable`.
 - **Kiểm thử**: `100/100` bài test `.NET` xanh (`SubtitleLogicTests`, `RotaryPhoneLogicTests`), `0 Warning(s)`, `0 Error(s)`.
 
+### `feat(v3-02)` — Cơ chế Lẩn trốn (`Hiding`), Nín thở (`BreathModel`) & Nhìn trộm (`Peephole`)
+- **State Machine & Input**: Bổ sung `PlayerMode.Hiding` vào `PlayerMode` / `PlayerModeStateMachine`; thêm action `HoldBreath` (`<Keyboard>/space`) qua `IPlayerInput`, `HorrorGameInputActions.inputactions`, `UnityInputSystemAdapter` và `FakePlayerInput`.
+- **Nín thở (`BreathModel` + `HUDController`)**: Giữ `Space` khi đang trốn để nín thở (tối đa ~5s); cạn `0%` kích hoạt `IsGasping` gây tiếng động cho tới khi hồi quá `35%`; hiển thị thanh hơi thở mảnh màu trắng-xanh trên `HUDController`.
+- **Chỗ trốn (`HidingSpotLogic` + `HidingSpotInteractable`)**: Chui vào Tủ gỗ / góc Chòi kho, giới hạn góc nhìn hé (`±25°` ngang, `±15°` dọc), vẫn cho phép bật/tắt đèn pin `F`, tự đẩy ra khi `LoadGame()` để chống kẹt collider.
+- **Nhìn trộm (`PeepholeLogic` + `PeepholeInteractable`)**: Nhìn qua lỗ khóa / khe cửa sắt xếp, kích hoạt `onPeekFirstTime` 1 lần và lưu trạng thái qua `ISaveable`.
+- **Kiểm thử**: `105/105` bài test `.NET` xanh (`BreathModelTests`, `HidingAndPeepholeTests`), `0 Warning(s)`, `0 Error(s)`.
+
+

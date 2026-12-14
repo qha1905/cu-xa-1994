@@ -131,4 +131,30 @@ namespace HorrorGame.Core
             CallIndex = callIndex;
         }
     }
+
+    public readonly struct PlayerHidingChangedEvent
+    {
+        public readonly bool IsHiding;
+        public readonly string HidingSpotId;
+
+        public PlayerHidingChangedEvent(bool isHiding, string hidingSpotId)
+        {
+            IsHiding = isHiding;
+            HidingSpotId = hidingSpotId ?? string.Empty;
+        }
+    }
+
+    public readonly struct PlayerBreathChangedEvent
+    {
+        public readonly float NormalizedBreath;
+        public readonly bool IsHoldingBreath;
+        public readonly bool IsGasping;
+
+        public PlayerBreathChangedEvent(float normalizedBreath, bool isHoldingBreath, bool isGasping)
+        {
+            NormalizedBreath = normalizedBreath;
+            IsHoldingBreath = isHoldingBreath;
+            IsGasping = isGasping;
+        }
+    }
 }

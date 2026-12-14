@@ -42,7 +42,7 @@ namespace HorrorGame.Player
 
         public bool TryToggle(PlayerMode currentMode)
         {
-            if (currentMode != PlayerMode.Exploring)
+            if (currentMode != PlayerMode.Exploring && currentMode != PlayerMode.Hiding)
             {
                 return false;
             }
@@ -71,9 +71,9 @@ namespace HorrorGame.Player
                 return;
             }
 
-            if (currentMode != PlayerMode.Exploring)
+            if (currentMode != PlayerMode.Exploring && currentMode != PlayerMode.Hiding)
             {
-                // Freeze battery drain outside Exploring.
+                // Freeze battery drain outside Exploring/Hiding.
                 return;
             }
 

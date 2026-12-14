@@ -12,8 +12,8 @@ namespace HorrorGame.Core
 
         public PlayerMode CurrentMode { get; private set; } = PlayerMode.Exploring;
         public bool CanExplore => CurrentMode == PlayerMode.Exploring;
-        public bool ShouldLockCursor => CurrentMode == PlayerMode.Exploring;
-        public bool ShouldHideCursor => CurrentMode == PlayerMode.Exploring;
+        public bool ShouldLockCursor => CurrentMode == PlayerMode.Exploring || CurrentMode == PlayerMode.Hiding;
+        public bool ShouldHideCursor => CurrentMode == PlayerMode.Exploring || CurrentMode == PlayerMode.Hiding;
         public float TargetTimeScale => CurrentMode == PlayerMode.Paused ? 0f : 1f;
 
         public PlayerModeStateMachine(EventBus eventBus)
@@ -64,14 +64,15 @@ namespace HorrorGame.Core
 
         public bool TogglePause()
         {
-            if (CurrentMode == PlayerMode.Exploring)
+            if (CurrentMode == PlayerMode.Exploring || CurrentMode == PlayerMode.Hiding)
             {
+                _returnMode = CurrentMode;
                 return TrySetMode(PlayerMode.Paused);
             }
 
             if (CurrentMode == PlayerMode.Paused)
             {
-                return TrySetMode(PlayerMode.Exploring);
+                return TrySetMode(_returnMode == PlayerMode.Hiding ? PlayerMode.Hiding : PlayerMode.Exploring);
             }
 
             return false;
@@ -97,8 +98,12 @@ namespace HorrorGame.Core
             {
                 case PlayerMode.Exploring:
                     return true;
+                case PlayerMode.Hiding:
+                    return to == PlayerMode.Exploring
+                        || to == PlayerMode.Paused;
                 case PlayerMode.Paused:
                     return to == PlayerMode.Exploring
+                        || to == PlayerMode.Hiding
                         || to == PlayerMode.ReadingNote
                         || to == PlayerMode.InspectingItem;
                 case PlayerMode.ViewingInventory:

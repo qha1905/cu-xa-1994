@@ -58,14 +58,17 @@ namespace HorrorGame.Player
         private CharacterController _characterController;
         private IPlayerInput _input;
         private PlayerLocomotionLogic _locomotion;
+        private BreathModel _breathModel;
         private PlayerPoseSaveable _poseSaveable;
         private float _verticalVelocity;
 
         public PlayerLocomotionLogic Locomotion => _locomotion;
+        public BreathModel Breath => _breathModel;
         public FlashlightController FlashlightController => flashlightController;
         public InventoryManager InventoryManager => inventoryManager;
         public InspectionSystem InspectionSystem => inspectionSystem;
         public Camera PlayerCamera => playerCamera;
+        public Transform CameraPivot => cameraPivot;
         public IPlayerInput Input => _input;
 
         public bool IsSprinting { get; private set; }
@@ -73,6 +76,37 @@ namespace HorrorGame.Player
         public bool IsGrounded => _characterController != null && _characterController.isGrounded;
         public float ActualPlanarSpeed { get; private set; }
         public float TargetMoveSpeed { get; private set; }
+
+        public void SetCharacterControllerEnabled(bool enabled)
+        {
+            if (_characterController != null)
+            {
+                _characterController.enabled = enabled;
+            }
+        }
+
+        public void TeleportTo(Vector3 worldPosition, float yaw)
+        {
+            bool wasEnabled = _characterController != null && _characterController.enabled;
+            if (wasEnabled)
+            {
+                _characterController.enabled = false;
+            }
+
+            transform.position = worldPosition;
+            transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            _verticalVelocity = 0f;
+
+            if (_locomotion != null)
+            {
+                _locomotion.ApplySavedPose(worldPosition.x, worldPosition.y, worldPosition.z, yaw, 0f);
+            }
+
+            if (wasEnabled)
+            {
+                _characterController.enabled = true;
+            }
+        }
 
         private void Awake()
         {
@@ -123,6 +157,7 @@ namespace HorrorGame.Player
 
             EventBus eventBus = GameManager.Instance != null ? GameManager.Instance.Events : null;
             _locomotion = new PlayerLocomotionLogic(config, eventBus);
+            _breathModel = new BreathModel(eventBus);
             _locomotion.SetOrientation(transform.eulerAngles.y, 0f);
             TargetMoveSpeed = walkSpeed;
 
@@ -157,6 +192,8 @@ namespace HorrorGame.Player
             PlayerMode currentMode = GameManager.Instance != null
                 ? GameManager.Instance.CurrentMode
                 : PlayerMode.Exploring;
+
+            _breathModel?.Tick(Time.deltaTime, currentMode == PlayerMode.Hiding, _input.HoldBreathHeld);
 
             bool isCeilingBlocked = _locomotion.NeedsCeilingCheck && CheckCeilingBlocked();
             LocomotionStepResult step = _locomotion.Tick(_input, Time.deltaTime, currentMode, isCeilingBlocked);

@@ -49,6 +49,14 @@ namespace HorrorGame.UI
         private Vector3 _crosshairBaseScale = Vector3.one;
         private int _lastDisplayedBatteryPercent = -1;
 
+        private GameObject _breathBarRoot;
+        private Image _breathFillImage;
+        private EventBus _breathEvents;
+        private bool _isHidingMode;
+        private float _normalizedBreath = 1f;
+        private bool _isHoldingBreath;
+        private bool _isGasping;
+
         public HUDStateLogic Logic => _logic;
 
         private void Awake()
@@ -60,19 +68,98 @@ namespace HorrorGame.UI
 
             ConfigureNonBlockingCanvasGroup(toastCanvasGroup);
             ConfigureNonBlockingCanvasGroup(staminaCanvasGroup);
+            BuildBreathBar();
             EnsureLogicInitialized();
         }
 
         private void Start()
         {
             EnsureLogicInitialized();
+            if (GameManager.Instance != null && GameManager.Instance.Events != null)
+            {
+                _breathEvents = GameManager.Instance.Events;
+                _breathEvents.Subscribe<PlayerBreathChangedEvent>(OnBreathChanged);
+                _breathEvents.Subscribe<PlayerHidingChangedEvent>(OnHidingChanged);
+            }
+
             ApplyToViews();
         }
 
         private void OnDestroy()
         {
+            if (_breathEvents != null)
+            {
+                _breathEvents.Unsubscribe<PlayerBreathChangedEvent>(OnBreathChanged);
+                _breathEvents.Unsubscribe<PlayerHidingChangedEvent>(OnHidingChanged);
+                _breathEvents = null;
+            }
+
             _logic?.Dispose();
             _logic = null;
+        }
+
+        private void OnBreathChanged(PlayerBreathChangedEvent evt)
+        {
+            _normalizedBreath = evt.NormalizedBreath;
+            _isHoldingBreath = evt.IsHoldingBreath;
+            _isGasping = evt.IsGasping;
+            ApplyBreathBar();
+        }
+
+        private void OnHidingChanged(PlayerHidingChangedEvent evt)
+        {
+            _isHidingMode = evt.IsHiding;
+            ApplyBreathBar();
+        }
+
+        private void BuildBreathBar()
+        {
+            _breathBarRoot = new GameObject("BreathBar_HUD");
+            _breathBarRoot.transform.SetParent(transform, false);
+
+            RectTransform rt = _breathBarRoot.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.16f);
+            rt.anchorMax = new Vector2(0.5f, 0.16f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(240f, 8f);
+
+            Image bg = _breathBarRoot.AddComponent<Image>();
+            bg.color = new Color(0.05f, 0.06f, 0.08f, 0.65f);
+            bg.raycastTarget = false;
+
+            GameObject fillGo = new GameObject("Fill");
+            fillGo.transform.SetParent(_breathBarRoot.transform, false);
+            RectTransform fillRt = fillGo.AddComponent<RectTransform>();
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = Vector2.one;
+            fillRt.offsetMin = new Vector2(1f, 1f);
+            fillRt.offsetMax = new Vector2(-1f, -1f);
+
+            _breathFillImage = fillGo.AddComponent<Image>();
+            _breathFillImage.type = Image.Type.Filled;
+            _breathFillImage.fillMethod = Image.FillMethod.Horizontal;
+            _breathFillImage.color = new Color(0.76f, 0.90f, 1f, 0.95f);
+            _breathFillImage.raycastTarget = false;
+
+            _breathBarRoot.SetActive(false);
+        }
+
+        private void ApplyBreathBar()
+        {
+            if (_breathBarRoot == null)
+            {
+                return;
+            }
+
+            bool show = _isHidingMode && (_isHoldingBreath || _isGasping || _normalizedBreath < 0.99f);
+            _breathBarRoot.SetActive(show);
+            if (show && _breathFillImage != null)
+            {
+                _breathFillImage.fillAmount = Mathf.Clamp01(_normalizedBreath);
+                _breathFillImage.color = _isGasping
+                    ? new Color(0.92f, 0.30f, 0.28f, 0.95f)
+                    : new Color(0.76f, 0.90f, 1f, 0.95f);
+            }
         }
 
         private void Update()

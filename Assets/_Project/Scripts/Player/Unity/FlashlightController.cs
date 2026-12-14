@@ -98,7 +98,8 @@ namespace HorrorGame.Player
                 : PlayerMode.Exploring;
 
             IPlayerInput input = playerController != null ? playerController.Input : null;
-            if (input != null && input.FlashlightPressedThisFrame && currentMode == PlayerMode.Exploring)
+            if (input != null && input.FlashlightPressedThisFrame
+                && (currentMode == PlayerMode.Exploring || currentMode == PlayerMode.Hiding))
             {
                 if (Model.TryToggle(currentMode))
                 {
