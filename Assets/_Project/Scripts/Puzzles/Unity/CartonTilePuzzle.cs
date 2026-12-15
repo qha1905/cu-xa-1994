@@ -163,6 +163,18 @@ namespace HorrorGame.Puzzles
             }
         }
 
+        public override string GetInteractionPrompt()
+        {
+            if (IsSolved)
+            {
+                return string.Empty;
+            }
+
+            return _activePlayer != null
+                ? "[Chuột trái / Space / 1-9] Xoay 90°  ·  [WASD] Chọn ô  ·  [ESC] Thoát"
+                : "[E] Kiểm tra bảng bìa carton";
+        }
+
         public override void Interact(FirstPersonController player)
         {
             if (IsSolved || player == null || !TryBeginPuzzle())
