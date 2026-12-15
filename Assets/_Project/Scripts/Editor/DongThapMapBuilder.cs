@@ -507,13 +507,13 @@ namespace HorrorGame.EditorTools
             GameObject peepGo = new GameObject("Peephole_Z2_Room301");
             peepGo.layer = _layerInteractable;
             peepGo.transform.SetParent(gpRoot, false);
-            peepGo.transform.position = new Vector3(3.75f, 1.48f, 14.86f);
+            peepGo.transform.position = new Vector3(3.75f, 1.48f, 14.82f);
             BoxCollider peepBc = peepGo.AddComponent<BoxCollider>();
-            peepBc.size = new Vector3(0.28f, 0.28f, 0.16f);
+            peepBc.size = new Vector3(0.42f, 0.42f, 0.28f);
             MakeVisualPart("BrassRing", peepGo.transform, PrimitiveType.Cylinder, Vector3.zero, new Vector3(90f, 0f, 0f), new Vector3(0.08f, 0.02f, 0.08f), pal.Brass);
             GameObject peepView = new GameObject("PeekView");
             peepView.transform.SetParent(peepGo.transform, false);
-            peepView.transform.position = new Vector3(4.6f, 1.50f, 15.22f);
+            peepView.transform.position = new Vector3(4.6f, 0.0f, 15.35f);
             peepView.transform.rotation = Quaternion.identity;
             PeepholeInteractable peep = peepGo.AddComponent<PeepholeInteractable>();
             SetSerializedString(peep, "saveUniqueId", "dt_peep_z2_301");
@@ -545,9 +545,9 @@ namespace HorrorGame.EditorTools
 
             MakeVisualPart("Case", clockGo.transform, PrimitiveType.Cube, new Vector3(0f, 1.05f, 0f), Vector3.zero, new Vector3(0.62f, 2.1f, 0.42f), pal.WoodDark);
             MakeVisualPart("Dial", clockGo.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.62f, 0.21f), new Vector3(90f, 0f, 0f), new Vector3(0.42f, 0.02f, 0.42f), pal.FabricWhiteSheer);
-            // Dial numbers 12, 3, 6, 9
+            // Dial numbers 12, 3 (right from viewer = -X), 6, 9 (left from viewer = +X)
             string[] clockLabels = { "12", "3", "6", "9" };
-            Vector3[] clockOffsets = { new Vector3(0f, 1.77f, 0.232f), new Vector3(0.15f, 1.62f, 0.232f), new Vector3(0f, 1.47f, 0.232f), new Vector3(-0.15f, 1.62f, 0.232f) };
+            Vector3[] clockOffsets = { new Vector3(0f, 1.77f, 0.232f), new Vector3(-0.15f, 1.62f, 0.232f), new Vector3(0f, 1.47f, 0.232f), new Vector3(0.15f, 1.62f, 0.232f) };
             for (int c = 0; c < 4; c++)
             {
                 GameObject numGo = new GameObject("ClockNum_" + clockLabels[c]);
@@ -3391,6 +3391,21 @@ namespace HorrorGame.EditorTools
             if (p != null) { p.colorValue = val; so.ApplyModifiedPropertiesWithoutUndo(); }
         }
 
+        private static void MakeLocalSign(string name, Transform parent, Vector3 localPos, Vector3 localEuler, string text, Color color, float fontSize = 0.65f)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localEulerAngles = localEuler;
+            TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+            tmp.text = text;
+            tmp.fontSize = fontSize;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = color;
+            tmp.rectTransform.sizeDelta = new Vector2(1.4f, 0.8f);
+        }
+
         private static void BuildNoticeBoardZ2(Transform parent, Vector3 pos, Palette pal)
         {
             GameObject board = MakePropRoot("NoticeBoard_Z2_Hallway", parent, pos);
@@ -3398,16 +3413,16 @@ namespace HorrorGame.EditorTools
             Material boardGreenMat = new Material(pal.WallTealMold.shader) { color = new Color(0.09f, 0.16f, 0.12f, 1f) };
             MakeVisualPart("BoardSurface", board.transform, PrimitiveType.Cube, new Vector3(0f, 0f, -0.022f), Vector3.zero, new Vector3(1.08f, 0.76f, 0.01f), boardGreenMat);
 
-            MakeWallSign("BoardHeader", board.transform, new Vector3(-0.22f, 0.31f, -0.03f), Vector3.zero, "BẢNG TIN CƯ XÁ", new Color(0.88f, 0.84f, 0.74f));
+            MakeLocalSign("BoardHeader", board.transform, new Vector3(0f, 0.30f, -0.032f), Vector3.zero, "BẢNG TIN CƯ XÁ", new Color(0.88f, 0.84f, 0.74f), 0.72f);
 
             // Tờ giấy vàng ghi ký hiệu 301 nổi bật (kiểu tờ A1 trong Tai Ương)
             Material yellowPaperMat = new Material(pal.WallPlasterOld.shader) { color = new Color(0.85f, 0.56f, 0.22f, 1f) };
-            MakeVisualPart("Paper_301_Tag", board.transform, PrimitiveType.Cube, new Vector3(-0.22f, 0.02f, -0.03f), new Vector3(0f, 0f, 2f), new Vector3(0.32f, 0.40f, 0.008f), yellowPaperMat);
-            MakeWallSign("Text_301_Tag", board.transform, new Vector3(-0.22f, 0.03f, -0.038f), new Vector3(0f, 0f, 2f), "← 301", new Color(0.28f, 0.05f, 0.03f));
+            MakeVisualPart("Paper_301_Tag", board.transform, PrimitiveType.Cube, new Vector3(-0.22f, -0.02f, -0.03f), new Vector3(0f, 0f, 2f), new Vector3(0.32f, 0.40f, 0.008f), yellowPaperMat);
+            MakeLocalSign("Text_301_Tag", board.transform, new Vector3(-0.22f, -0.01f, -0.038f), new Vector3(0f, 0f, 2f), "← 301", new Color(0.28f, 0.05f, 0.03f), 0.95f);
 
             // Tờ rao thuê căn hộ cũ bên cạnh
             MakeVisualPart("Paper_Ad", board.transform, PrimitiveType.Cube, new Vector3(0.24f, -0.04f, -0.03f), new Vector3(0f, 0f, -1.5f), new Vector3(0.34f, 0.42f, 0.008f), pal.WallPlasterOld);
-            MakeWallSign("Text_Ad", board.transform, new Vector3(0.24f, -0.04f, -0.038f), new Vector3(0f, 0f, -1.5f), "CẤM VÀO PHÒNG 301\nSAU NỬA ĐÊM\nLH CHỐT BẢO VỆ\nCHÚ SÁU", new Color(0.18f, 0.14f, 0.10f));
+            MakeLocalSign("Text_Ad", board.transform, new Vector3(0.24f, -0.04f, -0.038f), new Vector3(0f, 0f, -1.5f), "CẤM VÀO PHÒNG 301\nSAU NỬA ĐÊM\nLH CHỐT BẢO VỆ\nCHÚ SÁU", new Color(0.18f, 0.14f, 0.10f), 0.34f);
         }
 
         private static void BuildPerspectiveWhitePaintZ4C(Transform shedTransform, Palette pal)
@@ -3419,10 +3434,10 @@ namespace HorrorGame.EditorTools
             MakeBox("CrateLeftFront",crates.transform, new Vector3(-1.05f, 0.40f, 0.72f), new Vector3(0.44f, 0.70f, 0.46f), pal.WoodDark, true);
 
             Color whitePaint = new Color(0.92f, 0.92f, 0.89f, 0.90f);
-            MakeWallSign("PaintFrag_7", crates.transform, new Vector3(-1.08f, 0.80f, 0.06f), new Vector3(0f, -90f, 0f), "7", whitePaint);
-            MakeWallSign("PaintFrag_4", crates.transform, new Vector3(-0.98f, 1.25f, 0.30f), new Vector3(0f, -90f, 0f), "4", whitePaint);
-            MakeWallSign("PaintFrag_2", crates.transform, new Vector3(-0.82f, 0.56f, 0.72f), new Vector3(0f, -90f, 0f), "2", whitePaint);
-            MakeWallSign("PaintFrag_9", crates.transform, new Vector3(-1.08f, 0.34f, 0.08f), new Vector3(0f, -90f, 0f), "9", whitePaint);
+            MakeLocalSign("PaintFrag_7", crates.transform, new Vector3(-1.08f, 0.80f, 0.06f), new Vector3(0f, -90f, 0f), "7", whitePaint, 2.2f);
+            MakeLocalSign("PaintFrag_4", crates.transform, new Vector3(-0.98f, 1.25f, 0.30f), new Vector3(0f, -90f, 0f), "4", whitePaint, 2.2f);
+            MakeLocalSign("PaintFrag_2", crates.transform, new Vector3(-0.82f, 0.56f, 0.72f), new Vector3(0f, -90f, 0f), "2", whitePaint, 2.2f);
+            MakeLocalSign("PaintFrag_9", crates.transform, new Vector3(-1.08f, 0.34f, 0.08f), new Vector3(0f, -90f, 0f), "9", whitePaint, 2.2f);
         }
 
         private static void BuildCartonTilePuzzleZ4C(string name, Transform gpRoot, Vector3 pos, Palette pal, AudioClip sfxClick)
@@ -3496,10 +3511,10 @@ namespace HorrorGame.EditorTools
             MakeVisualPart("FrameBot", selGo.transform, PrimitiveType.Cube, new Vector3(0f, -0.125f, 0f), Vector3.zero, new Vector3(0.26f, 0.014f, 0.01f), selMat);
             selGo.SetActive(false);
 
-            // Camera focus point (cách bảng 0.95m về phía trong kho, nhìn thẳng về bảng)
+            // Camera focus point (đặt chân trên sàn kho Y = pos.y - 1.56f, cách bảng 1.05m để mắt nhìn thẳng chính giữa bảng)
             GameObject camFocus = new GameObject("CameraFocusPoint");
             camFocus.transform.SetParent(root.transform, false);
-            camFocus.transform.localPosition = new Vector3(0f, 0f, -0.95f);
+            camFocus.transform.localPosition = new Vector3(0f, -1.56f, -1.05f);
             camFocus.transform.localRotation = Quaternion.identity;
 
             CartonTilePuzzle puzzle = root.AddComponent<CartonTilePuzzle>();

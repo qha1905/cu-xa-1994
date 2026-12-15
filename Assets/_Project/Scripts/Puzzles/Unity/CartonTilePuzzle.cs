@@ -28,11 +28,14 @@ namespace HorrorGame.Puzzles
         private Quaternion _savedPivotRot;
         private float _navCooldown;
         private float _exitTimer = -1f;
+        private int _enteredFrame = -1;
+        private Collider _outerCollider;
 
         public CartonTilePuzzleLogic Logic => _logic;
 
         protected override void InitializePuzzle()
         {
+            _outerCollider = GetComponent<Collider>();
             EventBus events = GameManager.Instance != null ? GameManager.Instance.Events : null;
             _logic = new CartonTilePuzzleLogic(UniqueId, initialRotations, null, events, OnSolvedInternal);
             ApplyTileVisuals();
@@ -41,7 +44,7 @@ namespace HorrorGame.Puzzles
 
         private void Update()
         {
-            if (_logic == null || _activePlayer == null)
+            if (_logic == null || _activePlayer == null || Time.frameCount == _enteredFrame)
             {
                 return;
             }
@@ -182,7 +185,9 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
+            _enteredFrame = Time.frameCount;
             _activePlayer = player;
+            if (_outerCollider != null) _outerCollider.enabled = false;
             _savedPlayerPos = player.transform.position;
             _savedPlayerRot = player.transform.rotation;
             if (player.CameraPivot != null)
@@ -211,6 +216,7 @@ namespace HorrorGame.Puzzles
 
         private void ExitPuzzleView()
         {
+            if (_outerCollider != null && !IsSolved) _outerCollider.enabled = true;
             if (_activePlayer != null)
             {
                 _activePlayer.TeleportTo(_savedPlayerPos, _savedPlayerRot.eulerAngles.y);

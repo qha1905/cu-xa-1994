@@ -139,6 +139,16 @@ namespace HorrorGame.Horror
         public void ActivatePatrol()
         {
             _logic?.ActivatePatrol();
+            if (visualRoot != null)
+            {
+                visualRoot.SetActive(true);
+            }
+
+            _events?.Publish(new SubtitleRequestedEvent(
+                "Hải",
+                "Tiếng gậy gỗ gõ cộc cộc ngoài hành lang... Ông Bảy đang đi tuần! Tắt đèn pin [F] hoặc chui vào tủ trốn khi hắn lại gần!",
+                5.5f,
+                true));
         }
 
         public void TriggerFinalChase()

@@ -366,3 +366,11 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Màn hình Prologue (`IntroPrologueLogic.cs`, `IntroPrologueView.cs`)**: Khi bắt đầu New Game, hiển thị 4 phân đoạn dẫn nhập ngắn gọn giới thiệu bối cảnh **Cư Xá Bến Sen (Đồng Tháp 1994 → 1999)**, nhân vật **Hải (26 tuổi)**, biến cố **Bé Út mất tích lúc 02:15**, và **Lá thư nặc danh từ Phòng 301**. Hỗ trợ `[Space / Chuột trái]` tiếp tục, `[ESC]` bỏ qua và lưu trạng thái qua `ISaveable` (`dt_intro_prologue`) để không lặp lại khi Load Save.
 - **Lá Thư Nặc Danh (`Note_Z1_IntroLetter` trong `DongThapMapBuilder.cs`)**: Đặt ngay trên bàn học Phòng 302 cạnh `Note_Z1_Diary1994` cùng lời nhắc mở đầu của Hải để người chơi nắm ngay mục tiêu khám phá.
 - **Kiểm thử**: `123/123` bài test `.NET` đạt (`IntroPrologueLogicTests`), `0 Warning(s)`, `0 Error(s)`, đã đồng bộ toàn bộ `.cs` sang `D:\CuXa1994\CuXa1994-Unity`.
+
+### `fix(puzzles,interaction,map)` — Sửa lỗi thoát cùng frame ở Đồng hồ/Lỗ nhìn trộm/Bìa carton & Lỗi chữ bay Phòng Hải
+- **Xóa chữ bay giữa sàn Phòng Hải (`DongThapMapBuilder.cs`)**: Thêm `MakeLocalSign` đặt theo `localPosition` thay cho `MakeWallSign` (dùng world position) cho `NoticeBoard_Z2_Hallway` và `PerspectiveHint_Z4C_Crates`.
+- **Sửa Đồng hồ quả lắc (`ClockPuzzle.cs`, `DongThapMapBuilder.cs`)**: Thêm `_enteredFrame` tránh tự thoát ngay frame bấm `[E]`, chỉ thoát bằng `[ESC]`, và đảo lại đúng chiều số `3` (phải) / `9` (trái) trên mặt đồng hồ.
+- **Sửa Lỗ nhìn trộm Phòng 301 (`PeepholeInteractable.cs`, `DongThapMapBuilder.cs`)**: Thêm `_enteredFrame`, mở rộng collider ra mặt tường `Z = 14.82f` và hạ `PeekView` xuống sàn `Y = 0f` để nhìn ngang tầm mắt vào Phòng 301.
+- **Sửa Bảng bìa carton 3x3 (`CartonTilePuzzle.cs`, `DongThapMapBuilder.cs`)**: Thêm `_enteredFrame`, tạm tắt collider ngoài khi đang xếp để click chuột trúng thẳng 9 mảnh bìa, và hạ `CameraFocusPoint` xuống sàn kho `Y = -1.56f` (hết lỗi camera bay lên mái tôn).
+- **Oán Linh Tuần Tra (`StalkerEntityController.cs`)**: Bật `visualRoot` và phát phụ đề cảnh báo ngay khi Ông Bảy thức tỉnh (sau khi cắt dây chỉ đỏ Zone 3B).
+- **Kiểm thử**: `123/123` bài test `.NET` đạt, Unity 6 URP biên dịch & tái tạo `DongThap1994_Full.unity` với `0 Error`.

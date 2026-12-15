@@ -21,6 +21,7 @@ namespace HorrorGame.Interaction
         private Vector3 _savedPlayerPos;
         private Quaternion _savedPlayerRot;
         private Quaternion _savedPivotRot;
+        private int _enteredFrame = -1;
 
         private void Awake()
         {
@@ -41,7 +42,7 @@ namespace HorrorGame.Interaction
 
         private void Update()
         {
-            if (_logic == null || !_logic.IsPeeking || _activePlayer == null)
+            if (_logic == null || !_logic.IsPeeking || _activePlayer == null || Time.frameCount == _enteredFrame)
             {
                 return;
             }
@@ -72,6 +73,7 @@ namespace HorrorGame.Interaction
 
             if (_logic.TryEnterPeek(out bool isFirstTime))
             {
+                _enteredFrame = Time.frameCount;
                 _activePlayer = player;
                 _savedPlayerPos = player.transform.position;
                 _savedPlayerRot = player.transform.rotation;

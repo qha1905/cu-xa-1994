@@ -31,6 +31,7 @@ namespace HorrorGame.Puzzles
         private Quaternion _savedPivotRot;
         private bool _editingHour = true;
         private float _inputCooldown;
+        private int _enteredFrame = -1;
 
         public ClockPuzzleLogic Logic => _logic;
 
@@ -43,7 +44,7 @@ namespace HorrorGame.Puzzles
 
         private void Update()
         {
-            if (_logic == null || IsSolved || _activePlayer == null)
+            if (_logic == null || IsSolved || _activePlayer == null || Time.frameCount == _enteredFrame)
             {
                 return;
             }
@@ -59,7 +60,7 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
-            if (input.PauseOrBackPressedThisFrame || input.InteractPressedThisFrame)
+            if (input.PauseOrBackPressedThisFrame)
             {
                 ExitClockView();
                 return;
@@ -121,6 +122,7 @@ namespace HorrorGame.Puzzles
                 return;
             }
 
+            _enteredFrame = Time.frameCount;
             _activePlayer = player;
             _savedPlayerPos = player.transform.position;
             _savedPlayerRot = player.transform.rotation;
