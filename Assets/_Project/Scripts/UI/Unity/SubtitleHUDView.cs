@@ -101,27 +101,29 @@ namespace HorrorGame.UI
             rt.anchorMin = new Vector2(0.5f, 0f);
             rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, 36f);
-            rt.sizeDelta = new Vector2(820f, 76f);
-
-            Image bg = _panelRoot.AddComponent<Image>();
-            bg.color = new Color(0.03f, 0.03f, 0.04f, 0.68f);
-            bg.raycastTarget = false;
+            rt.anchoredPosition = new Vector2(0f, 44f);
+            rt.sizeDelta = new Vector2(960f, 96f);
 
             GameObject txtGo = new GameObject("SubtitleText");
             txtGo.transform.SetParent(_panelRoot.transform, false);
             RectTransform txtRt = txtGo.AddComponent<RectTransform>();
             txtRt.anchorMin = Vector2.zero;
             txtRt.anchorMax = Vector2.one;
-            txtRt.offsetMin = new Vector2(18f, 8f);
-            txtRt.offsetMax = new Vector2(-18f, -8f);
+            txtRt.offsetMin = new Vector2(12f, 4f);
+            txtRt.offsetMax = new Vector2(-12f, -4f);
 
             _subtitleText = txtGo.AddComponent<TextMeshProUGUI>();
-            _subtitleText.fontSize = 20f;
-            _subtitleText.color = new Color(0.96f, 0.94f, 0.89f, 1f);
+            _subtitleText.fontSize = 23f;
+            _subtitleText.color = new Color(0.98f, 0.98f, 0.97f, 1f);
             _subtitleText.alignment = TextAlignmentOptions.Center;
             _subtitleText.textWrappingMode = TextWrappingModes.Normal;
+            _subtitleText.outlineWidth = 0.22f;
+            _subtitleText.outlineColor = new Color(0f, 0f, 0f, 0.95f);
             _subtitleText.raycastTarget = false;
+
+            Shadow shadow = txtGo.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            shadow.effectDistance = new Vector2(1.5f, -1.5f);
         }
     }
 }

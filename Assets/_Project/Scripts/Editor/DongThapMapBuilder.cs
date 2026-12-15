@@ -436,6 +436,7 @@ namespace HorrorGame.EditorTools
 
             // Hand-painted wall sign "BÃI GIỮ XE ->"
             MakeWallSign("Sign_BaiGiuXe", parent, new Vector3(9.5f, 1.95f, 14.88f), Vector3.zero, "BÃI GIỮ XE\nđi lối này →", new Color(0.55f, 0.12f, 0.08f));
+            BuildNoticeBoardZ2(parent, new Vector3(6.3f, 1.65f, 14.87f), pal);
 
             // Decorative Sliding Iron Gate (Apt 302) + Interactive Gate to Zone 6 Parking (Room 301 doorway left completely clear!)
             BuildDecorativeIronGate("Gate_Z2_Apt302", parent, new Vector3(7.8f, 0f, 14.85f), 1.4f, 2.3f, pal.IronGateRusty);
@@ -1030,6 +1031,12 @@ namespace HorrorGame.EditorTools
 
             BuildPadlock("Padlock_Z4C_ShedChest", gpRoot, pos + new Vector3(-0.7f, 1.15f, -0.70f), "7429", pal, sfxClick, null,
                 rotY: 180f, saveId: "dt_padlock_z4c_shed", activateOnSolved: longHookPickup);
+
+            // Tai Uong style Environmental Perspective Hint (white fragmented paint "7429" across stacked crates)
+            BuildPerspectiveWhitePaintZ4C(shed.transform, pal);
+
+            // Tai Uong style 3x3 Carton Tile Rotation Puzzle behind iron bars on Back Wall (reveals "02:15")
+            BuildCartonTilePuzzleZ4C("Puzzle_Z4C_CartonTiles", gpRoot, pos + new Vector3(0.45f, 1.66f, -1.35f), pal, sfxClick);
         }
 
         // =========================================================================
@@ -3375,6 +3382,240 @@ namespace HorrorGame.EditorTools
             SerializedObject so = new SerializedObject(target);
             SerializedProperty p = so.FindProperty(propName);
             if (p != null) { p.colorValue = val; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        private static void BuildNoticeBoardZ2(Transform parent, Vector3 pos, Palette pal)
+        {
+            GameObject board = MakePropRoot("NoticeBoard_Z2_Hallway", parent, pos);
+            MakeVisualPart("BoardFrame", board.transform, PrimitiveType.Cube, Vector3.zero, Vector3.zero, new Vector3(1.18f, 0.86f, 0.04f), pal.WoodDark);
+            Material boardGreenMat = new Material(pal.WallTealMold.shader) { color = new Color(0.09f, 0.16f, 0.12f, 1f) };
+            MakeVisualPart("BoardSurface", board.transform, PrimitiveType.Cube, new Vector3(0f, 0f, -0.022f), Vector3.zero, new Vector3(1.08f, 0.76f, 0.01f), boardGreenMat);
+
+            MakeWallSign("BoardHeader", board.transform, new Vector3(-0.22f, 0.31f, -0.03f), Vector3.zero, "BẢNG TIN CƯ XÁ", new Color(0.88f, 0.84f, 0.74f));
+
+            // Tờ giấy vàng ghi ký hiệu 301 nổi bật (kiểu tờ A1 trong Tai Ương)
+            Material yellowPaperMat = new Material(pal.PaperOld.shader) { color = new Color(0.85f, 0.56f, 0.22f, 1f) };
+            MakeVisualPart("Paper_301_Tag", board.transform, PrimitiveType.Cube, new Vector3(-0.22f, 0.02f, -0.03f), new Vector3(0f, 0f, 2f), new Vector3(0.32f, 0.40f, 0.008f), yellowPaperMat);
+            MakeWallSign("Text_301_Tag", board.transform, new Vector3(-0.22f, 0.03f, -0.038f), new Vector3(0f, 0f, 2f), "← 301", new Color(0.28f, 0.05f, 0.03f));
+
+            // Tờ rao thuê căn hộ cũ bên cạnh
+            MakeVisualPart("Paper_Ad", board.transform, PrimitiveType.Cube, new Vector3(0.24f, -0.04f, -0.03f), new Vector3(0f, 0f, -1.5f), new Vector3(0.34f, 0.42f, 0.008f), pal.PaperOld);
+            MakeWallSign("Text_Ad", board.transform, new Vector3(0.24f, -0.04f, -0.038f), new Vector3(0f, 0f, -1.5f), "CẤM VÀO PHÒNG 301\nSAU NỬA ĐÊM\nLH CHỐT BẢO VỆ\nCHÚ SÁU", new Color(0.18f, 0.14f, 0.10f));
+        }
+
+        private static void BuildPerspectiveWhitePaintZ4C(Transform shedTransform, Palette pal)
+        {
+            GameObject crates = MakePropRoot("PerspectiveHint_Z4C_Crates", shedTransform, Vector3.zero);
+            // Thùng/tủ xếp lệch chiều sâu ở góc trái kho; đứng từ cửa nhìn vào ghép thành "7429"
+            MakeBox("CrateLeftBack", crates.transform, new Vector3(-1.32f, 0.52f, 0.05f), new Vector3(0.46f, 0.94f, 0.52f), pal.WoodDark, true);
+            MakeBox("CrateLeftMid",  crates.transform, new Vector3(-1.20f, 1.24f, 0.30f), new Vector3(0.42f, 0.50f, 0.48f), pal.WoodLight, true);
+            MakeBox("CrateLeftFront",crates.transform, new Vector3(-1.05f, 0.40f, 0.72f), new Vector3(0.44f, 0.70f, 0.46f), pal.WoodDark, true);
+
+            Color whitePaint = new Color(0.92f, 0.92f, 0.89f, 0.90f);
+            MakeWallSign("PaintFrag_7", crates.transform, new Vector3(-1.08f, 0.80f, 0.06f), new Vector3(0f, -90f, 0f), "7", whitePaint);
+            MakeWallSign("PaintFrag_4", crates.transform, new Vector3(-0.98f, 1.25f, 0.30f), new Vector3(0f, -90f, 0f), "4", whitePaint);
+            MakeWallSign("PaintFrag_2", crates.transform, new Vector3(-0.82f, 0.56f, 0.72f), new Vector3(0f, -90f, 0f), "2", whitePaint);
+            MakeWallSign("PaintFrag_9", crates.transform, new Vector3(-1.08f, 0.34f, 0.08f), new Vector3(0f, -90f, 0f), "9", whitePaint);
+        }
+
+        private static void BuildCartonTilePuzzleZ4C(string name, Transform gpRoot, Vector3 pos, Palette pal, AudioClip sfxClick)
+        {
+            GameObject root = new GameObject(name);
+            root.layer = _layerInteractable;
+            root.transform.SetParent(gpRoot, false);
+            root.transform.position = pos;
+            root.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // Mặt nhìn hướng +Z (vào trong nhà kho)
+
+            BoxCollider trigger = root.AddComponent<BoxCollider>();
+            trigger.size = new Vector3(0.88f, 0.88f, 0.20f);
+
+            // Khung gỗ tối phía sau
+            MakeVisualPart("BackingBoard", root.transform, PrimitiveType.Cube, new Vector3(0f, 0f, 0.03f), Vector3.zero, new Vector3(0.90f, 0.90f, 0.03f), pal.WoodDark);
+
+            // Tạo texture 3x3 nét sơn đỏ ghép số "02:15" + nét phấn trắng nhiễu
+            Texture2D fullTex = CreateCartonMasterTexture();
+            Transform[] tileTransforms = new Transform[CartonTilePuzzleLogic.TileCount];
+            const float step = 0.27f;
+
+            for (int row = 0; row < 3; row++)
+            {
+                for (int col = 0; col < 3; col++)
+                {
+                    int idx = row * 3 + col;
+                    float lx = (col - 1) * step;
+                    float ly = (1 - row) * step;
+
+                    GameObject tileGo = new GameObject("CartonTile_" + idx);
+                    tileGo.transform.SetParent(root.transform, false);
+                    tileGo.transform.localPosition = new Vector3(lx, ly, -0.005f);
+
+                    GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    quad.name = "Mesh";
+                    quad.transform.SetParent(tileGo.transform, false);
+                    quad.transform.localScale = new Vector3(0.245f, 0.245f, 0.015f);
+
+                    Texture2D subTex = SliceCartonTile(fullTex, col, row);
+                    Material tileMat = new Material(pal.WoodLight.shader);
+                    tileMat.color = Color.white;
+                    if (tileMat.HasProperty("_BaseMap")) tileMat.SetTexture("_BaseMap", subTex);
+                    if (tileMat.HasProperty("_MainTex")) tileMat.SetTexture("_MainTex", subTex);
+                    quad.GetComponent<MeshRenderer>().sharedMaterial = tileMat;
+
+                    // Đinh ghim nhỏ ở giữa mỗi mảnh bìa
+                    MakeVisualPart("Pin", tileGo.transform, PrimitiveType.Sphere, new Vector3(0f, 0f, -0.012f), Vector3.zero, new Vector3(0.022f, 0.022f, 0.015f), pal.IronDark);
+                    tileTransforms[idx] = tileGo.transform;
+                }
+            }
+
+            // Song sắt thưa phía trước không có collider (không cản raycast click chuột)
+            for (int b = 0; b < 3; b++)
+            {
+                float by = (b - 1) * 0.27f;
+                GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                bar.name = "IronBar_" + b;
+                DestroyImmediate(bar.GetComponent<Collider>());
+                bar.transform.SetParent(root.transform, false);
+                bar.transform.localPosition = new Vector3(0f, by, -0.055f);
+                bar.transform.localRotation = Quaternion.Euler(0f, 0f, b == 1 ? 87f : 90f);
+                bar.transform.localScale = new Vector3(0.024f, 0.48f, 0.024f);
+                bar.GetComponent<MeshRenderer>().sharedMaterial = pal.IronGateRusty;
+            }
+
+            // Selection Highlight
+            GameObject selGo = new GameObject("SelectionHighlight");
+            selGo.transform.SetParent(root.transform, false);
+            Material selMat = new Material(pal.LampEmissive.shader) { color = new Color(1f, 0.78f, 0.22f, 1f) };
+            MakeVisualPart("FrameTop", selGo.transform, PrimitiveType.Cube, new Vector3(0f, 0.125f, 0f), Vector3.zero, new Vector3(0.26f, 0.014f, 0.01f), selMat);
+            MakeVisualPart("FrameBot", selGo.transform, PrimitiveType.Cube, new Vector3(0f, -0.125f, 0f), Vector3.zero, new Vector3(0.26f, 0.014f, 0.01f), selMat);
+            selGo.SetActive(false);
+
+            // Camera focus point (cách bảng 0.95m về phía trong kho, nhìn thẳng về bảng)
+            GameObject camFocus = new GameObject("CameraFocusPoint");
+            camFocus.transform.SetParent(root.transform, false);
+            camFocus.transform.localPosition = new Vector3(0f, 0f, -0.95f);
+            camFocus.transform.localRotation = Quaternion.identity;
+
+            CartonTilePuzzle puzzle = root.AddComponent<CartonTilePuzzle>();
+            SetSerializedString(puzzle, "uniqueId", "dt_carton_z4c");
+            SetSerializedString(puzzle, "promptVerb", "Kiểm tra bảng bìa carton");
+            SetSerializedObject(puzzle, "cameraFocusPoint", camFocus.transform);
+            SetSerializedObject(puzzle, "selectionHighlight", selGo.transform);
+            SetSerializedObject(puzzle, "rotateSfx", sfxClick);
+            SetSerializedObject(puzzle, "solvedSfx", sfxClick);
+
+            SerializedObject pSo = new SerializedObject(puzzle);
+            SerializedProperty arr = pSo.FindProperty("tileTransforms");
+            if (arr != null)
+            {
+                arr.arraySize = CartonTilePuzzleLogic.TileCount;
+                for (int i = 0; i < CartonTilePuzzleLogic.TileCount; i++)
+                {
+                    arr.GetArrayElementAtIndex(i).objectReferenceValue = tileTransforms[i];
+                }
+                pSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static Texture2D CreateCartonMasterTexture()
+        {
+            const int size = 384;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color baseCarton = new Color(0.54f, 0.39f, 0.25f, 1f);
+            Color[] pixels = new Color[size * size];
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float rib = (y % 6 == 0) ? -0.03f : 0f;
+                    float noise = Mathf.PerlinNoise(x * 0.04f, y * 0.04f) * 0.07f;
+                    pixels[y * size + x] = new Color(
+                        Mathf.Clamp01(baseCarton.r + rib + noise),
+                        Mathf.Clamp01(baseCarton.g + rib + noise * 0.8f),
+                        Mathf.Clamp01(baseCarton.b + rib + noise * 0.6f), 1f);
+                }
+            }
+
+            tex.SetPixels(pixels);
+
+            // Phấn trắng nhiễu nhẹ giống Tai Ương
+            Color chalk = new Color(0.86f, 0.85f, 0.80f, 1f);
+            DrawThickLine(tex, 30, 80, 170, 120, 4, chalk);
+            DrawThickLine(tex, 170, 120, 220, 260, 4, chalk);
+            DrawThickLine(tex, 250, 70, 340, 150, 4, chalk);
+            DrawThickLine(tex, 60, 310, 310, 290, 4, chalk);
+
+            // Sơn đỏ đậm vẽ số "02:15" trải khắp 3x3 ô
+            Color redPaint = new Color(0.68f, 0.06f, 0.05f, 1f);
+            // '0' (trái trên - giữa trái)
+            DrawThickRectOutline(tex, 34, 210, 82, 130, 10, redPaint);
+            // '2' (giữa trên)
+            DrawThickLine(tex, 148, 336, 224, 336, 10, redPaint);
+            DrawThickLine(tex, 224, 336, 224, 275, 10, redPaint);
+            DrawThickLine(tex, 224, 275, 148, 275, 10, redPaint);
+            DrawThickLine(tex, 148, 275, 148, 212, 10, redPaint);
+            DrawThickLine(tex, 148, 212, 224, 212, 10, redPaint);
+            // ':' (dấu hai chấm ở giữa)
+            DrawThickRectOutline(tex, 250, 295, 14, 14, 7, redPaint);
+            DrawThickRectOutline(tex, 250, 235, 14, 14, 7, redPaint);
+            // '1' (phải trên)
+            DrawThickLine(tex, 312, 336, 312, 212, 10, redPaint);
+            // '5' (hàng dưới trải rộng để hàng 3 có hướng rõ ràng)
+            DrawThickLine(tex, 110, 165, 275, 165, 10, redPaint);
+            DrawThickLine(tex, 110, 165, 110, 105, 10, redPaint);
+            DrawThickLine(tex, 110, 105, 275, 105, 10, redPaint);
+            DrawThickLine(tex, 275, 105, 275, 42, 10, redPaint);
+            DrawThickLine(tex, 110, 42, 275, 42, 10, redPaint);
+
+            tex.Apply();
+            return tex;
+        }
+
+        private static Texture2D SliceCartonTile(Texture2D master, int col, int row)
+        {
+            const int tileSize = 128;
+            int sx = col * tileSize;
+            int sy = (2 - row) * tileSize; // Texture2D Y=0 ở dưới cùng
+            Texture2D sub = new Texture2D(tileSize, tileSize, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp
+            };
+            sub.SetPixels(master.GetPixels(sx, sy, tileSize, tileSize));
+            sub.Apply();
+            return sub;
+        }
+
+        private static void DrawThickRectOutline(Texture2D tex, int x, int y, int w, int h, int thickness, Color col)
+        {
+            DrawThickLine(tex, x, y, x + w, y, thickness, col);
+            DrawThickLine(tex, x + w, y, x + w, y + h, thickness, col);
+            DrawThickLine(tex, x + w, y + h, x, y + h, thickness, col);
+            DrawThickLine(tex, x, y + h, x, y, thickness, col);
+        }
+
+        private static void DrawThickLine(Texture2D tex, int x0, int y0, int x1, int y1, int thickness, Color col)
+        {
+            int steps = Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0));
+            if (steps == 0) steps = 1;
+            int half = thickness / 2;
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                int cx = Mathf.RoundToInt(Mathf.Lerp(x0, x1, t));
+                int cy = Mathf.RoundToInt(Mathf.Lerp(y0, y1, t));
+                for (int dy = -half; dy <= half; dy++)
+                {
+                    for (int dx = -half; dx <= half; dx++)
+                    {
+                        int px = cx + dx;
+                        int py = cy + dy;
+                        if (px >= 0 && px < tex.width && py >= 0 && py < tex.height)
+                        {
+                            tex.SetPixel(px, py, col);
+                        }
+                    }
+                }
+            }
         }
     }
 }

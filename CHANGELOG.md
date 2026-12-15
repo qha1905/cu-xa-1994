@@ -349,3 +349,15 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - `ClockPuzzle`: Hiện HUD phụ đề trực tiếp khi mở và khi xoay kim (`Đang chỉnh: KIM GIỜ / KIM PHÚT | Giờ: HH:MM | [A/D] Đổi kim · [W/S] Xoay · [ESC] Thoát`).
   - `RadioTunerPuzzle`: Phát `SubtitleRequestedEvent` tiếng Việt cho đoạn thoại radio `94.5 MHz` sau khi dò đúng tần số.
 - **Kiểm thử**: `118/118` bài test `.NET` đạt (`0 Warning(s)`, `0 Error(s)`), đã đồng bộ toàn bộ `.cs` sang `D:\CuXa1994\CuXa1994-Unity`.
+
+### `feat(ui,puzzles)` — Nâng cấp UI Túi/Tài liệu/Phụ đề & Bổ sung Giải đố + Hint phong cách Tai Ương
+- **Phụ đề Radio & Thoại (`SubtitleHUDView.cs`)**: Chuyển sang chữ trắng sạch có viền đen (`outlineWidth = 0.22f`) và đổ bóng mềm ở giữa-dưới màn hình, loại bỏ khung nền đen nặng nề.
+- **Hiển thị Vật Phẩm & Tài Liệu trong Túi (`QuickInventoryUI.cs`)**:
+  - Thiết kế lại cột trái bán trong suốt tối mờ với tiêu đề trắng tinh gọn (`Vật Phẩm` / `Tài Liệu` / `Hồ Sơ`).
+  - Tab **Vật Phẩm**: Mô hình 3D xoay được đi kèm dòng nhận xét trắng có viền đen nổi bật bên dưới vật phẩm.
+  - Tab **Tài Liệu**: Chọn tài liệu bên trái sẽ hiển thị ngay trang giấy cổ (hoặc hình minh họa sơ đồ) ở nửa bên phải kèm lớp chữ đọc màu trắng đè lên giữa trang; bấm **`[E]`** để bật/tắt lớp chữ đọc trên trang giấy.
+- **Giải đố & Environmental Hints phong cách Tai Ương (`CartonTilePuzzleLogic.cs`, `CartonTilePuzzle.cs`, `DongThapMapBuilder.cs`)**:
+  - **Puzzle Xoay 9 Mảnh Bìa Carton 3x3 (`Puzzle_Z4C_CartonTiles`)**: Đặt tại Nhà Kho Zone 4C sau song sắt thưa; xoay 9 tấm bìa bằng chuột trái, `1..9`, hoặc `WASD + Space/E` để ghép nét sơn đỏ thành mốc giờ **`02:15`** (gợi ý cho Đồng hồ Phòng 301), hỗ trợ `ISaveable`.
+  - **Chữ sơn trắng vỡ mảnh (`PerspectiveHint_Z4C_Crates`)**: Sơn các mảnh chữ trắng `7`, `4`, `2`, `9` lệch chiều sâu trên các thùng gỗ góc trái Nhà Kho (đứng từ cửa kho soi đèn pin sẽ ghép thành mật mã `7429` mở hòm dụng cụ).
+  - **Bảng Tin Cư Xá (`NoticeBoard_Z2_Hallway`)**: Đặt ngay tại Hành lang Zone 2 cạnh cửa Phòng 301 với tờ giấy vàng **`← 301`** và thông báo cũ của Chú Sáu.
+- **Kiểm thử**: `121/121` bài test `.NET` đạt (`CartonTilePuzzleLogicTests`), `0 Warning(s)`, `0 Error(s)`, đã đồng bộ toàn bộ `.cs` sang `D:\CuXa1994\CuXa1994-Unity`.
