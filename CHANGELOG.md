@@ -337,8 +337,15 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
 - **Thuật ngữ miền (`GLOSSARY.md`)**: Bổ sung định nghĩa chính thức cho **HidingSpot**, **StalkerEntity**, **SafeOilLamp**, **RotaryPhone**, **LanternRelease** và **CaseBoard**.
 - **Kiểm thử tổng thể**: `118/118` bài test `.NET` đạt (`0 Warning(s)`, `0 Error(s)`), Unity 6 URP biên dịch `0 Error`.
 
-
-
-
-
-
+### `fix(map,puzzles)` — Sửa lỗi bố trí vật thể, Tủ trốn có khe nhìn, Đồng hồ quả lắc & Phụ đề Radio
+- **Đặt bệ gỗ cho Đèn dầu an toàn & Điện thoại bàn (`DongThapMapBuilder.cs`)**: Thêm helper `BuildWoodenPedestal` tạo đôn/bàn gỗ đặt dưới toàn bộ 3 `SafeOilLamp` và 2 `RotaryPhone` (`Y = 0.83f` tựa trên mặt bàn `0.78f`), khắc phục hoàn toàn lỗi vật thể lơ lửng giữa không trung.
+- **Tủ trốn có khe nhìn & chống kẹt (`DongThapMapBuilder.cs`)**:
+  - Dựng lại `BuildHidingSpot` bằng tủ rỗng 5 mặt + 2 cánh cửa trước chừa khe nhìn dọc `16cm` ở chính giữa (`HideViewPoint`), loại bỏ lỗi Camera bị kẹt trong khối `Cube` đặc (backface culling làm mất hình khi chui vào).
+  - Di dời `HidingSpot_Z1A_Wardrobe` ra `(-4.35f, 0f, -1.6f)` (quay `90°`) tránh đè bàn học `Table_Z1A`, và di dời `HidingSpot_Z4C_Shed` ra `(-25.45f, 0f, 23.0f)` (quay `-90°`) tránh xô thiếc để vào trốn bình thường.
+- **Thông thoáng cửa Phòng 301 & hoàn thiện bàn/đồng hồ Phòng 301 (`DongThapMapBuilder.cs`)**:
+  - Xóa bỏ hàng rào sắt trang trí `Gate_Z2_Apt301` chắn ngay trước `Door_Z2_ToRoom301`.
+  - Bổ sung 4 chân bàn (`TableZ2B_Leg1..4`) cho `Table_Z2B_Tea` và 4 mốc số `12`, `3`, `6`, `9` bằng `TextMeshPro` lên mặt `ClockPuzzle_Z2B`.
+- **Hướng dẫn chỉnh Đồng hồ quả lắc & Phụ đề Radio (`ClockPuzzle.cs`, `RadioTunerPuzzle.cs`)**:
+  - `ClockPuzzle`: Hiện HUD phụ đề trực tiếp khi mở và khi xoay kim (`Đang chỉnh: KIM GIỜ / KIM PHÚT | Giờ: HH:MM | [A/D] Đổi kim · [W/S] Xoay · [ESC] Thoát`).
+  - `RadioTunerPuzzle`: Phát `SubtitleRequestedEvent` tiếng Việt cho đoạn thoại radio `94.5 MHz` sau khi dò đúng tần số.
+- **Kiểm thử**: `118/118` bài test `.NET` đạt (`0 Warning(s)`, `0 Error(s)`), đã đồng bộ toàn bộ `.cs` sang `D:\CuXa1994\CuXa1994-Unity`.

@@ -437,8 +437,7 @@ namespace HorrorGame.EditorTools
             // Hand-painted wall sign "BÃI GIỮ XE ->"
             MakeWallSign("Sign_BaiGiuXe", parent, new Vector3(9.5f, 1.95f, 14.88f), Vector3.zero, "BÃI GIỮ XE\nđi lối này →", new Color(0.55f, 0.12f, 0.08f));
 
-            // Decorative Sliding Iron Gates (cửa sắt xếp hành lang) + Interactive Gate to Zone 6 Parking
-            BuildDecorativeIronGate("Gate_Z2_Apt301", parent, new Vector3(4.5f, 0f, 14.85f), 1.4f, 2.3f, pal.IronGateWhite);
+            // Decorative Sliding Iron Gate (Apt 302) + Interactive Gate to Zone 6 Parking (Room 301 doorway left completely clear!)
             BuildDecorativeIronGate("Gate_Z2_Apt302", parent, new Vector3(7.8f, 0f, 14.85f), 1.4f, 2.3f, pal.IronGateRusty);
             parkingGate = BuildSlidingIronGate("Gate_Z2_ToParking", gpRoot, new Vector3(12f, 0f, 9.5f), 90f, 2.0f, 2.3f,
                 pal.IronGateRusty, lockedByPuzzle: false, keyItem: null, sfxGate: sfxGate, saveId: "dt_gate_to_parking");
@@ -488,8 +487,12 @@ namespace HorrorGame.EditorTools
             MakeWallSign("Sign_Phong301", parent, new Vector3(4.6f, 2.55f, 14.88f), Vector3.zero, "PHÒNG 301", new Color(0.85f, 0.78f, 0.55f));
             MakeCandleLight("Light_Z2B_Warm", parent, new Vector3(5f, 2.6f, 18f), new Color(1f, 0.72f, 0.40f), 1.8f, 7.0f);
 
-            // Small wooden table & chair in Room 301
+            // Small wooden table (with 4 legs!) & chair in Room 301
             MakeBox("Table_Z2B_Tea", parent, new Vector3(5.0f, 0.65f, 19.6f), new Vector3(1.1f, 0.08f, 0.7f), pal.WoodDark, true);
+            MakeVisualPart("TableZ2B_Leg1", parent, PrimitiveType.Cube, new Vector3(4.52f, 0.32f, 19.30f), Vector3.zero, new Vector3(0.06f, 0.64f, 0.06f), pal.WoodDark);
+            MakeVisualPart("TableZ2B_Leg2", parent, PrimitiveType.Cube, new Vector3(5.48f, 0.32f, 19.30f), Vector3.zero, new Vector3(0.06f, 0.64f, 0.06f), pal.WoodDark);
+            MakeVisualPart("TableZ2B_Leg3", parent, PrimitiveType.Cube, new Vector3(4.52f, 0.32f, 19.90f), Vector3.zero, new Vector3(0.06f, 0.64f, 0.06f), pal.WoodDark);
+            MakeVisualPart("TableZ2B_Leg4", parent, PrimitiveType.Cube, new Vector3(5.48f, 0.32f, 19.90f), Vector3.zero, new Vector3(0.06f, 0.64f, 0.06f), pal.WoodDark);
             MakeVisualPart("Chair_Z2B", parent, PrimitiveType.Cube, new Vector3(4.2f, 0.25f, 19.6f), Vector3.zero, new Vector3(0.45f, 0.5f, 0.45f), pal.WoodDark);
 
             // Peephole from Zone 2 hallway looking into Room 301 (triggers Mrs Tu ghost silhouette on first peek!)
@@ -535,6 +538,22 @@ namespace HorrorGame.EditorTools
 
             MakeVisualPart("Case", clockGo.transform, PrimitiveType.Cube, new Vector3(0f, 1.05f, 0f), Vector3.zero, new Vector3(0.62f, 2.1f, 0.42f), pal.WoodDark);
             MakeVisualPart("Dial", clockGo.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.62f, 0.21f), new Vector3(90f, 0f, 0f), new Vector3(0.42f, 0.02f, 0.42f), pal.FabricWhiteSheer);
+            // Dial numbers 12, 3, 6, 9
+            string[] clockLabels = { "12", "3", "6", "9" };
+            Vector3[] clockOffsets = { new Vector3(0f, 1.77f, 0.232f), new Vector3(0.15f, 1.62f, 0.232f), new Vector3(0f, 1.47f, 0.232f), new Vector3(-0.15f, 1.62f, 0.232f) };
+            for (int c = 0; c < 4; c++)
+            {
+                GameObject numGo = new GameObject("ClockNum_" + clockLabels[c]);
+                numGo.transform.SetParent(clockGo.transform, false);
+                numGo.transform.localPosition = clockOffsets[c];
+                numGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                TextMeshPro nTmp = numGo.AddComponent<TextMeshPro>();
+                nTmp.text = clockLabels[c];
+                nTmp.fontSize = 0.6f;
+                nTmp.fontStyle = FontStyles.Bold;
+                nTmp.alignment = TextAlignmentOptions.Center;
+                nTmp.color = new Color(0.12f, 0.08f, 0.06f, 1f);
+            }
             GameObject hourPivot = new GameObject("HourHandPivot");
             hourPivot.transform.SetParent(clockGo.transform, false);
             hourPivot.transform.localPosition = new Vector3(0f, 1.62f, 0.23f);
@@ -1155,8 +1174,8 @@ namespace HorrorGame.EditorTools
         {
             GameObject v3Group = MakeGroup("V3_NarrativeAndStealthSystems", envRoot);
 
-            // 1. Rotary Desk Telephones (1994)
-            RotaryPhoneInteractable phoneZ1B = BuildRotaryPhone("RotaryPhone_Z1B", gpRoot, new Vector3(6.8f, 0.88f, 2.2f), "dt_phone_z1b", pal, sfxClick,
+            // 1. Rotary Desk Telephones (1994) on grounded wooden stands
+            RotaryPhoneInteractable phoneZ1B = BuildRotaryPhone("RotaryPhone_Z1B", gpRoot, v3Group.transform, new Vector3(6.8f, 0.83f, 2.2f), "dt_phone_z1b", pal, sfxClick,
                 new[]
                 {
                     new RotaryPhoneCallConfig
@@ -1170,7 +1189,7 @@ namespace HorrorGame.EditorTools
                     }
                 });
 
-            RotaryPhoneInteractable phoneZ2 = BuildRotaryPhone("RotaryPhone_Z2", gpRoot, new Vector3(2.0f, 0.88f, 14.3f), "dt_phone_z2", pal, sfxClick,
+            RotaryPhoneInteractable phoneZ2 = BuildRotaryPhone("RotaryPhone_Z2", gpRoot, v3Group.transform, new Vector3(2.0f, 0.83f, 14.3f), "dt_phone_z2", pal, sfxClick,
                 new[]
                 {
                     new RotaryPhoneCallConfig
@@ -1198,15 +1217,15 @@ namespace HorrorGame.EditorTools
                 phoneZ1B.TriggerCall(0);
             }
 
-            // 2. Three Hiding Spots (Bedroom 302, Room 301, Garden Shed 4C)
-            BuildHidingSpot("HidingSpot_Z1A_Wardrobe", gpRoot, v3Group.transform, new Vector3(-4.2f, 0f, 2.2f), 90f, "dt_hide_z1a", "Tủ gỗ Phòng 302", pal, sfxCreak);
+            // 2. Three Hiding Spots (Bedroom 302 clear of study desk, Room 301, Garden Shed 4C clear of TinBucket)
+            BuildHidingSpot("HidingSpot_Z1A_Wardrobe", gpRoot, v3Group.transform, new Vector3(-4.35f, 0f, -1.6f), 90f, "dt_hide_z1a", "Tủ gỗ Phòng 302", pal, sfxCreak);
             BuildHidingSpot("HidingSpot_Z2B_Wardrobe", gpRoot, v3Group.transform, new Vector3(2.7f, 0f, 18.2f), 90f, "dt_hide_z2b", "Tủ gỗ Phòng 301", pal, sfxCreak);
-            BuildHidingSpot("HidingSpot_Z4C_Shed", gpRoot, v3Group.transform, new Vector3(-25.4f, 0f, 21.8f), 0f, "dt_hide_z4c", "Góc Chòi Kho", pal, sfxCreak);
+            BuildHidingSpot("HidingSpot_Z4C_Shed", gpRoot, v3Group.transform, new Vector3(-25.45f, 0f, 23.0f), -90f, "dt_hide_z4c", "Tủ gỗ Chòi Kho", pal, sfxCreak);
 
-            // 3. Three Safe Oil Lamps (Hallway Z2, Courtyard Z4A, Banana Grove Z4B)
-            BuildSafeOilLamp("SafeOilLamp_Z2_Hallway", gpRoot, new Vector3(1.2f, 0.85f, 9.2f), "dt_lamp_z2", pal, sfxClick);
-            BuildSafeOilLamp("SafeOilLamp_Z4A_Courtyard", gpRoot, new Vector3(-8.5f, 0.85f, 25.0f), "dt_lamp_z4a", pal, sfxClick);
-            BuildSafeOilLamp("SafeOilLamp_Z4B_Banana", gpRoot, new Vector3(-17.0f, 0.85f, 28.5f), "dt_lamp_z4b", pal, sfxClick);
+            // 3. Three Safe Oil Lamps on grounded wooden pedestals (Hallway Z2, Courtyard Z4A, Banana Grove Z4B)
+            BuildSafeOilLamp("SafeOilLamp_Z2_Hallway", gpRoot, v3Group.transform, new Vector3(1.2f, 0.83f, 9.2f), "dt_lamp_z2", pal, sfxClick);
+            BuildSafeOilLamp("SafeOilLamp_Z4A_Courtyard", gpRoot, v3Group.transform, new Vector3(-8.5f, 0.83f, 25.0f), "dt_lamp_z4a", pal, sfxClick);
+            BuildSafeOilLamp("SafeOilLamp_Z4B_Banana", gpRoot, v3Group.transform, new Vector3(-17.0f, 0.83f, 28.5f), "dt_lamp_z4b", pal, sfxClick);
 
             // 4. Canal Pier Lantern Release (Zone 4A)
             LanternReleaseInteractable lanternRelease = BuildLanternRelease("LanternRelease_Z4A_Pier", gpRoot, new Vector3(1.9f, 0.35f, 30.2f), pal, sfxClick);
@@ -1291,8 +1310,21 @@ namespace HorrorGame.EditorTools
             BuildNarrativeTrigger("Narr_Z6B_GuardPost", gpRoot, new Vector3(15.0f, 1.2f, 4.2f), new Vector3(3.2f, 2.4f, 2.5f), "dt_narr_z6b", "Hải", "Chốt bảo vệ của Chú Sáu... Có cuốn sổ trực đêm 15/07/1994 và chiếc đèn hoa đăng giấy.");
         }
 
-        private static RotaryPhoneInteractable BuildRotaryPhone(string name, Transform parent, Vector3 pos, string saveId, Palette pal, AudioClip clickSfx, RotaryPhoneCallConfig[] calls)
+        private static void BuildWoodenPedestal(Transform envParent, Vector3 topPropPos, Palette pal, string standName)
         {
+            GameObject stand = MakePropRoot(standName, envParent, new Vector3(topPropPos.x, 0f, topPropPos.z));
+            float topY = topPropPos.y - 0.05f;
+            MakeBox("Top", stand.transform, new Vector3(0f, topY - 0.025f, 0f), new Vector3(0.46f, 0.05f, 0.42f), pal.WoodDark, true);
+            MakeVisualPart("Leg1", stand.transform, PrimitiveType.Cube, new Vector3(-0.18f, topY * 0.5f, -0.16f), Vector3.zero, new Vector3(0.05f, topY, 0.05f), pal.WoodDark);
+            MakeVisualPart("Leg2", stand.transform, PrimitiveType.Cube, new Vector3( 0.18f, topY * 0.5f, -0.16f), Vector3.zero, new Vector3(0.05f, topY, 0.05f), pal.WoodDark);
+            MakeVisualPart("Leg3", stand.transform, PrimitiveType.Cube, new Vector3(-0.18f, topY * 0.5f,  0.16f), Vector3.zero, new Vector3(0.05f, topY, 0.05f), pal.WoodDark);
+            MakeVisualPart("Leg4", stand.transform, PrimitiveType.Cube, new Vector3( 0.18f, topY * 0.5f,  0.16f), Vector3.zero, new Vector3(0.05f, topY, 0.05f), pal.WoodDark);
+        }
+
+        private static RotaryPhoneInteractable BuildRotaryPhone(string name, Transform parent, Transform envParent, Vector3 pos, string saveId, Palette pal, AudioClip clickSfx, RotaryPhoneCallConfig[] calls)
+        {
+            BuildWoodenPedestal(envParent, pos, pal, name + "_Stand");
+
             GameObject go = new GameObject(name);
             go.layer = _layerInteractable;
             go.transform.SetParent(parent, false);
@@ -1339,14 +1371,23 @@ namespace HorrorGame.EditorTools
             go.transform.position = pos;
             go.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
             BoxCollider bc = go.AddComponent<BoxCollider>();
-            bc.center = new Vector3(0f, 1.05f, 0f);
-            bc.size = new Vector3(1.1f, 2.1f, 0.85f);
+            bc.center = new Vector3(0f, 1.05f, 0.18f);
+            bc.size = new Vector3(1.1f, 2.1f, 0.90f);
 
-            MakeBox("CabinetBody", envParent, pos + Quaternion.Euler(0f, rotY, 0f) * new Vector3(0f, 1.05f, -0.15f), new Vector3(1.0f, 2.1f, 0.65f), pal.WoodDark, false);
+            // Hollow 5-sided wardrobe + 2 front doors leaving a 16cm center peek slit!
+            GameObject cab = MakePropRoot(name + "_Visual", envParent, pos);
+            cab.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+            MakeVisualPart("BackWall",  cab.transform, PrimitiveType.Cube, new Vector3(0f, 1.05f, -0.35f), Vector3.zero, new Vector3(1.06f, 2.1f, 0.06f), pal.WoodDark);
+            MakeVisualPart("LeftWall",  cab.transform, PrimitiveType.Cube, new Vector3(-0.50f, 1.05f, 0f), Vector3.zero, new Vector3(0.06f, 2.1f, 0.76f), pal.WoodDark);
+            MakeVisualPart("RightWall", cab.transform, PrimitiveType.Cube, new Vector3( 0.50f, 1.05f, 0f), Vector3.zero, new Vector3(0.06f, 2.1f, 0.76f), pal.WoodDark);
+            MakeVisualPart("TopWall",   cab.transform, PrimitiveType.Cube, new Vector3(0f, 2.08f, 0f), Vector3.zero, new Vector3(1.06f, 0.06f, 0.76f), pal.WoodDark);
+            // Front doors with 16cm vertical peek slit in center (X[-0.08..0.08] open!)
+            MakeVisualPart("DoorLeft",  cab.transform, PrimitiveType.Cube, new Vector3(-0.29f, 1.05f, 0.35f), Vector3.zero, new Vector3(0.42f, 2.05f, 0.05f), pal.WoodDark);
+            MakeVisualPart("DoorRight", cab.transform, PrimitiveType.Cube, new Vector3( 0.29f, 1.05f, 0.35f), Vector3.zero, new Vector3(0.42f, 2.05f, 0.05f), pal.WoodDark);
 
             GameObject hideView = new GameObject("HideViewPoint");
             hideView.transform.SetParent(go.transform, false);
-            hideView.transform.localPosition = new Vector3(0f, 1.35f, 0.12f);
+            hideView.transform.localPosition = new Vector3(0f, 1.38f, 0.05f);
 
             GameObject exitPt = new GameObject("ExitPoint");
             exitPt.transform.SetParent(go.transform, false);
@@ -1360,8 +1401,10 @@ namespace HorrorGame.EditorTools
             SetSerializedObject(spot, "enterExitSfx", creakSfx);
         }
 
-        private static void BuildSafeOilLamp(string name, Transform parent, Vector3 pos, string saveId, Palette pal, AudioClip sfxClick)
+        private static void BuildSafeOilLamp(string name, Transform parent, Transform envParent, Vector3 pos, string saveId, Palette pal, AudioClip sfxClick)
         {
+            BuildWoodenPedestal(envParent, pos, pal, name + "_Stand");
+
             GameObject go = new GameObject(name);
             go.layer = _layerInteractable;
             go.transform.SetParent(parent, false);

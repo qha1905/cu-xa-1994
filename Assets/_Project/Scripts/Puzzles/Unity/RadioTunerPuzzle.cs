@@ -238,6 +238,21 @@ namespace HorrorGame.Puzzles
             voiceAudioSource.clip = solvedVoiceClip;
             voiceAudioSource.volume = 1f;
             voiceAudioSource.Play();
+
+            EventBus events = GameManager.Instance != null ? GameManager.Instance.Events : null;
+            if (events != null)
+            {
+                events.Publish(new SubtitleRequestedEvent(
+                    "Đài Radio 94.5 MHz",
+                    "\"Đêm rằm tháng Bảy năm Giáp Tuất, bên bến nước Cư Xá Bến Sen có bóng áo dài trắng ngồi trên chiếc xuồng ba lá...\"",
+                    5.5f,
+                    interrupt: true));
+                events.Publish(new SubtitleRequestedEvent(
+                    "Đài Radio 94.5 MHz",
+                    "\"Người ta kể rằng oan hồn vẫn chờ đủ ba chứng nhân rối gỗ mới chịu rời khỏi màn sương Đồng Tháp.\"",
+                    5.0f,
+                    interrupt: false));
+            }
         }
 
         private static void ConfigureSpatialSource(AudioSource src, float maxDist)

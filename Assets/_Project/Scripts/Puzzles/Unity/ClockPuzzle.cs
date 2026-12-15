@@ -76,6 +76,7 @@ namespace HorrorGame.Puzzles
                 _editingHour = !_editingHour;
                 _inputCooldown = 0.22f;
                 PlayTick();
+                PublishClockHint();
                 return;
             }
 
@@ -91,6 +92,7 @@ namespace HorrorGame.Puzzles
                     _inputCooldown = 0.18f;
                     ApplyHandVisuals();
                     PlayTick();
+                    PublishClockHint();
                 }
             }
         }
@@ -134,6 +136,24 @@ namespace HorrorGame.Puzzles
                     player.CameraPivot.localRotation = Quaternion.identity;
                 }
             }
+
+            PublishClockHint();
+        }
+
+        private void PublishClockHint()
+        {
+            if (_logic == null || IsSolved)
+            {
+                return;
+            }
+
+            EventBus events = GameManager.Instance != null ? GameManager.Instance.Events : null;
+            string handName = _editingHour ? "KIM GIỜ" : "KIM PHÚT";
+            events?.Publish(new SubtitleRequestedEvent(
+                "Đồng hồ quả lắc",
+                $"Đang chỉnh: {handName}  |  Giờ: {_logic.GetFormattedTime()}  |  [A/D] Đổi kim · [W/S] Xoay · [ESC] Thoát",
+                4.5f,
+                interrupt: true));
         }
 
         public override string CaptureStateJson()
