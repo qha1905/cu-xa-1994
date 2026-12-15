@@ -175,9 +175,14 @@ namespace HorrorGame.EditorTools
                 "Hải con,\n\n" +
                 "Đêm 02:15 hôm ấy bác nghe tiếng bé Út gọi anh ngoài hành lang nhưng không dám mở cửa vì sợ bùa chú của Ông Bảy. Khi chạy ra thì đã muộn...\n" +
                 "Bác giấu con búp bê vải của bé Út trong hộc đồng hồ. Hãy thu đủ 3 Chứng Nhân Rối Gỗ, mang búp bê cùng Đèn hoa đăng ra Bến Nước thả xuống đầm sen để đón em về.");
+            NoteData noteIntroLetter = MakeNote("Note_DT_IntroLetter", "note_dt_intro_letter", "Lá Thư Nặc Danh (1999) — Gửi Hải",
+                "Gửi Hải (cựu cư dân Phòng 302),\n\n" +
+                "Năm năm kể từ đêm rằm tháng 7/1994, người dân quanh rạch Bến Sen vẫn nghe tiếng khóc trẻ con lúc 02:15 sáng.\n" +
+                "Chịu hết nổi ray rứt trước lúc đi xa, tôi gửi lại cháu chiếc chìa khóa cũ này. Em gái cháu — bé Út — vẫn chưa thể siêu thoát khỏi Phòng Thờ Cấm 304.\n\n" +
+                "Hãy tìm lại 3 Chứng Nhân Rối Gỗ, hỏi Chú Sáu ở chốt bảo vệ về căn Phòng 301, và đừng để bóng tối hành lang đánh lừa ký ức của chính mình.");
 
             ItemData[] allItems = { itemBattery, itemCassette, itemScissors, itemAltarKey, itemIncense, itemWaterCup, itemTalisman, itemFuse, itemGardenKey, itemMatches, itemLongHook, itemPondBox, itemWitness1, itemWitness2, itemRoom301Key, itemUtDoll, itemLantern };
-            NoteData[] allNotes = { noteDiary, noteObituary, noteKitchen, noteRitual, noteDiagram, noteCalendarClue, noteCoopClue, noteGuardLog, noteMrsTuLetter };
+            NoteData[] allNotes = { noteIntroLetter, noteDiary, noteObituary, noteKitchen, noteRitual, noteDiagram, noteCalendarClue, noteCoopClue, noteGuardLog, noteMrsTuLetter };
 
             // Load audio clips
             AudioClip ambIndoor = LoadClip(AudioRoot + "Amb_Night1994.wav");
@@ -214,6 +219,7 @@ namespace HorrorGame.EditorTools
             GameObject z1 = MakeGroup("Zone1_LivingAndBedroom90s", envRoot.transform);
             BuildZone1(z1.transform, gameplayRoot.transform, pal, noteDiary, noteCalendarClue, itemBattery, itemCassette,
                 sfxCreak, sfxClick, sfxCrt, out DoorInteractable mainDoor, out CeilingFanSpinner livingFan, out CrtTvScareProp crtTv);
+            BuildNotePickup("Note_Z1_IntroLetter", gameplayRoot.transform, new Vector3(-3.55f, 0.84f, 2.25f), noteIntroLetter, pal);
 
             // =========================================================================
             // ZONE 2 (Hành lang Cư xá & Cầu thang: X[-2..12], Z[4..15])
@@ -1706,6 +1712,7 @@ namespace HorrorGame.EditorTools
                     BuildInspectionOverlayUi(instance.transform);
                     instance.AddComponent<ObjectiveHUDView>();
                     instance.AddComponent<SubtitleHUDView>();
+                    instance.AddComponent<IntroPrologueView>();
                     instance.AddComponent<EndingScreenUI>();
                 }
             }

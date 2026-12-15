@@ -361,3 +361,8 @@ Tài liệu này ghi lại toàn bộ các mốc xây dựng, chỉnh sửa sau 
   - **Chữ sơn trắng vỡ mảnh (`PerspectiveHint_Z4C_Crates`)**: Sơn các mảnh chữ trắng `7`, `4`, `2`, `9` lệch chiều sâu trên các thùng gỗ góc trái Nhà Kho (đứng từ cửa kho soi đèn pin sẽ ghép thành mật mã `7429` mở hòm dụng cụ).
   - **Bảng Tin Cư Xá (`NoticeBoard_Z2_Hallway`)**: Đặt ngay tại Hành lang Zone 2 cạnh cửa Phòng 301 với tờ giấy vàng **`← 301`** và thông báo cũ của Chú Sáu.
 - **Kiểm thử**: `121/121` bài test `.NET` đạt (`CartonTilePuzzleLogicTests`), `0 Warning(s)`, `0 Error(s)`, đã đồng bộ toàn bộ `.cs` sang `D:\CuXa1994\CuXa1994-Unity`.
+
+### `feat(story,ui)` — Màn hình Dẫn nhập Cốt truyện & Nhân vật khi mới vào game + Lá Thư Nặc Danh Phòng 302
+- **Màn hình Prologue (`IntroPrologueLogic.cs`, `IntroPrologueView.cs`)**: Khi bắt đầu New Game, hiển thị 4 phân đoạn dẫn nhập ngắn gọn giới thiệu bối cảnh **Cư Xá Bến Sen (Đồng Tháp 1994 → 1999)**, nhân vật **Hải (26 tuổi)**, biến cố **Bé Út mất tích lúc 02:15**, và **Lá thư nặc danh từ Phòng 301**. Hỗ trợ `[Space / Chuột trái]` tiếp tục, `[ESC]` bỏ qua và lưu trạng thái qua `ISaveable` (`dt_intro_prologue`) để không lặp lại khi Load Save.
+- **Lá Thư Nặc Danh (`Note_Z1_IntroLetter` trong `DongThapMapBuilder.cs`)**: Đặt ngay trên bàn học Phòng 302 cạnh `Note_Z1_Diary1994` cùng lời nhắc mở đầu của Hải để người chơi nắm ngay mục tiêu khám phá.
+- **Kiểm thử**: `123/123` bài test `.NET` đạt (`IntroPrologueLogicTests`), `0 Warning(s)`, `0 Error(s)`, đã đồng bộ toàn bộ `.cs` sang `D:\CuXa1994\CuXa1994-Unity`.
