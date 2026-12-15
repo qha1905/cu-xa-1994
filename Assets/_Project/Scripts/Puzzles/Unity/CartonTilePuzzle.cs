@@ -177,7 +177,7 @@ namespace HorrorGame.Puzzles
 
         public override void Interact(FirstPersonController player)
         {
-            if (IsSolved || player == null || !TryBeginPuzzle())
+            if (IsSolved || player == null || !EnterPuzzle())
             {
                 return;
             }
