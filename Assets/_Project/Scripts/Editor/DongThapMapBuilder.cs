@@ -3401,12 +3401,12 @@ namespace HorrorGame.EditorTools
             MakeWallSign("BoardHeader", board.transform, new Vector3(-0.22f, 0.31f, -0.03f), Vector3.zero, "BẢNG TIN CƯ XÁ", new Color(0.88f, 0.84f, 0.74f));
 
             // Tờ giấy vàng ghi ký hiệu 301 nổi bật (kiểu tờ A1 trong Tai Ương)
-            Material yellowPaperMat = new Material(pal.PaperOld.shader) { color = new Color(0.85f, 0.56f, 0.22f, 1f) };
+            Material yellowPaperMat = new Material(pal.WallPlasterOld.shader) { color = new Color(0.85f, 0.56f, 0.22f, 1f) };
             MakeVisualPart("Paper_301_Tag", board.transform, PrimitiveType.Cube, new Vector3(-0.22f, 0.02f, -0.03f), new Vector3(0f, 0f, 2f), new Vector3(0.32f, 0.40f, 0.008f), yellowPaperMat);
             MakeWallSign("Text_301_Tag", board.transform, new Vector3(-0.22f, 0.03f, -0.038f), new Vector3(0f, 0f, 2f), "← 301", new Color(0.28f, 0.05f, 0.03f));
 
             // Tờ rao thuê căn hộ cũ bên cạnh
-            MakeVisualPart("Paper_Ad", board.transform, PrimitiveType.Cube, new Vector3(0.24f, -0.04f, -0.03f), new Vector3(0f, 0f, -1.5f), new Vector3(0.34f, 0.42f, 0.008f), pal.PaperOld);
+            MakeVisualPart("Paper_Ad", board.transform, PrimitiveType.Cube, new Vector3(0.24f, -0.04f, -0.03f), new Vector3(0f, 0f, -1.5f), new Vector3(0.34f, 0.42f, 0.008f), pal.WallPlasterOld);
             MakeWallSign("Text_Ad", board.transform, new Vector3(0.24f, -0.04f, -0.038f), new Vector3(0f, 0f, -1.5f), "CẤM VÀO PHÒNG 301\nSAU NỬA ĐÊM\nLH CHỐT BẢO VỆ\nCHÚ SÁU", new Color(0.18f, 0.14f, 0.10f));
         }
 
@@ -3415,7 +3415,7 @@ namespace HorrorGame.EditorTools
             GameObject crates = MakePropRoot("PerspectiveHint_Z4C_Crates", shedTransform, Vector3.zero);
             // Thùng/tủ xếp lệch chiều sâu ở góc trái kho; đứng từ cửa nhìn vào ghép thành "7429"
             MakeBox("CrateLeftBack", crates.transform, new Vector3(-1.32f, 0.52f, 0.05f), new Vector3(0.46f, 0.94f, 0.52f), pal.WoodDark, true);
-            MakeBox("CrateLeftMid",  crates.transform, new Vector3(-1.20f, 1.24f, 0.30f), new Vector3(0.42f, 0.50f, 0.48f), pal.WoodLight, true);
+            MakeBox("CrateLeftMid",  crates.transform, new Vector3(-1.20f, 1.24f, 0.30f), new Vector3(0.42f, 0.50f, 0.48f), pal.WallBambooWood, true);
             MakeBox("CrateLeftFront",crates.transform, new Vector3(-1.05f, 0.40f, 0.72f), new Vector3(0.44f, 0.70f, 0.46f), pal.WoodDark, true);
 
             Color whitePaint = new Color(0.92f, 0.92f, 0.89f, 0.90f);
@@ -3462,7 +3462,7 @@ namespace HorrorGame.EditorTools
                     quad.transform.localScale = new Vector3(0.245f, 0.245f, 0.015f);
 
                     Texture2D subTex = SliceCartonTile(fullTex, col, row);
-                    Material tileMat = new Material(pal.WoodLight.shader);
+                    Material tileMat = new Material(pal.WallBambooWood.shader);
                     tileMat.color = Color.white;
                     if (tileMat.HasProperty("_BaseMap")) tileMat.SetTexture("_BaseMap", subTex);
                     if (tileMat.HasProperty("_MainTex")) tileMat.SetTexture("_MainTex", subTex);
@@ -3480,7 +3480,7 @@ namespace HorrorGame.EditorTools
                 float by = (b - 1) * 0.27f;
                 GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 bar.name = "IronBar_" + b;
-                DestroyImmediate(bar.GetComponent<Collider>());
+                UnityEngine.Object.DestroyImmediate(bar.GetComponent<Collider>());
                 bar.transform.SetParent(root.transform, false);
                 bar.transform.localPosition = new Vector3(0f, by, -0.055f);
                 bar.transform.localRotation = Quaternion.Euler(0f, 0f, b == 1 ? 87f : 90f);
